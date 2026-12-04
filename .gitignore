@@ -116,6 +116,9 @@ __pycache__/
 # Build-time generated Swift (from ProviderCustomization.xcconfig); regenerated each build
 src/ios/Generated/
 
+# Local build-time provider values; copy the committed .example and fill in locally.
+src/ios/Configs/ProviderCustomization.xcconfig
+
 # Debug-only skill assets staged by scripts/gen_debug_skill_android.sh from
 # .claude/skills/debug-server/; regenerated on every debug build.
 src/android/app/src/debug/assets/debug-skill/
@@ -163,3 +166,5 @@ src/android/app/libs/rclone.aar
 deps/aot/*.S
 deps/aot/.build/
 deps/aot/.build-iphonesimulator/
+# Local reference IPAs used only for version comparison.
+_ref/

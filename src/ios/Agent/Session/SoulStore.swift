@@ -1,4 +1,5 @@
 import Foundation
+import ImageIO
 import SwiftUI
 import UIKit
 
@@ -18,7 +19,33 @@ enum SoulIconImage {
 
     private static let prefix = "data:image/png;base64,"
 
-    static func isDataURI(_ s: String) -> Bool { s.hasPrefix(prefix) }
+    /// [T-soul-gif-icon] Animated variant of `prefix`. In memory a GIF is
+    /// carried exactly like a PNG — one data URI — so every consumer keeps
+    /// working unchanged; only the disk layer treats the two differently
+    /// (a GIF must not be re-encoded, or the animation is lost).
+    private static let gifPrefix = "data:image/gif;base64,"
+
+    /// True for either stored image form: PNG (the original, still the only
+    /// form that inlines into the iCloud wire record) or GIF (an animated
+    /// avatar, kept in a sidecar file).
+    ///
+    /// [T-soul-gif-icon] `decode` and `pngData(from:)` do NOT infer the payload
+    /// type from this — they check their own prefix — so widening the
+    /// predicate cannot make a PNG path swallow GIF bytes.
+    static func isDataURI(_ s: String) -> Bool {
+        s.hasPrefix(prefix) || s.hasPrefix(gifPrefix)
+    }
+
+    /// True when `s` holds GIF bytes rather than a still image.
+    static func isGIFDataURI(_ s: String) -> Bool { s.hasPrefix(gifPrefix) }
+
+    /// True when raw bytes start with a GIF87a / GIF89a header. Used instead
+    /// of trusting a filename, so a renamed or restored file still decodes.
+    static func isGIFData(_ data: Data) -> Bool {
+        guard data.count >= 6 else { return false }
+        return data.prefix(6) == Data("GIF87a".utf8)
+            || data.prefix(6) == Data("GIF89a".utf8)
+    }
 
     /// Why an image was refused.
     ///
@@ -41,14 +68,20 @@ enum SoulIconImage {
     /// decode. Re-encoding to PNG regardless keeps one stored format (so
     /// `isDataURI`'s single prefix stays valid) and preserves alpha when the
     /// source had it.
-    static func encode(_ image: UIImage) -> Result<String, RejectionReason> {
+    /// - Parameter maxPixels: Ceiling on the longest stored edge, in pixels.
+    ///   Defaults to the Soul contract (`storedPixels`) so every existing
+    ///   caller is unchanged. A surface that draws larger than the Soul's 32pt
+    ///   passes its own ceiling instead of inheriting a size chosen for a
+    ///   different slot — the sidebar's 44pt session avatar is 132px at @3x,
+    ///   and reusing 96px there is a visible upscale.
+    static func encode(_ image: UIImage, maxPixels: CGFloat = storedPixels) -> Result<String, RejectionReason> {
         guard image.cgImage != nil else { return .failure(.unreadable) }
 
         let square = squareCropped(image)
         // Square and bounded: the chat header's row height is a hardcoded
         // layout estimate (28pt), so a non-square icon there would fight the
         // measured height. Cropping here means every consumer can assume 1:1.
-        let side = min(storedPixels, max(square.size.width, square.size.height) * square.scale)
+        let side = min(maxPixels, max(square.size.width, square.size.height) * square.scale)
         let target = CGSize(width: side, height: side)
 
         let format = UIGraphicsImageRendererFormat()
@@ -65,9 +98,14 @@ enum SoulIconImage {
     /// Decode a stored data URI back to an image. Returns nil for an emoji
     /// value or anything malformed, so callers can fall back to text.
     static func decode(_ value: String) -> UIImage? {
-        guard isDataURI(value) else { return nil }
-        let b64 = String(value.dropFirst(prefix.count))
+        // Split at the comma rather than dropping `prefix.count` characters:
+        // that is correct for both prefixes and stops depending on the two
+        // happening to be the same length.
+        guard isDataURI(value), let comma = value.firstIndex(of: ",") else { return nil }
+        let b64 = String(value[value.index(after: comma)...])
         guard let data = Data(base64Encoded: b64) else { return nil }
+        // A GIF decodes to its first frame here, which is the right still
+        // image to show when animation is paused or unsupported.
         return UIImage(data: data)
     }
 
@@ -77,18 +115,144 @@ enum SoulIconImage {
     /// app-container UUID changes that make absolute paths worthless.
     static let sidecarName = "SOUL.icon.png"
 
-    /// True when `value` names the sidecar file rather than holding bytes.
-    static func isSidecarRef(_ s: String) -> Bool { s == sidecarName }
+    /// [T-soul-gif-icon] Animated twin of `sidecarName`. SOUL.md names at most
+    /// one of the two; `SoulStore.persistIconSidecar` deletes the other on
+    /// every write so the pair can never coexist (a stale PNG would otherwise
+    /// ride backups forever, and there would be no rule for which one wins).
+    static let gifSidecarName = "SOUL.icon.gif"
 
-    /// Raw PNG bytes behind a stored data URI, or nil if not a data URI.
+    /// Both sidecar filenames, PNG first.
+    static let sidecarNames = [sidecarName, gifSidecarName]
+
+    /// True when `value` names a sidecar file rather than holding bytes.
+    static func isSidecarRef(_ s: String) -> Bool { sidecarNames.contains(s) }
+
+    /// True when `value` names the animated sidecar.
+    static func isGIFSidecarRef(_ s: String) -> Bool { s == gifSidecarName }
+
+    /// Raw PNG bytes behind a stored data URI, or nil if not a PNG data URI.
+    /// Checks its OWN prefix rather than `isDataURI`, so a GIF payload can
+    /// never be written into the PNG sidecar by mistake.
     static func pngData(from dataURI: String) -> Data? {
-        guard isDataURI(dataURI) else { return nil }
+        guard dataURI.hasPrefix(prefix) else { return nil }
         return Data(base64Encoded: String(dataURI.dropFirst(prefix.count)))
     }
 
     /// Wrap raw PNG bytes back into the canonical stored data URI.
     static func dataURI(fromPNG data: Data) -> String {
         prefix + data.base64EncodedString()
+    }
+
+    /// [T-soul-gif-icon] Raw GIF bytes behind a stored data URI, or nil if not
+    /// a GIF data URI.
+    static func gifData(from dataURI: String) -> Data? {
+        guard isGIFDataURI(dataURI) else { return nil }
+        return Data(base64Encoded: String(dataURI.dropFirst(gifPrefix.count)))
+    }
+
+    /// Wrap raw GIF bytes back into the stored data URI. The bytes pass
+    /// through untouched — re-encoding is what used to destroy the animation.
+    static func dataURI(fromGIF data: Data) -> String {
+        gifPrefix + data.base64EncodedString()
+    }
+
+    /// [T-soul-gif-icon] Ceiling on the ORIGINAL bytes accepted for an animated
+    /// icon. The inline PNG path keeps its own 64 KB text cap
+    /// (`SoulIconSource.maxStoredChars`); a GIF is stored as a file, so this is
+    /// the only limit on it — big enough for a real avatar animation, small
+    /// enough that holding its base64 form in memory stays bounded.
+    static let maxGIFBytes = 4 * 1024 * 1024
+
+    // MARK: - Animated (GIF) decoding
+    //
+    // SwiftUI cannot animate a GIF, so the frames are pulled out here with
+    // ImageIO and handed to a `UIImageView` (see `SoulIconView`).
+    //
+    // ImageIO is used rather than `UIImage.animatedImage(with:duration:)`
+    // because that API takes ONE duration for every frame — a GIF timed at
+    // 80ms/500ms would play at the wrong rhythm — and it gives no control over
+    // the decoded pixel size, which is the difference between a 192px avatar
+    // and a 1024px source frame per tick. `CGImageSourceCreateImageAtIndex`
+    // also composites GIF frame disposal for us, so each returned image is a
+    // finished frame rather than a delta.
+
+    /// Edge, in pixels, that decoded GIF frames are capped to. The largest
+    /// surface that shows the icon is the 56pt AlwaysOn overlay (168px at
+    /// @3x), so 192 keeps it crisp with a little headroom.
+    static let gifFramePixels: CGFloat = 192
+
+    /// Upper bound on retained frames. Longer GIFs are SAMPLED evenly rather
+    /// than truncated, so the loop still spans the original duration while the
+    /// memory held stays bounded (48 × 192² × 4B ≈ 7 MB worst case).
+    private static let maxGIFFrames = 48
+
+    /// Decode the (sampled) frames plus the summed duration of the frames kept.
+    /// Returns nil when the bytes are not a GIF or nothing decodes.
+    static func animatedGIF(from data: Data) -> (frames: [UIImage], duration: TimeInterval)? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil) else { return nil }
+        let count = CGImageSourceGetCount(source)
+        guard count > 0 else { return nil }
+
+        let step = max(1, Int(ceil(Double(count) / Double(maxGIFFrames))))
+        var indices: [Int] = []
+        var index = 0
+        while index < count, indices.count < maxGIFFrames {
+            indices.append(index)
+            index += step
+        }
+
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: Int(gifFramePixels),
+        ]
+
+        var frames: [UIImage] = []
+        var duration: TimeInterval = 0
+        for i in indices {
+            guard let cg = CGImageSourceCreateThumbnailAtIndex(source, i, options as CFDictionary)
+            else { continue }
+            frames.append(UIImage(cgImage: cg, scale: 1, orientation: .up))
+            duration += gifFrameDelay(source, index: i)
+        }
+        guard !frames.isEmpty else { return nil }
+        return (frames, duration)
+    }
+
+    /// Fold decoded frames into a single animated `UIImage`. This is the form
+    /// UIKit plays on its own: assigning it to `UIImageView.image` starts the
+    /// loop, and because it is one object rather than an `animationImages`
+    /// array, a re-entrant `updateUIView` cannot stop-and-reset it.
+    static func animatedUIImage(frames: [UIImage], duration: TimeInterval) -> UIImage? {
+        guard frames.count > 1 else { return frames.first }
+        return UIImage.animatedImage(with: frames, duration: max(0.1, duration))
+    }
+
+    /// Just the first frame, at the same cap — the paused / Reduce Motion
+    /// still, decoded without paying for the whole animation.
+    static func firstGIFFrame(from data: Data) -> UIImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, nil),
+              CGImageSourceGetCount(source) > 0 else { return nil }
+        let options: [CFString: Any] = [
+            kCGImageSourceCreateThumbnailFromImageAlways: true,
+            kCGImageSourceCreateThumbnailWithTransform: true,
+            kCGImageSourceThumbnailMaxPixelSize: Int(gifFramePixels),
+        ]
+        guard let cg = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+        else { return nil }
+        return UIImage(cgImage: cg, scale: 1, orientation: .up)
+    }
+
+    /// Per-frame delay in seconds, floored the way browsers do it: a 0–10ms
+    /// delay in a hand-made GIF otherwise strobes and burns CPU.
+    private static func gifFrameDelay(_ source: CGImageSource, index: Int) -> TimeInterval {
+        guard let props = CGImageSourceCopyPropertiesAtIndex(source, index, nil) as? [String: Any],
+              let gif = props[kCGImagePropertyGIFDictionary as String] as? [String: Any]
+        else { return 0.1 }
+        let unclamped = gif[kCGImagePropertyGIFUnclampedDelayTime as String] as? Double
+        let clamped = gif[kCGImagePropertyGIFDelayTime as String] as? Double
+        let seconds = unclamped ?? clamped ?? 0.1
+        return seconds < 0.011 ? 0.1 : seconds
     }
 
     /// Centre-crop to 1:1, keeping the shorter edge.
@@ -459,6 +623,25 @@ struct SoulIconView: View {
     /// rather than drifting whenever `size` is adjusted.
     var cornerRadius: CGFloat? = nil
 
+    /// [T-soul-gif-icon] Reduce Motion, observed reactively so toggling it in
+    /// Settings degrades a running GIF without a relaunch.
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Low Power Mode, refreshed by the system notification in `body`.
+    @State private var lowPowerMode: Bool = ProcessInfo.processInfo.isLowPowerModeEnabled
+
+    /// Explicit init so the property wrappers above can stay `private`: a
+    /// private stored property makes the synthesized memberwise initializer
+    /// private too, and every call site lives in another file.
+    init(icon: String,
+         size: CGFloat,
+         sparkleGradient: LinearGradient? = nil,
+         cornerRadius: CGFloat? = nil) {
+        self.icon = icon
+        self.size = size
+        self.sparkleGradient = sparkleGradient
+        self.cornerRadius = cornerRadius
+    }
+
     /// ~22% of the edge: iOS's own app-icon "squircle" proportion, which
     /// reads as rounded at small sizes without rounding away image content.
     static func cornerRadius(for size: CGFloat) -> CGFloat { size * 0.22 }
@@ -467,26 +650,150 @@ struct SoulIconView: View {
         cornerRadius ?? Self.cornerRadius(for: size)
     }
 
+    /// [T-soul-gif-icon] Animation is a nicety: honour Reduce Motion (the
+    /// SwiftUI environment value AND the UIKit flag the rest of the app reads)
+    /// and Low Power Mode, where a looping GIF is pure battery cost. Paused
+    /// shows the first frame, at the same size and crop.
+    private var pausesAnimation: Bool {
+        reduceMotion || UIAccessibility.isReduceMotionEnabled || lowPowerMode
+    }
+
     var body: some View {
-        if let image = SoulIconImage.decode(icon) {
-            Image(uiImage: image)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: size, height: size)
-                .clipShape(RoundedRectangle(cornerRadius: resolvedCornerRadius,
-                                            style: .continuous))
-        } else if icon.isEmpty, let gradient = sparkleGradient {
-            // Default: keep the SF Symbol so the chat header's existing
-            // gradient treatment is untouched for users who never set one.
-            Image(systemName: "sparkles")
-                .font(.system(size: size, weight: .semibold))
-                .foregroundStyle(gradient)
-        } else {
-            // A user-chosen emoji, or the default sparkle where no gradient
-            // was requested.
-            Text(icon.isEmpty ? "✨" : icon)
-                .font(.system(size: size))
+        Group {
+            if SoulIconImage.isGIFDataURI(icon) {
+                // [T-soul-gif-icon] Animated branch: SwiftUI has no GIF
+                // support, so a UIImageView loops the frames. The representable
+                // owns `.scaleAspectFill` and the frame, mirroring the static
+                // branch's fill/crop contract at every call-site size.
+                SoulAnimatedIconView(icon: icon,
+                                     isPaused: pausesAnimation,
+                                     cornerRadius: resolvedCornerRadius)
+                    .frame(width: size, height: size)
+                    .clipShape(RoundedRectangle(cornerRadius: resolvedCornerRadius,
+                                                style: .continuous))
+            } else if let image = SoulIconImage.decode(icon) {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: size, height: size)
+                    .clipShape(RoundedRectangle(cornerRadius: resolvedCornerRadius,
+                                                style: .continuous))
+            } else if icon.isEmpty, let gradient = sparkleGradient {
+                // Default: keep the SF Symbol so the chat header's existing
+                // gradient treatment is untouched for users who never set one.
+                Image(systemName: "sparkles")
+                    .font(.system(size: size, weight: .semibold))
+                    .foregroundStyle(gradient)
+            } else {
+                // A user-chosen emoji, or the default sparkle where no gradient
+                // was requested.
+                Text(icon.isEmpty ? "✨" : icon)
+                    .font(.system(size: size))
+            }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .NSProcessInfoPowerStateDidChange)) { _ in
+            lowPowerMode = ProcessInfo.processInfo.isLowPowerModeEnabled
+        }
+    }
+}
+
+/// [T-soul-gif-icon] SwiftUI-native playback: `TimelineView(.animation)` ticks on
+/// the display link and the frame index is derived from the timeline date.
+///
+/// This replaced a `UIImageView` + `animationImages` representable that was
+/// MEASURED frozen in the CI simulator: three screenshots 0.4s apart came back
+/// byte-identical while the log reported 12 decoded frames, no Reduce Motion, no
+/// Low Power Mode and a composed animated image. Rather than keep guessing at
+/// UIKit lifecycle inside a `UIHostingConfiguration` cell, the playback clock now
+/// comes from SwiftUI itself.
+private struct SoulAnimatedIconView: View {
+    let icon: String
+    let isPaused: Bool
+    let cornerRadius: CGFloat
+
+    /// Loop origin. Views are drawn from `context.date` rather than accumulated,
+    /// so a body pass can never leave the loop at a stale frame.
+    @State private var startedAt = Date()
+
+    var body: some View {
+        let box = SoulGIFCache.frames(for: icon)
+        let count = box?.frames.count ?? 0
+        TimelineView(.animation(minimumInterval: 1.0 / 30.0,
+                                paused: isPaused || count < 2)) { context in
+            if let image = frame(of: box, at: context.date, paused: isPaused || count < 2) {
+                Image(uiImage: image)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius,
+                                                style: .continuous))
+            } else {
+                Color.clear
+            }
+        }
+        .onAppear { SoulGIFCache.note(frames: count, paused: isPaused) }
+        .onChange(of: isPaused) { paused in SoulGIFCache.note(frames: count, paused: paused) }
+    }
+
+    private func frame(of box: SoulGIFFrames?, at date: Date, paused: Bool) -> UIImage? {
+        guard let box, !box.frames.isEmpty else { return nil }
+        // A paused timeline stops ticking but keeps rendering at its LAST
+        // `context.date`, so deriving the frame from elapsed time freezes on
+        // whichever frame happened to be showing. Reduce Motion and Low Power
+        // Mode are supposed to look like a still avatar, and "still" has to be
+        // the FIRST frame — the one the animation was authored to read as.
+        if paused || box.frames.count < 2 || box.duration <= 0 { return box.frames.first }
+        let elapsed = date.timeIntervalSince(startedAt)
+        guard elapsed.isFinite else { return box.frames.first }
+        let progress = elapsed.truncatingRemainder(dividingBy: box.duration) / box.duration
+        let index = min(box.frames.count - 1, max(0, Int(progress * Double(box.frames.count))))
+        return box.frames[index]
+    }
+}
+
+/// Decoded frames for one icon payload, shared by every surface that shows it.
+final class SoulGIFFrames: NSObject {
+    let frames: [UIImage]
+    let duration: TimeInterval
+
+    init(frames: [UIImage], duration: TimeInterval) {
+        self.frames = frames
+        self.duration = duration
+    }
+}
+
+/// Memoises GIF decodes by payload. `NSCache` is thread-safe and evicts under
+/// memory pressure, which matters because one icon can decode from a few MB of
+/// base64 into tens of MB of bitmaps.
+enum SoulGIFCache {
+    private static let cache = NSCache<NSString, SoulGIFFrames>()
+    /// Last reported playback state, so the log carries one line per change
+    /// instead of one line per display-link tick.
+    private static var lastReported: String?
+
+    static func frames(for icon: String) -> SoulGIFFrames? {
+        let key = NSString(string: "\(icon.count):\(icon.hashValue)")
+        if let hit = cache.object(forKey: key) { return hit }
+        guard let data = SoulIconImage.gifData(from: icon),
+              let animation = SoulIconImage.animatedGIF(from: data),
+              !animation.frames.isEmpty else { return nil }
+        let box = SoulGIFFrames(frames: animation.frames, duration: animation.duration)
+        cache.setObject(box, forKey: key)
+        AppLogger(category: "Soul").info(
+            "[SoulGIF] decode frames=\(animation.frames.count)"
+                + " dur=\(String(format: "%.2f", animation.duration))")
+        return box
+    }
+
+    /// One line per presentation change, so `log show` can answer "was it
+    /// animated, and which switch paused it" without a debugger attached.
+    static func note(frames: Int, paused: Bool) {
+        let state = "\(frames)/\(paused)"
+        guard state != lastReported else { return }
+        lastReported = state
+        AppLogger(category: "Soul").info(
+            "[SoulGIF] play frames=\(frames) paused=\(paused)"
+                + " reduceMotion=\(UIAccessibility.isReduceMotionEnabled)"
+                + " lowPower=\(ProcessInfo.processInfo.isLowPowerModeEnabled)")
     }
 }
 
@@ -706,10 +1013,18 @@ enum SoulStore {
             .appendingPathComponent(SoulIconImage.sidecarName)
     }
 
+    /// [T-soul-gif-icon] URL of the animated sidecar. Only one of the two
+    /// sidecars exists at a time — `persistIconSidecar` is what enforces it.
+    static var gifIconFileURL: URL {
+        AIChatViewModel.minisMemoryPersistentDir
+            .appendingPathComponent(SoulIconImage.gifSidecarName)
+    }
+
     /// Resolve a parsed-from-disk `icon:` value into the in-memory form.
     ///
     /// Handles all three shapes a file can legitimately hold:
-    ///   - the sidecar filename  → read the PNG, return a data URI
+    ///   - a sidecar filename  → read the bytes, return a data URI
+    ///                           (`SOUL.icon.png` still, `SOUL.icon.gif` animated)
     ///   - an inline data URI    → return as-is (a file written by a build
     ///                             predating this change, or synced from one)
     ///   - an emoji / empty      → return as-is
@@ -722,9 +1037,16 @@ enum SoulStore {
     /// chat header.
     private static func resolveIconForRead(_ raw: String) -> String {
         guard SoulIconImage.isSidecarRef(raw) else { return raw }
-        guard let data = try? Data(contentsOf: iconFileURL),
+        // [T-soul-gif-icon] Read the file the reference names, then label the
+        // bytes by their MAGIC rather than by the extension: a renamed or
+        // restored file must not be presented as `image/gif` (asking the
+        // renderer to animate a PNG) or as `image/png` (freezing a GIF).
+        let url = SoulIconImage.isGIFSidecarRef(raw) ? gifIconFileURL : iconFileURL
+        guard let data = try? Data(contentsOf: url),
               !data.isEmpty else { return "" }
-        return SoulIconImage.dataURI(fromPNG: data)
+        return SoulIconImage.isGIFData(data)
+            ? SoulIconImage.dataURI(fromGIF: data)
+            : SoulIconImage.dataURI(fromPNG: data)
     }
 
     /// Write (or clear) the sidecar to match `icon`, and return the value that
@@ -733,22 +1055,67 @@ enum SoulStore {
     /// Failing to write the PNG returns the data URI unchanged, so the icon
     /// falls back to being stored inline rather than being lost. A disk error
     /// here is not a reason to drop the user's avatar.
-    private static func persistIconSidecar(_ icon: String) -> String {
+    ///
+    /// [T-soul-gif-icon] An animated icon takes the other branch: its ORIGINAL
+    /// bytes are written to `SOUL.icon.gif` untouched. Re-encoding through
+    /// `encode` (the PNG path) is what used to eat the animation down to its
+    /// first frame. A failed GIF write returns "" instead of the data URI —
+    /// inlining a multi-MB animation into SOUL.md would replace one lost
+    /// avatar with a persona file no editor can open.
+    ///
+    /// Either way the OTHER format's sidecar is removed only after the new
+    /// file has landed, so an interrupted write cannot leave the user with no
+    /// icon at all, and the two formats can never coexist on disk.
+    /// Frontmatter value for whichever sidecar file is currently on disk, or
+    /// nil when neither exists.
+    ///
+    /// Used only on a failed write, to leave the icon line describing what the
+    /// user can actually see. GIF wins because a write of the GIF sidecar is the
+    /// only caller: the pair can never coexist (each successful write removes
+    /// the other), so a PNG found here is a leftover the failed write could not
+    /// clear.
+    private static func existingSidecarRef() -> String? {
         let fm = FileManager.default
+        if fm.fileExists(atPath: gifIconFileURL.path) { return SoulIconImage.gifSidecarName }
+        if fm.fileExists(atPath: iconFileURL.path) { return SoulIconImage.sidecarName }
+        return nil
+    }
+
+    private static func persistIconSidecar(_ icon: String) -> String {        let fm = FileManager.default
+        let directory = iconFileURL.deletingLastPathComponent()
+
+        if let gif = SoulIconImage.gifData(from: icon) {
+            try? fm.createDirectory(at: directory, withIntermediateDirectories: true)
+            do {
+                try gif.write(to: gifIconFileURL, options: .atomic)
+                try? fm.removeItem(at: iconFileURL)
+                return SoulIconImage.gifSidecarName
+            } catch {
+                iconLogger.error("[Soul] failed to write GIF icon sidecar: \(error.localizedDescription)")
+                // Keep whatever the frontmatter already points at instead of
+                // writing "". Returning "" used to blank the icon line while the
+                // previous file was still on disk, so a disk error looked
+                // exactly like "the user cleared their avatar" — and the failure
+                // was invisible in the UI, which had already reported success.
+                return existingSidecarRef() ?? ""
+            }
+        }
+
         guard SoulIconImage.isDataURI(icon) else {
             // Emoji, empty, or already a sidecar ref: no image bytes to keep.
-            // Remove a stale sidecar so clearing the icon doesn't leave an
+            // Remove stale sidecars so clearing the icon doesn't leave an
             // orphan file that backup and sync would keep carrying around.
             if !SoulIconImage.isSidecarRef(icon) {
                 try? fm.removeItem(at: iconFileURL)
+                try? fm.removeItem(at: gifIconFileURL)
             }
             return icon
         }
         guard let png = SoulIconImage.pngData(from: icon) else { return icon }
-        try? fm.createDirectory(at: iconFileURL.deletingLastPathComponent(),
-                                withIntermediateDirectories: true)
+        try? fm.createDirectory(at: directory, withIntermediateDirectories: true)
         do {
             try png.write(to: iconFileURL, options: .atomic)
+            try? fm.removeItem(at: gifIconFileURL)
             return SoulIconImage.sidecarName
         } catch {
             iconLogger.error("[Soul] failed to write icon sidecar: \(error.localizedDescription)")
@@ -762,9 +1129,21 @@ enum SoulStore {
     /// (deliberate: no schema change, and a build predating the sidecar still
     /// receives a working icon). This turns the on-disk form into that wire
     /// form. Callers that write files, not records, must NOT use this.
+    ///
+    /// [T-soul-gif-icon] GIF bytes are NOT inlined. Their base64 form is
+    /// megabytes — past CloudKit's per-record budget — so one animation would
+    /// fail the whole SoulV2 upload. The filename travels instead: on this
+    /// device it resolves back to the animation, and a peer without the file
+    /// degrades to the sparkle, exactly as it already does for a missing
+    /// sidecar.
     static func serializedForWire(_ file: SoulFile) -> String {
         var f = file
-        f.metadata.icon = resolveIconForRead(f.metadata.icon)
+        if SoulIconImage.isGIFDataURI(f.metadata.icon)
+            || SoulIconImage.isGIFSidecarRef(f.metadata.icon) {
+            f.metadata.icon = SoulIconImage.gifSidecarName
+        } else {
+            f.metadata.icon = resolveIconForRead(f.metadata.icon)
+        }
         return SoulMDParser.serialize(f)
     }
 
