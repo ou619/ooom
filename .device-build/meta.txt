@@ -1,0 +1,21 @@
+run_id=47291075099
+run_number=5
+commit=286717e9807cc961fbd542302c81c6f52e873ae8
+job_status=success
+captured_at=2026-12-04T08:33:16Z
+ipa_bytes=85322047
+ipa_mb=81.4
+ipa_sha256=d18be90a08c236f117f90863a4ad2b84f543a39bf43e4939f28e42ec0ddc4c61
+app_version=1.15
+app_build=1
+source_base=OpenMinis main (public), see UPGRADE_117.md
+artifact=minis-unsigned-ipa
+retention_days=3
+--- logs present ---
+ 2311166 build.log
+    6085 install.log
+  153411 ish.log
+    1568 package.log
+    7017 rclone.log
+    3808 rootfs.log
+     700 verify.log
