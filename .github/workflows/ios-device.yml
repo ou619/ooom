@@ -205,6 +205,11 @@ jobs:
           rm -rf "$APP/_CodeSignature" "$APP/embedded.mobileprovision"
           find "$APP" -name '.DS_Store' -delete || true
           cp -R "$APP" out/Payload/
+          # Read the version before cd: $APP is relative to the repo root, and
+          # after `cd out` it would resolve to out/build/... and fail the step
+          # after a perfectly good zip (run 47286370494 did exactly that).
+          APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist" 2>/dev/null || echo unknown)
+          APP_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist" 2>/dev/null || echo unknown)
           cd out
           if command -v zip >/dev/null 2>&1; then
             zip -qry Minis-unsigned.ipa Payload
@@ -225,8 +230,6 @@ jobs:
           # Record what the bundle actually claims to be. A re-signed build can
           # end up next to an App Store install, and the only way to tell two
           # IPAs apart later is this pair plus the commit that produced them.
-          APP_VERSION=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$APP/Info.plist")
-          APP_BUILD=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")
           echo "app_version=$APP_VERSION" >> "$GITHUB_OUTPUT"
           echo "app_build=$APP_BUILD" >> "$GITHUB_OUTPUT"
           echo "packaged $APP_VERSION ($APP_BUILD)"
