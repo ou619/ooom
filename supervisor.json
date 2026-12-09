@@ -1,0 +1,92 @@
+{
+  "_comment": "Titanium Bridge SP/supervisor config. All thresholds live here; supervisor.py hardcodes none of them.",
+  "version": "1.0",
+  "updated": "2026-12-09",
+  "layer": "SV",
+
+  "log": {
+    "dir": "C:\\ProgramData\\Bridge\\logs",
+    "prefix": "supervisor",
+    "retention_days": 14,
+    "format": "ISO8601 LEVEL EVENT key=value"
+  },
+
+  "poll": {
+    "interval_seconds": 20,
+    "probe_timeout_seconds": 5,
+    "fail_threshold": 3
+  },
+
+  "restart": {
+    "window_minutes": 10,
+    "max_restarts": 5,
+    "cooldown_minutes": 10,
+    "kill_settle_seconds": 1.5,
+    "post_restart_wait_seconds": 10
+  },
+
+  "ports": [
+    { "port": 18840, "role": "supervised", "tag": "main" },
+    { "port": 18841, "role": "supervised", "tag": "spare1" },
+    { "port": 18842, "role": "supervised", "tag": "spare2" },
+    { "port": 18830, "role": "observe_only", "tag": "sys", "note": "SV-C02: never part of restart decisions" }
+  ],
+
+  "token_source": {
+    "type": "json_file",
+    "path": "C:\\ProgramData\\Bridge\\secrets\\tokens.json",
+    "regex": "\"(\\d{5})\"\\s*:\\s*\\{\\s*\"port\"\\s*:\\s*\\d+\\s*,\\s*\"role\"\\s*:\\s*\"[^\"]*\"\\s*,\\s*\"token\"\\s*:\\s*\"([^\"]+)\"",
+    "field_names_only": true,
+    "note": "read at runtime from existing run_all.ps1 pool ($pool -> Port/Token); no literal token is stored in or written by this config",
+    "fallback": "none"
+  },
+
+  "ownership": {
+    "socket_query": "Get-NetTCPConnection -LocalPort <n> -State Listen -> OwningProcess",
+    "exe_suffix": "pythonw.exe",
+    "cmd_marker": "pc_bridge_lite.py",
+    "on_mismatch": "FOREIGN_OCCUPANT + no kill"
+  },
+
+  "launcher": {
+    "program": "powershell.exe",
+    "script": "C:\\ProgramData\\Bridge\\scripts\\run_all.ps1",
+    "args": ["-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File"],
+    "note": "idempotent: run_all.ps1 skips any port already listening (BR-C03)"
+  },
+
+  "probe": {
+    "path": "/mcp",
+    "method": "POST",
+    "ok_codes": [200],
+    "alive_codes": [401, 406],
+    "auth_codes_as_failure": false,
+    "note": "401/406 = port answers but auth rejected; restarting cannot fix auth, so it is not counted as failure unless auth_codes_as_failure=true"
+  },
+
+  "external": {
+    "mode": "observe_only_never_start",
+    "check_every_rounds": 3,
+    "reassert_seconds": 900,
+    "sshd": { "service": "sshd", "expect": "Running" },
+    "cloudflared": {
+      "task": "CloudflaredTunnel",
+      "process": "cloudflared.exe",
+      "service": "none",
+      "alive_rule": "task State=Running OR process cloudflared.exe exists",
+      "note": "SV-C06 / review G11: there is no cloudflared service on this host, it runs as a scheduled task"
+    }
+  },
+
+  "safety": {
+    "never_restart_ports": [18830],
+    "foreign_occupant_kill": false,
+    "max_actions_per_round": 1,
+    "single_instance_mutex": "Global\\TitaniumBridgeSupervisorSV"
+  },
+
+  "runtime": {
+    "dry_run": false,
+    "rounds": 0
+  }
+}
