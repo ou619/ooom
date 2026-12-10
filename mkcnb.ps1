@@ -52,9 +52,5 @@ if (Test-Path (Join-Path $dir 'elevate_install.ps1')) {
   Say 'requesting elevation - 请在弹窗上点「是」'
   & (Join-Path $dir 'elevate_install.ps1')
 }
-$ip2 = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
-         Where-Object { $_.IPAddress -notlike '127.*' -and $_.PrefixOrigin -ne 'WellKnown' } |
-         Select-Object -First 1).IPAddress
-try { Set-Clipboard -Value ("READY " + $ip2 + ":18840") } catch {}
-Say ("READY " + $ip2 + ":18840")
+try { $Host.UI.RawUI.WindowTitle = 'READY ' + $ip2 + ':18840' } catch {}
 Say 'BOOTSTRAP_DONE'
