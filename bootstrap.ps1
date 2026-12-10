@@ -18,9 +18,9 @@ Say "stage=$dir"
 
 # ---- 1 拿包：三条直链依次试 ----
 $urls = @(
-  "https://raw.githubusercontent.com/$Repo/$Branch/pack.tgz",
-  "https://cdn.jsdelivr.net/gh/$Repo@$Branch/pack.tgz",
-  "https://gh-proxy.com/https://raw.githubusercontent.com/$Repo/$Branch/pack.tgz"
+  "https://raw.githubusercontent.com/$Repo/$Branch/packs/$HostTag.tgz",
+  "https://cdn.jsdelivr.net/gh/$Repo@$Branch/packs/$HostTag.tgz",
+  "https://gh-proxy.com/https://raw.githubusercontent.com/$Repo/$Branch/packs/$HostTag.tgz"
 )
 $ok = $false
 foreach ($u in $urls) {
