@@ -52,4 +52,8 @@ if (Test-Path (Join-Path $dir 'elevate_install.ps1')) {
   Say 'requesting elevation - 请在弹窗上点「是」'
   & (Join-Path $dir 'elevate_install.ps1')
 }
+$ip = (Get-NetIPAddress -AddressFamily IPv4 -ErrorAction SilentlyContinue |
+        Where-Object { $_.IPAddress -notlike '127.*' -and $_.PrefixOrigin -ne 'WellKnown' } |
+        Select-Object -First 1).IPAddress
+Say ("READY " + $ip + ":18840")
 Say 'BOOTSTRAP_DONE'
