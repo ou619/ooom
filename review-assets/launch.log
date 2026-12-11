@@ -1,0 +1,595 @@
+[DebugServer] Listening on http://0.0.0.0:8321
+2026-12-11 10:16:11.557 Minis[31100:91235] [TextContainerGuard] [INFO] installed (threshold=2)
+2026-12-11 10:16:11.612 Minis[31100:91235] [LiveActivity] [INFO] [LiveActivity][cleanup src=MinisApp.init] enabled=true currentActivity.id=nil systemActivities.count=0 systemIds=[]
+2026-12-11 10:16:11.615 Minis[31100:91235] [LiveActivity] [INFO] [LiveActivity][cleanup src=MinisApp.init] nothing to clean: systemActivities is empty
+2026-12-11 10:16:11.690 Minis[31100:91235] [AppDelegate] [INFO] [Env] mode=device idiom=0 os=26.5.0 built=ios model=iPhone
+2026-12-11 10:16:11.690 Minis[31100:91235] [AppDelegate] [INFO] didFinishLaunching (scene-based; shortcut routing happens in SceneDelegate)
+2026-12-11 10:16:11.939 Minis[31100:91235] [AppDelegate] [INFO] scene willConnectTo (no shortcut)
+2026-12-11 10:16:12.252 Minis[31100:91289] [ProviderConfigDB] [INFO] [v3] schema repair: added missing column removed_members_json
+2026-12-11 10:16:12.253 Minis[31100:91289] [ProviderConfigDB] [INFO] [v3] schema repair: added missing column added_members_json
+2026-12-11 10:16:12.255 Minis[31100:91289] [ProviderConfigDB] [INFO] [v3] schema up-to-date at version 2
+2026-12-11 10:16:12.257 Minis[31100:91289] [ProviderConfigDB] [INFO] [v3] ProviderConfigDB opened at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/provider-config.db
+2026-12-11 10:16:12.259 Minis[31100:91289] [ProviderConfigDB] [INFO] [v3] migrateFromLegacyJSON: ingesting 0 instances / 0 entries / 0 groups
+2026-12-11 10:16:12.263 Minis[31100:91289] [ProviderConfigDB] [INFO] [v3] bulkReplace row-level: changed inst=0 entry=0 group=0 of 0/0/0
+2026-12-11 10:16:12.264 Minis[31100:91289] [ProviderConfigDB] [INFO] [v3] bulkReplace done: instances=0 entries=0 groups=0
+2026-12-11 10:16:12.476 Minis[31100:91235] [SidebarIdentity] [DEBUG] [sidebar] first pass — sections=0 rows=0
+2026-12-11 10:16:12.655 Minis[31100:91235] [ConfigReadable] [INFO] [ConfigReadable] validated 71 writable fields; generic=0
+2026-12-11 10:16:12.660 Minis[31100:91235] [ProviderConfigStore] [INFO] [ModelList] refreshAllModelsIfNeeded: Codex client version changed → 0.159.0, refreshing now
+2026-12-11 10:16:12.661 Minis[31100:91235] [ProviderConfigStore] [INFO] [ModelList] refreshAllModelsIfNeeded: SKIP — no enabled instances
+2026-12-11 10:16:12.661 Minis[31100:91235] [Share] [INFO] [Share] onAppear — checking for pending share
+2026-12-11 10:16:12.661 Minis[31100:91235] [Share] [INFO] [Share] checkForPendingShare called
+2026-12-11 10:16:12.664 Minis[31100:91235] [Share] [INFO] [Share] No pending share found
+2026-12-11 10:16:12.672 Minis[31100:91235] [BackgroundKeepAlive] [INFO] [BackgroundKeepAlive] Setup: enabled=false, locationTracking=false
+2026-12-11 10:16:12.675 Minis[31100:91235] [BackgroundKeepAlive] [INFO] [BKA] unconditional orphan-session retract on setup
+2026-12-11 10:16:12.676 Minis[31100:91235] [BackgroundKeepAlive] [INFO] [BKA][LocationLA] retracted orphaned CLBackgroundActivitySession (caller=setup)
+2026-12-11 10:16:12.695 Minis[31100:91235] [LiveActivity] [INFO] [LiveActivity][cleanup src=BKA.setup] enabled=true currentActivity.id=nil systemActivities.count=0 systemIds=[]
+2026-12-11 10:16:12.695 Minis[31100:91235] [LiveActivity] [INFO] [LiveActivity][cleanup src=BKA.setup] nothing to clean: systemActivities is empty
+2026-12-11 10:16:12.696 Minis[31100:91235] NetworkMonitor: start() called, isStarted=0
+2026-12-11 10:16:12.696 Minis[31100:91235] [Network] [INFO] [Network] Monitor started — writing initial DNS config
+2026-12-11 10:16:12.696 Minis[31100:91235] NetworkMonitor: about to refreshDns + dump proxy
+2026-12-11 10:16:12.696 Minis[31100:91235] ISHKernel: [DNS] Cannot refresh DNS — dnsHostPath not set yet
+2026-12-11 10:16:12.697 Minis[31100:91235] [Network] [INFO] [Proxy] dump (monitor-start) http=0:-:- https=0:-:- socks=0:-:- pac=0:- exceptions=["*.local", "169.254/16"]
+2026-12-11 10:16:12.697 Minis[31100:91235] [Network] [INFO] [Proxy] dump (monitor-start) extra keys: ["__SCOPED__": {
+    en0 =     {
+        ExceptionsList =         (
+            "*.local",
+            "169.254/16"
+        );
+        FTPPassive = 1;
+    };
+}, "FTPPassive": 1]
+2026-12-11 10:16:12.697 Minis[31100:91235] [Network] [INFO] [Proxy] dump (monitor-start) CFNetworkCopyProxiesForURL(api.anthropic.com)=[["kCFProxyTypeKey": kCFProxyTypeNone]]
+2026-12-11 10:16:12.702 Minis[31100:91235] [Quota] [INFO] [Quota] started — subjects=0 pools=0
+2026-12-11 10:16:12.713 Minis[31100:91235] [Lifecycle] [WARN] [FileProvider] appex has not reported a successful boot since 2 registration(s) on this build
+2026-12-11 10:16:12.715 Minis[31100:91307] [Network] [INFO] [Network] Path update — status: satisfied, interfaces: ["wiredEthernet"]
+2026-12-11 10:16:12.715 Minis[31100:91307] [Network] [INFO] [Network] Interface change detected — refreshing DNS
+2026-12-11 10:16:12.715 Minis[31100:91307] ISHKernel: [DNS] Cannot refresh DNS — dnsHostPath not set yet
+2026-12-11 10:16:12.719 Minis[31100:91235] [Lifecycle] [INFO] [FPSyncTrace] appGroup=group.com.openminis.app container=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7 resolved=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7
+2026-12-11 10:16:12.720 Minis[31100:91309] [Lifecycle] [INFO] [FileProvider] domain already registered, signaling refresh
+2026-12-11 10:16:12.744 Minis[31100:91307] [Network] [INFO] [Proxy] dump (interface-change) http=0:-:- https=0:-:- socks=0:-:- pac=0:- exceptions=["*.local", "169.254/16"]
+2026-12-11 10:16:12.745 Minis[31100:91307] [Network] [INFO] [Proxy] dump (interface-change) extra keys: ["__SCOPED__": {
+    en0 =     {
+        ExceptionsList =         (
+            "*.local",
+            "169.254/16"
+        );
+        FTPPassive = 1;
+    };
+}, "FTPPassive": 1]
+2026-12-11 10:16:12.745 Minis[31100:91235] [Lifecycle] [INFO] [FPSyncTrace] providerRoot=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider resolved=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider
+2026-12-11 10:16:12.746 Minis[31100:91235] [Lifecycle] [INFO] [FPSyncTrace] root=shared path=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared exists=true childCount=0
+2026-12-11 10:16:12.747 Minis[31100:91307] [Network] [INFO] [Proxy] dump (interface-change) CFNetworkCopyProxiesForURL(api.anthropic.com)=[["kCFProxyTypeKey": kCFProxyTypeNone]]
+2026-12-11 10:16:12.747 Minis[31100:91235] [Lifecycle] [INFO] [FPSyncTrace] root=skills path=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills exists=true childCount=1
+2026-12-11 10:16:12.748 Minis[31100:91235] [Lifecycle] [INFO] [FPSyncTrace] root=memory path=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory exists=true childCount=2
+2026-12-11 10:16:12.749 Minis[31100:91235] [FPWatcher] [INFO] [FPSyncTrace] root=shared path=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared watchesAttached=1 topLevelChildren=0
+2026-12-11 10:16:12.749 Minis[31100:91235] [FPWatcher] [INFO] [FPSyncTrace] root=skills path=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills watchesAttached=2 topLevelChildren=1
+2026-12-11 10:16:12.750 Minis[31100:91235] [FPWatcher] [INFO] [FPSyncTrace] root=memory path=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory watchesAttached=1 topLevelChildren=2
+2026-12-11 10:16:12.750 Minis[31100:91235] [FPWatcher] [INFO] started — watching 4 directories
+2026-12-11 10:16:12.751 Minis[31100:91235] [MountedFolders] [INFO] activateAll: 0 entries to resolve
+2026-12-11 10:16:12.751 Minis[31100:91235] [MountedFolders] [INFO] pushExternalMountSnapshot: 0 active / 0 total
+2026-12-11 10:16:12.760 Minis[31100:91235] [RowHeight] [INFO] [SCROLL] idle -> idle
+2026-12-11 10:16:12.775 Minis[31100:91307] [iCloud] [INFO] [ChatStore.listSessions] ENTER queue='com.apple.root.user-initiated-qos.cooperative' isMain=false thread=<NSThread: 0x1088da980>{number = 6, name = (null)}
+2026-12-11 10:16:12.777 Minis[31100:91307] [iCloud] [INFO] [ChatStore.listSessions] EXIT queue='com.apple.root.user-initiated-qos.cooperative'
+2026-12-11 10:16:13.105 Minis[31100:91235] [KaTeXRenderer] [INFO] WKWebView attached to window
+2026-12-11 10:16:13.106 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=start sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:13.116 Minis[31100:91235] [QuickAction] [INFO] registerShortcutItems installed=3
+2026-12-11 10:16:13.125 Minis[31100:91308] [HangDetector] started thresholdMs=2000
+2026-12-11 10:16:13.125 Minis[31100:91235] [BackgroundKeepAlive] [DEBUG] [BackgroundKeepAlive] Reevaluate: sessions=0 enabled=false isActive=false shouldBeActive=false ids=[]
+2026-12-11 10:16:13.125 Minis[31100:91235] [BackgroundKeepAlive] [INFO] [BKA][Evaluate] caller=bgSpeakToggle isActive=false bgSpeak=false bg=false sessions=0 suspended=0 playing=false stopDebounce=nil → decision=NOOP(already stopped) reason=isActive=false
+2026-12-11 10:16:13.125 Minis[31100:91235] [SyncCore] [DEBUG] [SyncCore] v2 disabled (flag off) — staying on v1
+2026-12-11 10:16:13.129 Minis[31100:91235] [BackgroundKeepAlive] [INFO] [BackgroundKeepAlive] Authorization changed: 0
+2026-12-11 10:16:13.130 Minis[31100:91308] [ISHCoordinator] [INFO] MOUNT-DIAG apply-entry snapshotCount=0 booted=false staticInit=0 currentLinuxPaths=[]
+2026-12-11 10:16:13.154 Minis[31100:91308] [ISHCoordinator] [INFO] MOUNT external: kernel not booted, will apply snapshot on next performMount
+2026-12-11 10:16:13.133 Minis[31100:91289] [ProviderConfigStore] [INFO] [v3] ProviderConfig migration to SQLite complete
+2026-12-11 10:16:13.158 Minis[31100:91235] [Lifecycle] [INFO] [Lifecycle] → Active (remaining: unlimited)
+2026-12-11 10:16:13.173 Minis[31100:91235] [BrowserResourceMonitor] [INFO] [BrowserToolDiag] lifecycle=didBecomeActive inflight_browser_actions=0 app_state=active app_mem=58MB app_avail_mem=0MB app_cpu=94.7% thermal=nominal low_power=false
+2026-12-11 10:16:13.178 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=tracker sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:13.182 Minis[31100:91235] [Share] [INFO] [Share] .task: hasPendingShare=false launchScreen=0 sessions=3 bufferVersion=0 shareAlreadyHandled=false quickActionPending=false workflowActive=false
+2026-12-11 10:16:13.226 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:13.226 Minis[31100:91235] [CrashReporter] [INFO] [CrashLoop] foreground crash recorded (gap=first)
+2026-12-11 10:16:13.227 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:13.228 Minis[31100:91235] [CrashReporter] [WARN] Stale launch marker found — previous exit was abnormal: phase=active
+2026-12-11 10:16:13.339 Minis[31100:91235] [CrashReporter] [INFO] Crash report written: crash-20261211-101601.log
+2026-12-11 10:16:13.341 Minis[31100:91235] [ProviderConfigStore] [INFO] [ThinkingRules] cache primed: 0 instance(s) with custom rules
+2026-12-11 10:16:13.343 Minis[31100:91235] [BackgroundKeepAlive] [INFO] [BKA][Lifecycle] → Active | isActive=false bg=false sessions=0 shellRunning=false bgTask=false bgTaskRemaining=unlimited silentAudioPlaying=false suspendCount=0 bgSpeak=false stopDebounceTimer=nil
+2026-12-11 10:16:13.345 Minis[31100:91235] [BackgroundKeepAlive] [INFO] [BKA][LocationLA] retracted orphaned CLBackgroundActivitySession (caller=didBecomeActive)
+2026-12-11 10:16:13.352 Minis[31100:91235] [SidebarIdentity] [DEBUG] [sidebar] sections 0->1 (-- +b:Today) rows 0->3 (-- +seed-ci-,seed-rev,seed-not) sectionOrder=[b:Today]
+2026-12-11 10:16:13.473 Minis[31100:91309] [iCloud] [INFO] [iCloud] listSyncDevices: returning 0 devices
+2026-12-11 10:16:13.504 Minis[31100:91309] [iCloud] [INFO] [iCloud] listSyncDevices=0 diag: zone=EMPTY(syncNotInitialized) uploadPolicy=[chatSessions=true sessionFiles=true skills=true providers=true envVars=true memory=true] dirtyQueue=0{empty}
+2026-12-11 10:16:13.658 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:14.057 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:14.061 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-calc] capsule[y784…828 x342…386] rects=0 passes=1 → lift=0 by=none
+    (no protected rects)
+2026-12-11 10:16:14.066 Minis[31100:91235] [CrashReporter] [INFO] CrashReporter initialized, signal handlers + MetricKit subscriber registered
+2026-12-11 10:16:14.066 Minis[31100:91235] [ResourceDiag] [INFO] [ResourceDiag] sampling every 60s (port warn threshold 91868)
+2026-12-11 10:16:14.083 Minis[31100:91299] [ChatStore] [INFO] [ChatStore.interruptedSessionIds] scanned 3 sessions → 0 interrupted
+2026-12-11 10:16:14.104 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:14.104 Minis[31100:91235] [RemoteSync] [INFO] [RemoteSync] refreshRemoteDeviceSessions: 0 total devices, 0 remote (self=2EFBB70D-FDE0-4AC3-94C7-913E0E937928)
+2026-12-11 10:16:14.104 Minis[31100:91235] [RemoteSync] [INFO] [RemoteSync] Final result: 0 devices with sessions
+2026-12-11 10:16:14.116 Minis[31100:91235] [SessionBadgeStore] [INFO] [BadgeRepair] summary examined=0 repaired=0 maxShift=0.0h tailDatesAvailable=0
+2026-12-11 10:16:14.116 Minis[31100:91235] [SessionBadgeStore] [INFO] [BadgeReconcile] trigger=launch-or-foreground interrupted=0 tailDatesAvailable=0 firstStamp=0 keptStamp=0 fromTailDate=0 fallbackNow=0 clearedNoLongerInterrupted=0 changed=false
+2026-12-11 10:16:14.155 Minis[31100:91235] ISHKernel: [DNS] Cannot refresh DNS — dnsHostPath not set yet
+[DebugServer] foreground transition — rebuilding listener on :8321
+[DebugServer] Listening on http://0.0.0.0:8321
+2026-12-11 10:16:14.156 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:14.167 Minis[31100:91235] [LiveActivity] [INFO] [LiveActivity][cleanup src=scenePhase.active] enabled=true currentActivity.id=nil systemActivities.count=0 systemIds=[]
+2026-12-11 10:16:14.168 Minis[31100:91235] [LiveActivity] [INFO] [LiveActivity][cleanup src=scenePhase.active] nothing to clean: systemActivities is empty
+2026-12-11 10:16:14.257 Minis[31100:91235] [ProviderConfigStore] [INFO] [CompositeKeyMigrate] init: entries=0 localUuid→ckPairs=0 danglingGroupRefs(before)=0 lmapSize(persisted)=0
+2026-12-11 10:16:14.257 Minis[31100:91235] [ProviderConfigStore] [INFO] [CompositeKeyMigrate] init: normalizeReferences no-op (no uuid refs matched lmap; 0 dangling refs need a cloud entry record to normalize)
+2026-12-11 10:16:14.258 Minis[31100:91235] [ProviderConfigStore] [INFO] [GroupLoad] init: loaded authoritative config from V3 DB — groups=0 entries=0 groupMembers(json=0→db=0) prunedDuplicates=0
+2026-12-11 10:16:14.331 Minis[31100:91389] [MemMonitor] 📈 footprint=55.3MB (Δ+0.0MB) | sys free=1560/7168MB (22%) | pressure=normal
+2026-12-11 10:16:14.629 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:17.726 Minis[31100:91235] [HomeListPerf] [INFO] [HomeListPerf] 5.2s sidebar passes=7 sessions=3 rows=3 sections=1 | group max 6.0ms avg 1.0ms | resolved 16 in 0.1ms (cache 14, memo 2), per pass max 3, while scrolling 4 | memo rebuilds 1 max 0.0ms | id cache rebuilds 1 max 0.1ms | row bodies 13, per pass max 3 | changed: other 5, first 1, sessions 1
+2026-12-11 10:16:23.353 Minis[31100:91389] [MainStall] last 10s: busy spans >=25ms=2 >=50ms=1 >=100ms=0, longest 69ms ended 10:16:14.276
+2026-12-11 10:16:31.624 Minis[31100:91307] ISHKernel: [BssCanary] watching 102 once tokens over 15.6 MB of static data (10 ~0 initialisers skipped, 2 regions, scan 4.8 ms)
+2026-12-11 10:16:43.476 Minis[31100:91369] [iCloud] [INFO] [ChatStore.listSessions] ENTER queue='com.apple.root.default-qos.cooperative' isMain=false thread=<NSThread: 0x1103fd4c0>{number = 12, name = (null)}
+2026-12-11 10:16:43.477 Minis[31100:91369] [iCloud] [INFO] [ChatStore.listSessions] EXIT queue='com.apple.root.default-qos.cooperative'
+2026-12-11 10:16:43.482 Minis[31100:91235] [NavDiag] [INFO] [NavDiag] write event=commit caller=ContentView.swift:770 target=seed-rev animated=false outcome=committed before=[] after=[seed-review-session] running=[]
+2026-12-11 10:16:43.507 Minis[31100:91235] [HomeListPerf] [INFO] [HomeListPerf] nav depth=1
+2026-12-11 10:16:43.507 Minis[31100:91235] [NavDiag] [INFO] [NavDiag] path-changed depth=1 path=[seed-review-session] target=seed-rev running=[] lastWrite=ContentView.swift:770@0.03s
+2026-12-11 10:16:43.822 Minis[31100:91235] [AIChatVM] [INFO] 🔄SESSION [vm=301894] init — new AIChatViewModel created
+2026-12-11 10:16:43.826 Minis[31100:91235] [AIChatVM] [INFO] 🔄SESSION ViewModelCache MISS session=seed-review-session vm=301894 — created new, trackerActive=false
+2026-12-11 10:16:43.828 Minis[31100:91235] [MinisURL] [INFO] 🔑DRAFT CachedViewModel.init sessionId=seed-review-session vm=301894 isNew=true
+2026-12-11 10:16:44.528 Minis[31100:91235] [AIChatVM] [INFO] 🔀RESOLVE no binding for session=seed-review-session
+2026-12-11 10:16:44.528 Minis[31100:91235] [AIChatVM] [WARN] 🔀RESOLVE no config store data, returning nil
+2026-12-11 10:16:44.856 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=1 (toolbarPass=1)
+2026-12-11 10:16:44.987 Minis[31100:91235] [TextContainerGuard] [WARN] short-circuited setSize: REJECT-NAN-INF-NEG size=0.0x-16.0 total=1 container=0x1089fbd80
+2026-12-11 10:16:45.058 Minis[31100:91235] [PastableTV] [DEBUG] [makeUIView] created
+2026-12-11 10:16:45.060 Minis[31100:91235] [ContextUsageHint] [INFO] [sync] parentHint=nil handled=gen0 unconsumed=false
+2026-12-11 10:16:45.284 Minis[31100:91235] [InputBarLayout] [INFO] inputBarHeight discarded=116.35709635416663 offscreen x=-201…201 win=0…402
+2026-12-11 10:16:45.285 Minis[31100:91235] [MinisURL] [INFO] [SessionLoad] onAppear T+1733ms isNew=true msgs=0
+2026-12-11 10:16:45.286 Minis[31100:91235] [InputBarLayout] [INFO] inputBarHeight re-arm seed on appear (was 0.0)
+2026-12-11 10:16:45.286 Minis[31100:91235] [MinisURL] [INFO] 🔄SESSION AIChatView.onAppear loading session seed-review-session isNew=true msgs=0
+2026-12-11 10:16:45.287 Minis[31100:91235] [MinisURL] [INFO] [Share] AIChatView.onAppear: sessionId=seed-review-session bufferVersion=0 hasBuffer=false
+2026-12-11 10:16:45.287 Minis[31100:91235] [Share] [INFO] [Share] consumeBuffer: buffer is nil — nothing to consume
+2026-12-11 10:16:45.287 Minis[31100:91235] [MinisURL] [INFO] [Share] injectPendingShareIfNeeded — no buffer or expired
+2026-12-11 10:16:45.289 Minis[31100:91235] [Share] [INFO] 🔄SESSION stackNav APPEAR id=seed-review-session
+2026-12-11 10:16:45.319 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=2 (toolbarPass=2)
+2026-12-11 10:16:45.349 Minis[31100:91235] [NavMenu] [INFO] [NavMenu] attach host=NavigationStackHostingController<AnyView>
+2026-12-11 10:16:45.379 Minis[31100:91235] [NavMenu] [INFO] [NavMenu] reinstall reason=attach others=0 total=0
+2026-12-11 10:16:45.602 Minis[31100:91235] [InputBarLayout] [INFO] inputBarHeight seeded=116.35709635416663 x=0
+2026-12-11 10:16:45.611 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=3 (toolbarPass=3)
+2026-12-11 10:16:45.643 Minis[31100:91235] [ScrollStall] [DEBUG] [SCR] last1s samples=1 offset=-116 Δdist=116 cs=0 mode=auto tracking=0 decel=0 deferred=0
+2026-12-11 10:16:45.651 Minis[31100:91389] [HangDetector] ⚠️ MAIN HANG 2074ms (activity=0x4) buffered=1
+  #0 libswiftCore.dylib + 0x37d28 _ZN5swift17GenericCacheEntry13tryInitializeEPNS_14TargetMetadataINS_9InProcessEEENS_20PrivateMetadataStateEPNS_32PrivateMetadataCompletionContextE
+  #1 libswiftCore.dylib + 0x377c4 _ZN5swift22MetadataCacheEntryBaseINS_17GenericCacheEntryEJPKvEE16doInitializationERNS_17MetadataWaitQueue6WorkerENS_15MetadataRequestE
+  #2 libswiftCore.dylib + 0x377c4 _ZN5swift22MetadataCacheEntryBaseINS_17GenericCacheEntryEJPKvEE16doInitializationERNS_17MetadataWaitQueue6WorkerENS_15MetadataRequestE
+  #3 libswiftCore.dylib + 0x38828 _ZN5swift20LockingConcurrentMapINS_17GenericCacheEntryENS_27LockingConcurrentMapStorageIS1_Lt14EEEE11getOrInsertINS_16MetadataCacheKeyEJRNS_15MetadataRequestERPKNS_27TargetTypeContextDescriptorINS_9InProcessEEERPKPKvEEENSt3__14pairIPS1_NS_16MetadataResponseEEET_DpOT0_
+  #4 libswiftCore.dylib + 0x27e88 _ZL25_swift_getGenericMetadataN5swift15MetadataRequestEPKPKvPKNS_27TargetTypeContextDescriptorINS_9InProcessEEE
+  #5 libswiftCore.dylib + 0x3b69f0 __swift_instantiateCanonicalPrespecializedGenericMetadata
+  #6 libswiftCore.dylib + 0x550fc _ZNK12_GLOBAL__N_122DecodedMetadataBuilder22createBoundGenericTypeEPKN5swift23TargetContextDescriptorINS1_9InProcessEEEN7__swift9__runtime4llvm8ArrayRefINS1_19MetadataPackOrValueEEESB_
+  #7 libswiftCore.dylib + 0x51ba4 _ZN5swift8Demangle9__runtime11TypeDecoderIN12_GLOBAL__N_122DecodedMetadataBuilderEE17decodeMangledTypeEPNS1_4NodeEjb
+2026-12-11 10:16:45.670 Minis[31100:91389] [HangDetector] runloop activity trail (newest→oldest, mach_continuous_time deltas): BeforeSources(-2188ms) BeforeTimers(-2188ms) AfterWaiting(-2192ms) BeforeWaiting(-2362ms) BeforeSources(-2362ms) BeforeTimers(-2362ms) AfterWaiting(-2363ms) BeforeWaiting(-4078ms) BeforeSources(-4078ms) BeforeTimers(-4078ms) AfterWaiting(-4079ms) BeforeWaiting(-6095ms) BeforeSources(-6095ms) BeforeTimers(-6095ms) AfterWaiting(-6096ms) BeforeWaiting(-6631ms) BeforeSources(-6631ms) BeforeTimers(-6631ms) AfterWaiting(-6631ms) BeforeWaiting(-8153ms) BeforeSources(-8153ms) BeforeTimers(-8153ms) AfterWaiting(-8155ms) BeforeWaiting(-8155ms) BeforeSources(-8155ms) BeforeTimers(-8155ms) AfterWaiting(-8162ms) BeforeWaiting(-10078ms) BeforeSources(-10078ms) BeforeTimers(-10078ms)
+2026-12-11 10:16:45.670 Minis[31100:91235] [WatchdogProbe] [INFO] [WatchdogProbe][cv-bounds] WH old=0x0 new=402x840 visibleCells=0 tracking=0 decel=0
+2026-12-11 10:16:45.674 Minis[31100:91235] [WatchdogProbe] [INFO] [WatchdogProbe][cv-bounds] WH old=402x840 new=402x840 visibleCells=0 tracking=0 decel=0
+2026-12-11 10:16:45.680 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=4 (toolbarPass=4)
+2026-12-11 10:16:45.771 Minis[31100:91235] [SnapshotDiag] [INFO] [SnapshotDiag] SKIP caller=bind1-messages items unchanged (count=0) — no re-apply
+2026-12-11 10:16:45.772 Minis[31100:91235] [RootfsManager] [WARN] [Rootfs] arch tag missing or mismatched — will delete and reinstall aarch64. archTag=arch-file-missing path=/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs
+2026-12-11 10:16:45.776 Minis[31100:91235] [RootfsManager] [INFO] [Rootfs] installing from /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Bundle/Application/73EDAF08-547B-4D79-A5CA-57F0231023B3/Minis.app/alpine-rootfs.zip
+2026-12-11 10:16:46.327 Minis[31100:91389] [MemMonitor] 📈 footprint=69.1MB (Δ+13.8MB) | sys free=1562/7168MB (22%) | pressure=normal
+2026-12-11 10:16:46.415 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:46.417 Minis[31100:91235] [RootfsManager] [INFO] [Rootfs] installation complete (aarch64) at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs
+2026-12-11 10:16:46.418 Minis[31100:91235] [AIChatVM] [INFO] [KernelBoot] installIfNeeded: 645.9ms
+2026-12-11 10:16:46.418 Minis[31100:91235] ISHKernel: JIT crash recovery handler installed
+2026-12-11 10:16:46.419 Minis[31100:91235] ISHKernel: os_proc_available_memory unavailable — keeping default anon cap
+2026-12-11 10:16:46.422 Minis[31100:91235] ISHKernel: [CPUTop] started interval=10s topN=6 minProc=25%
+2026-12-11 10:16:46.423 Minis[31100:91235] [iSH][ForkRate] limit=400/s burst=800
+2026-12-11 10:16:46.424 Minis[31100:91235] ISHKernel: [ForkRate] thermal=0 -> limit 400/s burst 800 (start)
+2026-12-11 10:16:46.463 Minis[31100:91235] ISHKernel: Root filesystem mounted at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data
+2026-12-11 10:16:46.464 Minis[31100:91235] ISHKernel: rootfs canonical data path = /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data
+fakefs: rootfs_data_path registered "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data" (len=189)
+2026-12-11 10:16:46.465 Minis[31100:91235] ISHKernel: [AOJIT] on (rc=0)
+2026-12-11 10:16:46.468 Minis[31100:91235] ISHKernel: Init process created (PID 1)
+2026-12-11 10:16:46.474 Minis[31100:91235] ISHKernel: Device nodes created
+2026-12-11 10:16:46.477 Minis[31100:91235] [RootfsPatch] applying v6 (installed v0)
+2026-12-11 10:16:46.481 Minis[31100:91235] [RootfsPatch] OK files/lib/wasm-polyfill.js -> /lib/wasm-polyfill.js (11421 bytes)
+2026-12-11 10:16:46.483 Minis[31100:91235] [RootfsPatch] OK files/lib/fetch-polyfill.js -> /lib/fetch-polyfill.js (7713 bytes)
+2026-12-11 10:16:46.487 Minis[31100:91235] [RootfsPatch] done: 2 applied, 0 failed, now at v6
+2026-12-11 10:16:46.488 Minis[31100:91235] ISHKernel: /proc and /dev/pts mounted
+2026-12-11 10:16:46.490 Minis[31100:91235] ISHKernel: [DNS] seeded host resolv.conf at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/dns/resolv.conf
+fakefs_bind_mount: ENTER linux_path="/etc/resolv.conf" (len=16) host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/dns/resolv.conf" (len=194) read_only=0
+fakefs_bind_mount: fix_path("/etc/resolv.conf") => "etc/resolv.conf" (len=15)
+fakefs_bind_mount: root_fd=23 path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data"
+fakefs_bind_mount: using free slot[0]
+fakefs_bind_mount: slot[0] NEW symlink: host_link="etc/resolv.conf" -> host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/dns/resolv.conf" (root_fd=23)
+create_relative_symlink: "etc/resolv.conf" -> "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/dns/resolv.conf" (relative: "../../../../Library/MinisChat/dns/resolv.conf")
+fakefs_bind_mount: slot[0] symlinkat returned 0 (errno=0)
+fakefs_bind_mount: slot[0] VERIFY readlinkat("etc/resolv.conf") => "../../../../Library/MinisChat/dns/resolv.conf"
+fakefs_bind_mount: slot[0] created meta.db entry for "/etc/resolv.conf" mode=0644
+2026-12-11 10:16:46.493 Minis[31100:91235] ISHKernel: [DNS] bind mount OK: /etc/resolv.conf -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/dns/resolv.conf
+2026-12-11 10:16:46.506 Minis[31100:91235] ISHKernel: [DNS] configured: search=0 servers=1/1 fallback=no
+2026-12-11 10:16:46.508 Minis[31100:91235] ISHKernel: [DNS] write OK — 24 bytes at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/dns/resolv.conf
+2026-12-11 10:16:46.508 Minis[31100:91235] ISHKernel: [Netlink] AF_NETLINK stub enabled (ISH_NETLINK_STUB=1)
+2026-12-11 10:16:46.508 Minis[31100:91235] ISHKernel: [UnixSock] simulator — keeping default prefix '/tmp/ishsock'
+2026-12-11 10:16:46.508 Minis[31100:91235] ISHKernel: [ForkGuard] installed — max footprint 1792MB (device RAM 7168MB), waits only under system memory pressure, cap 2000ms
+2026-12-11 10:16:46.508 Minis[31100:91235] ISHKernel: TTY driver registered, console device set
+2026-12-11 10:16:46.509 Minis[31100:91235] ISHKernel: stdio created for init process
+native_offload: ffmpeg → [builtin]
+2026-12-11 10:16:46.510 Minis[31100:91235] NativeOffloads: ffmpeg handler registered
+native_offload: ffmpeg abort handler registered
+2026-12-11 10:16:46.510 Minis[31100:91235] NativeOffloads: ffmpeg abort handler registered
+native_offload: apple-calendar → [builtin]
+2026-12-11 10:16:46.512 Minis[31100:91235] NativeOffloads: apple-calendar handler registered
+native_offload: apple-location → [builtin]
+2026-12-11 10:16:46.514 Minis[31100:91235] NativeOffloads: apple-location handler registered
+native_offload: apple-weather → [builtin]
+2026-12-11 10:16:46.516 Minis[31100:91235] NativeOffloads: apple-weather handler registered
+native_offload: apple-vision → [builtin]
+2026-12-11 10:16:46.516 Minis[31100:91235] NativeOffloads: apple-vision handler registered
+native_offload: apple-open → [builtin]
+2026-12-11 10:16:46.517 Minis[31100:91235] NativeOffloads: apple-open handler registered
+native_offload: apple-clipboard → [builtin]
+2026-12-11 10:16:46.518 Minis[31100:91235] NativeOffloads: apple-clipboard handler registered
+native_offload: apple-healthkit → [builtin]
+2026-12-11 10:16:46.519 Minis[31100:91235] NativeOffloads: apple-healthkit handler registered
+native_offload: apple-photos → [builtin]
+2026-12-11 10:16:46.521 Minis[31100:91235] NativeOffloads: apple-photos handler registered
+native_offload: apple-maps → [builtin]
+2026-12-11 10:16:46.529 Minis[31100:91235] NativeOffloads: apple-maps handler registered
+native_offload: apple-nlp → [builtin]
+2026-12-11 10:16:46.533 Minis[31100:91235] NativeOffloads: apple-nlp handler registered
+native_offload: apple-alarm → [builtin]
+2026-12-11 10:16:46.535 Minis[31100:91235] NativeOffloads: apple-alarm handler registered
+native_offload: apple-media → [builtin]
+2026-12-11 10:16:46.538 Minis[31100:91235] NativeOffloads: apple-media handler registered
+native_offload: apple-speak → [builtin]
+2026-12-11 10:16:46.541 Minis[31100:91235] NativeOffloads: apple-speak handler registered
+native_offload: apple-speech → [builtin]
+2026-12-11 10:16:46.544 Minis[31100:91235] NativeOffloads: apple-speech handler registered
+native_offload: apple-device → [builtin]
+2026-12-11 10:16:46.546 Minis[31100:91235] NativeOffloads: apple-device handler registered
+native_offload: apple-homekit → [builtin]
+2026-12-11 10:16:46.547 Minis[31100:91235] NativeOffloads: apple-homekit handler registered
+native_offload: apple-notification → [builtin]
+2026-12-11 10:16:46.549 Minis[31100:91235] NativeOffloads: apple-notification handler registered
+native_offload: apple-player → [builtin]
+2026-12-11 10:16:46.552 Minis[31100:91235] NativeOffloads: apple-player handler registered
+native_offload: minis-model-use → [builtin]
+2026-12-11 10:16:46.553 Minis[31100:91235] NativeOffloads: minis-model-use handler registered
+native_offload: apple-reminders → [builtin]
+2026-12-11 10:16:46.554 Minis[31100:91235] NativeOffloads: apple-reminders handler registered
+native_offload: apple-bluetooth → [builtin]
+2026-12-11 10:16:46.554 Minis[31100:91235] NativeOffloads: apple-bluetooth handler registered
+native_offload: apple-nfc → [builtin]
+2026-12-11 10:16:46.575 Minis[31100:91235] NativeOffloads: apple-nfc handler registered
+native_offload: minis-sessions-cli → [builtin]
+2026-12-11 10:16:46.576 Minis[31100:91235] NativeOffloads: minis-sessions-cli handler registered
+native_offload: minis-scheduled → [builtin]
+2026-12-11 10:16:46.577 Minis[31100:91235] NativeOffloads: minis-scheduled handler registered
+native_offload: minis-browser-use → [builtin]
+2026-12-11 10:16:46.577 Minis[31100:91235] NativeOffloads: minis-browser-use handler registered
+native_offload: minis-config → [builtin]
+2026-12-11 10:16:46.578 Minis[31100:91235] NativeOffloads: minis-config handler registered
+native_offload: minis-debug → [builtin]
+2026-12-11 10:16:46.578 Minis[31100:91235] NativeOffloads: minis-debug handler registered (logs available in all builds; RPC subcommands DEBUG-only)
+native_offload: minis-hangtest → [builtin]
+native_offload: minis-hangtest abort handler registered
+2026-12-11 10:16:46.583 Minis[31100:91235] NativeOffloads: minis-hangtest handler registered (DEBUG only)
+2026-12-11 10:16:46.583 Minis[31100:91235] ISHKernel: Kernel initialized successfully
+2026-12-11 10:16:46.584 Minis[31100:91235] [AIChatVM] [INFO] [KernelBoot] kernel boot call: 165.6ms
+2026-12-11 10:16:46.585 Minis[31100:91235] [SessionFileTracker] [INFO] [SessionFileTracker] installing fakefs change handler — iSH realfs writes/unlinks/renames under /var/minis/{workspace,attachments,browser,offloads} (or the equivalent host APFS path) will be queued for iCloud SessionFile sync
+2026-12-11 10:16:46.586 Minis[31100:91235] [RootfsManager] [INFO] [DefaultMount] applyDefaultMountOverlay() called
+2026-12-11 10:16:46.717 Minis[31100:91235] [RootfsManager] [INFO] [DefaultMount] Done. 19 file(s) overlaid in 131.0ms — copy: 12.5ms (avg 0.66ms/file), metaDB: 91.6ms (avg 4.82ms/file), marker: 0.1ms
+2026-12-11 10:16:46.718 Minis[31100:91235] [AIChatVM] [INFO] [KernelBoot] TOTAL: 945.9ms
+2026-12-11 10:16:46.735 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:46.735 Minis[31100:91235] [MirrorSpeedTest] [INFO] Fresh rootfs detected — running auto mirror detection
+2026-12-11 10:16:46.739 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] loadSession START T+3186ms session=seed-review-session msgs=0
+2026-12-11 10:16:46.740 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] ViewModelCache MISS/empty sid=seed-rev suspended=false
+2026-12-11 10:16:46.784 Minis[31100:91235] [AIChatVM] [INFO] [ReloadTrace] loadSession() → spinner ON sid=seed-rev callerStack=0   Minis.debug.dylib                   0x0000000112e5c7a8 $s5Minis15AIChatViewModelC11loadSessionyyYaFTY0_ + 3040 | 1   Minis.debug.dylib                   0x0000000114f8ba09 $s5Minis10AIChatViewV4bodyQrvgyycfU72_yyYacfU0_TQ3_ + 1 | 2   Minis.debug.dylib                   0x0000000114fc54f1 $s5Minis10AIChatViewV4bodyQrvgyycfU72_yyYacfU0_TATQ0_ + 1 | 3   Minis.debug.dylib                   0x00000001121917c5 $sxIeAgHr_xs5Error_pIegHrzo_s8SendableRzs5NeverORs_r0_lTRTQ0_ + 1 | 4   Minis.debug.dylib                   0x00000001121eb4c1 $sxIeAgHr_xs5Error_pIegHrzo_s8SendableRzs5NeverORs_r0_lTRTA.75TQ0_ + 1 | 5   libswift_Concurrency.dylib          0x00000002378c9555 _ZL23completeTaskWithClosurePN5swift12AsyncContextEPNS_10SwiftErrorE + 1
+2026-12-11 10:16:46.785 Minis[31100:91307] [MemDiag] [INFO] [MemDiag] getMemoryEnabled sid=seed-rev rowFound=true storedRow=true (returning storedRow) globalRaw=nil
+2026-12-11 10:16:46.795 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=5 (toolbarPass=5)
+2026-12-11 10:16:46.821 Minis[31100:91235] [MinisURL] [WARN] [SpinnerTrace] isLoadingSession → true sid=seed-rev msgs=0
+2026-12-11 10:16:46.856 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=6 (toolbarPass=6)
+2026-12-11 10:16:46.857 Minis[31100:91389] [MainStall] 🐢 main thread busy 3348ms with no frame committed (ended 10:16:46.827) | during: (after list pass sidebar -28846ms), list pass sidebar +19ms, nav depth=1 +28ms, chat appear +1823ms
+2026-12-11 10:16:46.902 Minis[31100:91235] [MemDiag] [INFO] [MemDiag] loadSession sid=seed-rev → vm.memoryEnabled=true
+2026-12-11 10:16:46.909 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=7 (toolbarPass=7)
+2026-12-11 10:16:46.942 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-placement] setRect inputBar y=723…840 x=0…402
+2026-12-11 10:16:46.942 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-placement] setRect downloadButton y=619…840 x=0…402
+2026-12-11 10:16:46.949 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=8 (toolbarPass=8)
+2026-12-11 10:16:46.981 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] seed-review-session — Phase 1 DB load: 37.8ms (4 messages)
+2026-12-11 10:16:47.016 Minis[31100:91235] [AIChatVM] [DEBUG] [BlocksLost] RAW-MERGE so=2 id=seed-msg partsCount=1 textParts=1 rawTextLens=[375] blocks=1 textBlocks=[len=375]
+2026-12-11 10:16:47.017 Minis[31100:91235] [AIChatVM] [INFO] [BlocksLost] MERGE-CHAIN-BREAK at so=3 userParts=1 isToolResultOnly=false prevAssistantBlocks=3 prevLastTextLen=375 sid=seed-rev
+2026-12-11 10:16:47.018 Minis[31100:91235] [AIChatVM] [INFO] [BlocksLost] MERGE totalUIMessages=3 assistantMessages=1 sid=seed-rev
+2026-12-11 10:16:47.018 Minis[31100:91235] [AIChatVM] [DEBUG] [BlocksLost] MERGE assistant[1] totalBlocks=3 textBlocks=2 toolBlocks=1 isLast=true srcSO=1...2 blocks=[[0] len=94 [2] len=375]
+2026-12-11 10:16:47.107 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] table#0 CACHE MISS rows=4 cols=3 newHash=-226938693085537630 cacheSize=1
+2026-12-11 10:16:47.108 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] mid=? rnd=29e62b blocks=6 tables=1 codeBlocks=1 attrLen=136 12.8ms tableCache=0→1
+2026-12-11 10:16:47.112 Minis[31100:91235] [AIChatVM] [INFO] [Compact] effectiveAgentHistory: returning 4 msg(s) from agentHistory.count=4 markerId=nil
+2026-12-11 10:16:47.119 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] seed-review-session — Phase 2 build messages: 126.3ms (3 UI messages, 4 history entries, estimated ~230 context tokens)
+2026-12-11 10:16:47.119 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] seed-review-session — Phase 2 breakdown: [2a iterate: 36.7 | 2.5 compact: 2.1 | 2sig thoughts: 0.0 | 2b attrStr: 87.5]ms
+2026-12-11 10:16:47.123 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] DB raw=4 → VM messages=3 suspended=false lastTextLen=0
+2026-12-11 10:16:47.124 Minis[31100:91235] [AIChatVM] [INFO] [BlocksLost] POST-ASSIGN lastAssistant totalBlocks=3 lastTextLen=375 lastRawSO=2 lastRawTextLen=375 sid=seed-rev
+2026-12-11 10:16:47.196 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] seed-review-session — Phase 3 tool snapshots: 75.8ms (0 snapshots)
+2026-12-11 10:16:47.199 Minis[31100:91235] [AIChatVM] [INFO] 🔍MOUNT loadSession Phase4 calling mountMinis for seed-review-session (msgs=4)
+2026-12-11 10:16:47.201 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:47.204 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/offloads: real dir -> persistDir migration, moved=0 skipped(existing)=0
+2026-12-11 10:16:47.204 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/offloads: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/minis/seed-review-session/offloads
+2026-12-11 10:16:47.205 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/attachments: real dir -> persistDir migration, moved=0 skipped(existing)=0
+2026-12-11 10:16:47.205 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/attachments: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/minis/seed-review-session/attachments
+2026-12-11 10:16:47.206 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/workspace: real dir -> persistDir migration, moved=0 skipped(existing)=0
+2026-12-11 10:16:47.206 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/workspace: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/minis/seed-review-session/workspace
+2026-12-11 10:16:47.207 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/browser: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Library/MinisChat/minis/seed-review-session/browser
+2026-12-11 10:16:47.209 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/memory: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory
+2026-12-11 10:16:47.210 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/skills: real dir -> persistDir migration, moved=0 skipped(existing)=0
+2026-12-11 10:16:47.211 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/skills: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills
+2026-12-11 10:16:47.213 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/shared: real dir -> persistDir migration, moved=0 skipped(existing)=0
+2026-12-11 10:16:47.214 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/shared: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared
+2026-12-11 10:16:47.216 Minis[31100:91235] [AIChatVM] [INFO] [MinisSymlink] /var/minis/mcp-servers: symlink created -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers
+2026-12-11 10:16:47.216 Minis[31100:91235] [AIChatVM] [INFO] 🔍MOUNT loadSession Phase4 done in 20.0ms
+2026-12-11 10:16:47.303 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=9 (toolbarPass=9)
+2026-12-11 10:16:47.389 Minis[31100:91235] [NavMenu] [INFO] [NavMenu] menu rebuilt (displayed state changed)
+2026-12-11 10:16:47.406 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=10 (toolbarPass=10)
+2026-12-11 10:16:47.504 Minis[31100:91235] [AIChatVM] [INFO] 🔀ENSURE binding skip: no default primary group for session=seed-review-session
+2026-12-11 10:16:47.505 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT-DIAG mountForSession-entry sid=seed-review-session booted=true externalSnapshotCount=0 staticInit=0
+2026-12-11 10:16:47.506 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT START for session seed-review-session
+2026-12-11 10:16:47.506 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT-DIAG performMount-entry sid=seed-review-session booted=true snapshotCount=0 staticInit=0
+2026-12-11 10:16:47.511 Minis[31100:91235] [SessionBadgeStore] [INFO] [BadgeStamp] write sid=seed-rev state=paused source=redetect restamp=false old=none new=1796984208 overwroteAge=n/a
+2026-12-11 10:16:47.513 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] === Mounting subdir ===
+2026-12-11 10:16:47.515 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:47.517 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] linuxDir        = "/var/minis/memory"
+2026-12-11 10:16:47.520 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:47.561 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] seed-rev — detected interrupted agent loop, canResume=true, committedBlocks=0
+2026-12-11 10:16:47.562 Minis[31100:91235] [AIChatVM] [INFO] 🔀RESOLVE no binding for session=seed-review-session
+2026-12-11 10:16:47.561 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] linuxDir.count  = 17
+2026-12-11 10:16:47.563 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] linuxDir bytes  = 2f 76 61 72 2f 6d 69 6e 69 73 2f 6d 65 6d 6f 72 79
+2026-12-11 10:16:47.563 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] persistDir      = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory"
+2026-12-11 10:16:47.564 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] persistDir.count= 184
+2026-12-11 10:16:47.564 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] resolved hostDir = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/memory"
+2026-12-11 10:16:47.569 Minis[31100:91235] [AIChatVM] [WARN] 🔀RESOLVE no config store data, returning nil
+2026-12-11 10:16:47.571 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] symlink already correct, skipping removal
+2026-12-11 10:16:47.572 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] persistDir has 2 items: SOUL.icon.gif, SOUL.md
+2026-12-11 10:16:47.572 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] calling bindMountPath("/var/minis/memory", toHostPath: "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory")
+fakefs_bind_mount: ENTER linux_path="/var/minis/memory" (len=17) host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B2026-12-11 10:16:47.574 Minis[31100:91235] [AIChatVM] [INFO] [CtxMeter] seed session=seed-rev samples=0 keptInMemory=0 ratios=
+25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory" (len=184) read_only=0
+fakefs_bind_mount: fix_path("/var/minis/memory") => "var/minis/memory" (len=16)
+fakefs_bind_mount: root_fd=23 path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data"
+fakefs_bind_mount: using free slot[1]
+fakefs_bind_mount: slot[1] NEW symlink: host_link="var/minis/memory" -> host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory" (root_fd=23)
+2026-12-11 10:16:47.643 Minis[31100:91235] [AIChatVM] [INFO] [SessionLoad] seed-review-session — TOTAL: 741.3ms T+792ms [DB: 37.8 | Build: 126create_relative_symlink: "var/minis/memory" -> "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory" (relative: "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory")
+.3 | Snapshots: 75.8 | Mount: 20.0]
+fakefs_bind_mount: slot[1] symlinkat returned 0 (errno=0)
+fakefs_bind_mount: slot[1] VERIFY readlinkat("var/minis/memory") => "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory"
+fakefs_bind_mount: slot[1] created meta.db entry for "/var/minis/memory" mode=0755
+2026-12-11 10:16:47.648 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] bind mount OK: /var/minis/memory -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory
+2026-12-11 10:16:47.649 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] symlink at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/memory -> ../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/memory
+2026-12-11 10:16:47.649 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-calc] capsule[y784…828 x342…386] rects=2 passes=2 → lift=216 by=downloadButton
+    p0 downloadButton[y619…840 x0…402] xOv=true yOv=44 overlap=true needLift=216
+    p0 inputBar[y723…840 x0…402] xOv=true yOv=44 overlap=true needLift=112
+2026-12-11 10:16:47.653 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] hostDir after mount has 2 items: SOUL.icon.gif, SOUL.md
+2026-12-11 10:16:47.653 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule] APPLY lift 0 → 216 (rise); restingBottom=828 → displayBottom=611
+2026-12-11 10:16:47.656 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT batchEnsureFakefsMetadata: 3 checked, 2 inserted
+2026-12-11 10:16:47.662 Minis[31100:91235] [PendingSnap] [INFO] [PendingSnap] FLUSH caller=updateUIVC-backstop blockCount=3 isProcessing=false — applying deferred snapshot
+2026-12-11 10:16:47.669 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [0] registered 3 meta.db entries (batch) in 15.9ms
+2026-12-11 10:16:47.669 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] === Mounting subdir ===
+2026-12-11 10:16:47.670 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] linuxDir        = "/var/minis/skills"
+2026-12-11 10:16:47.670 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] linuxDir.count  = 17
+2026-12-11 10:16:47.670 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] linuxDir bytes  = 2f 76 61 72 2f 6d 69 6e 69 73 2f 73 6b 69 6c 6c 73
+2026-12-11 10:16:47.670 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] persistDir      = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills"
+2026-12-11 10:16:47.675 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] persistDir.count= 184
+2026-12-11 10:16:47.676 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] resolved hostDir = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/skills"
+2026-12-11 10:16:47.676 Minis[31100:91235] [BottomGapDiag] [INFO] [BottomGapDiag][user-bubble-estimate] chars=38 textH=60.0 attachH=0.0 total=88.0 w=282
+2026-12-11 10:16:47.676 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] symlink already correct, skipping removal
+2026-12-11 10:16:47.677 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] persistDir has 1 items: skill-creator
+2026-12-11 10:16:47.677 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] calling bindMountPath("/var/minis/skills", toHostPath: "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills")
+fakefs_bind_mount: ENTER linux_path="/var/minis/skills" (len=17) host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills" (len=184) read_only=0
+fakefs_bind_mount: fix_path("/var/minis/skills") => "var/minis/skills" (len=16)
+fakefs_bind_mount: root_fd=23 path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data"
+fakefs_bind_mount: using free slot[2]
+fakefs_bind_mount: slot[2] NEW symlink: host_link="var/minis/skills" -> host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills" (root_fd=23)
+create_relative_symlink: "var/minis/skills" -> "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills" (relative: "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills")
+fakefs_bind_mount: slot[2] symlinkat returned 0 (errno=0)
+fakefs_bind_mount: slot[2] VERIFY readlinkat("var/minis/skills") => "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills"
+fakefs_bind_mount: slot[2] created meta.db entry for "/var/minis/skills" mode=0755
+2026-12-11 10:16:47.692 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] bind mount OK: /var/minis/skills -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills
+2026-12-11 10:16:47.694 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] symlink at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/skills -> ../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/skills
+2026-12-11 10:16:47.695 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] hostDir after mount has 1 items: skill-creator
+2026-12-11 10:16:47.698 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT batchEnsureFakefsMetadata: 3 checked, 2 inserted
+2026-12-11 10:16:47.699 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [1] registered 3 meta.db entries (batch) in 3.1ms
+2026-12-11 10:16:47.699 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] === Mounting subdir ===
+2026-12-11 10:16:47.699 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] linuxDir        = "/var/minis/shared"
+2026-12-11 10:16:47.699 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] linuxDir.count  = 17
+2026-12-11 10:16:47.699 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] linuxDir bytes  = 2f 76 61 72 2f 6d 69 6e 69 73 2f 73 68 61 72 65 64
+2026-12-11 10:16:47.699 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] persistDir      = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared"
+2026-12-11 10:16:47.699 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] persistDir.count= 184
+2026-12-11 10:16:47.700 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] resolved hostDir = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/shared"
+2026-12-11 10:16:47.700 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] symlink already correct, skipping removal
+2026-12-11 10:16:47.700 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] persistDir has 0 items: 
+2026-12-11 10:16:47.700 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] calling bindMountPath("/var/minis/shared", toHostPath: "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared")
+fakefs_bind_mount: ENTER linux_path="/var/minis/shared" (len=17) host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared" (len=184) read_only=0
+fakefs_bind_mount: fix_path("/var/minis/shared") => "var/minis/shared" (len=16)
+fakefs_bind_mount: root_fd=23 path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data"
+fakefs_bind_mount: using free slot[3]
+fakefs_bind_mount: slot[3] NEW symlink: host_link="var/minis/shared" -> host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared" (root_fd=23)
+create_relative_symlink: "var/minis/shared" -> "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared" (relative: "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared")
+fakefs_bind_mount: slot[3] symlinkat returned 0 (errno=0)
+fakefs_bind_mount: slot[3] VERIFY readlinkat("var/minis/shared") => "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared"
+fakefs_bind_mount: slot[3] created meta.db entry for "/var/minis/shared" mode=0755
+2026-12-11 10:16:47.703 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] bind mount OK: /var/minis/shared -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared
+2026-12-11 10:16:47.704 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] symlink at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/shared -> ../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisFileProvider/shared
+2026-12-11 10:16:47.704 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] hostDir after mount has 0 items: 
+2026-12-11 10:16:47.707 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT batchEnsureFakefsMetadata: 1 checked, 0 inserted
+2026-12-11 10:16:47.707 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [2] registered 1 meta.db entries (batch) in 2.6ms
+2026-12-11 10:16:47.708 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] === Mounting subdir ===
+2026-12-11 10:16:47.708 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] linuxDir        = "/var/minis/mcp-servers"
+2026-12-11 10:16:47.708 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] linuxDir.count  = 22
+2026-12-11 10:16:47.708 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] linuxDir bytes  = 2f 76 61 72 2f 6d 69 6e 69 73 2f 6d 63 70 2d 73 65 72 76 65 72 73
+2026-12-11 10:16:47.709 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] persistDir      = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers"
+2026-12-11 10:16:47.709 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] persistDir.count= 183
+2026-12-11 10:16:47.709 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] resolved hostDir = "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/mcp-servers"
+2026-12-11 10:16:47.711 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] symlink already correct, skipping removal
+2026-12-11 10:16:47.712 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] persistDir has 0 items: 
+2026-12-11 10:16:47.712 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] calling bindMountPath("/var/minis/mcp-servers", toHostPath: "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers")
+fakefs_bind_mount: ENTER linux_path="/var/minis/mcp-servers" (len=22) host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers" (len=183) read_only=0
+fakefs_bind_mount: fix_path("/var/minis/mcp-servers") => "var/minis/mcp-servers" (len=21)
+fakefs_bind_mount: root_fd=23 path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data"
+fakefs_bind_mount: using free slot[4]
+fakefs_bind_mount: slot[4] NEW symlink: host_link="var/minis/mcp-servers" -> host_path="/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers" (root_fd=23)
+create_relative_symlink: "var/minis/mcp-servers" -> "/Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers" (relative: "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers")
+fakefs_bind_mount: slot[4] symlinkat returned 0 (errno=0)
+fakefs_bind_mount: slot[4] VERIFY readlinkat("var/minis/mcp-servers") => "../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers"
+fakefs_bind_mount: slot[4] created meta.db entry for "/var/minis/mcp-servers" mode=0755
+2026-12-11 10:16:47.715 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] bind mount OK: /var/minis/mcp-servers -> /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers
+2026-12-11 10:16:47.715 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] symlink at /Users/runner/Library/Developer/CoreSimulator/Devices/EDC6EEC2-B004-4673-96EA-C5EA1FF59B25/data/Containers/Data/Application/873B48DB-D515-455A-879D-E0651CC5856D/Documents/alpine-rootfs/data/var/minis/mcp-servers -> ../../../../../../../../Shared/AppGroup/6ABC9AB2-237B-41D4-B91E-2F792F45BBE7/MinisConfig/mcp-servers
+2026-12-11 10:16:47.718 Minis[31100:91235] [TableLayout] [INFO] [TableLayout] inst=b8cd23 src=fresh persist=false req=380.0 tableW=380 cols=130/82/168 mode=natural rows=4 h=146.0 streamed=false nonRenderDepth=0
+2026-12-11 10:16:47.719 Minis[31100:91235] [AttachBoundsHot] [INFO] [SharedLayoutCache] last1s hits=0 misses=1 size=0/256
+2026-12-11 10:16:47.719 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] hostDir after mount has 0 items: 
+2026-12-11 10:16:47.720 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT batchEnsureFakefsMetadata: 1 checked, 0 inserted
+2026-12-11 10:16:47.721 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT [3] registered 1 meta.db entries (batch) in 1.7ms
+2026-12-11 10:16:47.721 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT external: applying snapshot with 0 entries
+2026-12-11 10:16:47.721 Minis[31100:91381] [ISHCoordinator] [INFO] MOUNT bind-mounted 4 dirs for session seed-review-session in 215.7ms
+2026-12-11 10:16:47.748 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:47.754 Minis[31100:91235] [TableLayout] [INFO] [TableLayout] inst=b8cd23 src=fresh persist=true req=369.0 tableW=369 cols=127/80/162 mode=wrapped rows=4 h=146.0 streamed=false nonRenderDepth=0
+2026-12-11 10:16:47.761 Minis[31100:91235] [BottomGapDiag] [INFO] [BottomGapDiag][footer] idx=5 seeded=4 prominent=false isProcessing=false cached=- precalc=-
+2026-12-11 10:16:47.762 Minis[31100:91235] [BottomGapDiag] [INFO] [BottomGapDiag][user-bubble-estimate] chars=26 textH=40.0 attachH=0.0 total=68.0 w=282
+2026-12-11 10:16:47.762 Minis[31100:91235] [BottomGapDiag] [INFO] [BottomGapDiag][footer] idx=7 seeded=48 prominent=true isProcessing=false cached=- precalc=-
+2026-12-11 10:16:47.762 Minis[31100:91235] [HeightCache] [DEBUG] caller=flushPending(updateUIVC-backstop) items=2 hits=0 misses=2 hitRate=0% measured=83.7ms cacheSize=1
+2026-12-11 10:16:47.763 Minis[31100:91235] [SnapshotDiag] [DEBUG] [SnapshotDiag] caller=flushPending(updateUIVC-backstop) totalItems=8 blockItems=3 lastAssistantBlocks=3 msgCount=3
+2026-12-11 10:16:47.776 Minis[31100:91235] [SnapshotDiag] [DEBUG] [SnapshotDiag]   block[0] kind=text id=29955C5B contentLen=94 tail="，滚动时就会跳。我先把两份值取出来对比。"
+2026-12-11 10:16:47.797 Minis[31100:91235] [SnapshotDiag] [DEBUG] [SnapshotDiag]   block[1] kind=shellTool(command: "grep -rn itemSpacing src/ios/Agent/MessageList | head -20") id=7D0A7173 contentLen=200 tail="yout.itemSpacing = 8"
+2026-12-11 10:16:47.797 Minis[31100:91235] [SnapshotDiag] [DEBUG] [SnapshotDiag]   block[2] kind=text id=3680D0EB contentLen=375 tail="之后滚动应该稳了，工具卡片也不会再显脏。"
+2026-12-11 10:16:47.820 Minis[31100:91235] [ScrollStall] [DEBUG] [LAFE] last1s fires=1 slowest=0.07ms items=8 returned=8
+2026-12-11 10:16:47.916 Minis[31100:91389] [MainStall] 🐢 main thread busy 191ms with no frame committed (ended 10:16:47.019) | during: (after chat appear -1526ms), list pass sidebar +6ms
+2026-12-11 10:16:47.951 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=w:3138DC46-8111-4285-915F-4F6695A537ED:38:0 h=87.3 w=402
+2026-12-11 10:16:47.956 Minis[31100:91235] [ScrollStall] [DEBUG] [INV] last1s=1 cells top: idx0×1
+2026-12-11 10:16:47.956 Minis[31100:91235] [ScrollStall] [INFO] [ReflowGap] last1s coalesced re-flows=1 firstSettle=true
+2026-12-11 10:16:47.994 Minis[31100:91235] [Soul] [INFO] [SoulGIF] decode frames=12 dur=0.84
+2026-12-11 10:16:47.995 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=h:A8153A73-9906-4DCB-880D-86972158B1C0 h=26.0 w=402
+2026-12-11 10:16:48.041 Minis[31100:91235] [MarkdownRenderer] [INFO] [MK-VIEW] new textView rnd=2a4a77
+2026-12-11 10:16:48.048 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND-MISS] hash=6575891713815948811 prev=nil src=blocks hasPlainSuffix=false fontChanged=false mdLen=94
+2026-12-11 10:16:48.054 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:29955C5B-F77D-4076-BA2E-4D0300A25F1E:94 h=104.0 w=402
+2026-12-11 10:16:48.103 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:7D0A7173-37ED-4ECD-B043-0A8E3971A6C1:200 h=36.0 w=402
+2026-12-11 10:16:48.104 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] table#0 CACHE MISS rows=4 cols=3 newHash=-226938693085537630 cacheSize=1
+2026-12-11 10:16:48.105 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] mid=A8153A73 rnd=2a4a77 blocks=6 tables=1 codeBlocks=1 attrLen=136 0.4ms tableCache=0→1
+2026-12-11 10:16:48.107 Minis[31100:91235] [MarkdownRenderer] [INFO] [MK-VIEW] new textView rnd=2a4a77
+2026-12-11 10:16:48.109 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND-MISS] hash=-3079194079516827340 prev=nil src=blocks hasPlainSuffix=false fontChanged=false mdLen=375
+2026-12-11 10:16:48.109 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] table#0 CACHE HIT rows=4 cols=3 hash=-226938693085537630
+2026-12-11 10:16:48.110 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] mid=A8153A73 rnd=2a4a77 blocks=6 tables=1 codeBlocks=1 attrLen=136 0.9ms tableCache=1→1
+2026-12-11 10:16:48.115 Minis[31100:91235] [TableLayout] [INFO] [TableLayout] inst=587cac src=shared persist=false req=369.0 tableW=369 cols=127/80/162 mode=- rows=4 h=146.0 streamed=false nonRenderDepth=0
+2026-12-11 10:16:48.120 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] table#0 CACHE HIT rows=4 cols=3 hash=-226938693085537630
+2026-12-11 10:16:48.120 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] mid=A8153A73 rnd=2a4a77 blocks=6 tables=1 codeBlocks=1 attrLen=136 0.6ms tableCache=1→1
+2026-12-11 10:16:48.124 Minis[31100:91235] [TableLayout] [INFO] [TableLayout] inst=587cac src=fresh persist=false req=401.0 tableW=401 cols=137/86/177 mode=natural rows=4 h=146.0 streamed=false nonRenderDepth=1
+2026-12-11 10:16:48.127 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] table#0 CACHE HIT rows=4 cols=3 hash=-226938693085537630
+2026-12-11 10:16:48.127 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] mid=A8153A73 rnd=2a4a77 blocks=6 tables=1 codeBlocks=1 attrLen=136 1.1ms tableCache=1→1
+2026-12-11 10:16:48.129 Minis[31100:91235] [TableLayout] [INFO] [TableLayout] inst=587cac src=fresh persist=true req=401.0 tableW=401 cols=137/86/177 mode=natural rows=4 h=146.0 streamed=false nonRenderDepth=0
+2026-12-11 10:16:48.130 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:3680D0EB-83DE-414B-AF27-019DD6294A52:375 h=533.7 w=402
+2026-12-11 10:16:48.131 Minis[31100:91235] [WatchdogProbe] [WARN] [WatchdogProbe][cv-layout] slow layoutSubviews elapsed=311.5ms visibleCells=5 bounds=402x840 widthChanged=0
+2026-12-11 10:16:48.135 Minis[31100:91235] [TextContainerGuard] [WARN] short-circuited setSize: size=370.0x521.3 tick=6238 repeatThisTick=2 totalShortCircuits=33 container=0x1103df000
+2026-12-11 10:16:48.149 Minis[31100:91235] [TableLayout] [INFO] [TableLayout] inst=587cac src=shared persist=true req=369.0 tableW=369 cols=127/80/162 mode=- rows=4 h=146.0 streamed=false nonRenderDepth=0
+2026-12-11 10:16:48.680 Minis[31100:91235] [ScrollStall] [DEBUG] [SCR] last1s samples=1 offset=305 Δdist=421 cs=955 mode=auto tracking=0 decel=0 deferred=0
+2026-12-11 10:16:48.681 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=11 (toolbarPass=11)
+2026-12-11 10:16:48.690 Minis[31100:91235] [MinisURL] [WARN] [SpinnerTrace] isLoadingSession → false sid=seed-rev msgs=3
+2026-12-11 10:16:48.690 Minis[31100:91235] [Soul] [INFO] [SoulGIF] play frames=12 paused=false reduceMotion=false lowPower=false
+2026-12-11 10:16:48.702 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=12 (toolbarPass=12)
+2026-12-11 10:16:48.736 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] table#0 CACHE HIT rows=4 cols=3 hash=-226938693085537630
+2026-12-11 10:16:48.736 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] mid=A8153A73 rnd=2a4a77 blocks=6 tables=1 codeBlocks=1 attrLen=136 0.8ms tableCache=1→1
+2026-12-11 10:16:48.748 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=13 (toolbarPass=13)
+2026-12-11 10:16:48.808 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=w:9367E002-96DF-4AF7-9CED-512DDD69AD6B:26:0 h=67.7 w=402
+2026-12-11 10:16:48.838 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=f:9367E002-96DF-4AF7-9CED-512DDD69AD6B h=50.3 w=402
+2026-12-11 10:16:48.840 Minis[31100:91235] [ScrollStall] [DEBUG] [LAFE] last1s fires=3 slowest=0.01ms items=8 returned=8
+2026-12-11 10:16:49.319 Minis[31100:91235] [BottomGapDiag] [INFO] [BottomGapDiag][footer] idx=5 seeded=4 prominent=false isProcessing=false cached=- precalc=-
+2026-12-11 10:16:49.320 Minis[31100:91235] [BottomGapDiag] [INFO] [BottomGapDiag][footer] idx=7 seeded=48 prominent=true isProcessing=false cached=- precalc=-
+2026-12-11 10:16:49.320 Minis[31100:91235] [SnapshotDiag] [INFO] [SnapshotDiag] SKIP caller=bind3-sessionLoad items unchanged (count=8) — no re-apply
+2026-12-11 10:16:49.321 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=w:9367E002-96DF-4AF7-9CED-512DDD69AD6B:26:0 h=67.7 w=402
+2026-12-11 10:16:49.322 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=f:9367E002-96DF-4AF7-9CED-512DDD69AD6B h=50.3 w=402
+2026-12-11 10:16:49.322 Minis[31100:91235] [ScrollStall] [DEBUG] [INV] last1s=3 cells top: idx7×2 idx5×1
+2026-12-11 10:16:49.326 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] table#0 CACHE HIT rows=4 cols=3 hash=-226938693085537630
+2026-12-11 10:16:49.329 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND] mid=A8153A73 rnd=2a4a77 blocks=6 tables=1 codeBlocks=1 attrLen=136 3.2ms tableCache=1→1
+2026-12-11 10:16:49.343 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:3680D0EB-83DE-414B-AF27-019DD6294A52:375:r146 h=533.7 w=402
+2026-12-11 10:16:49.349 Minis[31100:91235] [CellSizing] [INFO] [MemoSeed] key=w:9367E002-96DF-4AF7-9CED-512DDD69AD6B:26:0 h=67.7 w=402 — skipped systemLayoutSizeFitting
+2026-12-11 10:16:49.352 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=f:9367E002-96DF-4AF7-9CED-512DDD69AD6B h=50.3 w=402
+2026-12-11 10:16:49.352 Minis[31100:91235] [CellSizing] [INFO] [MemoSeed] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:3680D0EB-83DE-414B-AF27-019DD6294A52:375:r146 h=533.7 w=402 — skipped systemLayoutSizeFitting
+2026-12-11 10:16:49.353 Minis[31100:91235] [FGLayout] [INFO] [FGLayout] remeasure reason=skip-after-defer(bind3-sessionLoad) visibleCells=4
+2026-12-11 10:16:49.357 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-placement] setRect downloadButton y=551…840 x=0…402
+2026-12-11 10:16:49.371 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-placement] setRect inputBar y=658…840 x=0…402
+2026-12-11 10:16:49.372 Minis[31100:91235] [InputBarLayout] [INFO] inputBarHeight settled=116.35709635416663 x=0
+2026-12-11 10:16:49.375 Minis[31100:91235] [CellSize] [INFO] [invalidateCell][SKIP-DEDUPE] storageLen=94 measureW=370 tcW=370 lastH=100.0 tableGen=0 — fingerprint match, skipping sizeThatFits
+2026-12-11 10:16:49.377 Minis[31100:91235] [AttachHotPath] [INFO] [UAV][SKIP-DEDUPE] storageLen=136 tcW=370 views=2 tableGen=1 — fingerprint match, nothing to do
+2026-12-11 10:16:49.378 Minis[31100:91235] [CellSize] [INFO] [invalidateCell][SKIP-DEDUPE] storageLen=136 measureW=370 tcW=370 lastH=529.7 tableGen=5210295253148514485 — fingerprint match, skipping sizeThatFits
+2026-12-11 10:16:49.378 Minis[31100:91235] [HomeListPerf] [INFO] [HomeListPerf] 2.5s sidebar passes=2 sessions=3 rows=3 sections=1 | group max 0.2ms avg 0.1ms | resolved 6 in 0.0ms (cache 6), per pass max 3, while scrolling 0 | changed: other 2 | first pass 3326.2ms after nav | 1 quiet windows before
+2026-12-11 10:16:49.499 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=14 (toolbarPass=14)
+2026-12-11 10:16:49.514 Minis[31100:91389] [MainStall] 🐢 main thread busy 2436ms with no frame committed (ended 10:16:49.456) | during: (after list pass sidebar -186ms), list pass sidebar +1707ms
+2026-12-11 10:16:49.515 Minis[31100:91389] [MemMonitor] 📈 footprint=81.7MB (Δ+12.6MB) | sys free=1542/7168MB (22%) | pressure=normal
+2026-12-11 10:16:49.523 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=w:9367E002-96DF-4AF7-9CED-512DDD69AD6B:26:0 h=67.7 w=402
+2026-12-11 10:16:49.527 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=f:9367E002-96DF-4AF7-9CED-512DDD69AD6B h=50.3 w=402
+2026-12-11 10:16:49.531 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:3680D0EB-83DE-414B-AF27-019DD6294A52:375:r146 h=533.7 w=402
+2026-12-11 10:16:49.721 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-calc] capsule[y784…828 x342…386] rects=2 passes=2 → lift=284 by=downloadButton
+    p0 downloadButton[y551…840 x0…402] xOv=true yOv=44 overlap=true needLift=284
+    p0 inputBar[y658…840 x0…402] xOv=true yOv=44 overlap=true needLift=177
+2026-12-11 10:16:49.722 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule] APPLY lift 216 → 284 (rise); restingBottom=828 → displayBottom=543
+2026-12-11 10:16:50.133 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:50.137 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:50.139 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:50.143 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:50.146 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:50.149 Minis[31100:91235] [AIChatVM] [DEBUG] [KeepScreen] noop reason=defaults sessions=0 enabled=false bg=false held=false
+2026-12-11 10:16:50.170 Minis[31100:91235] [MirrorSpeedTest] [INFO] Mirror speed test complete: [Minis.MirrorCategory.alpine: 10, Minis.MirrorCategory.pip: 6, Minis.MirrorCategory.npm: 4]
+2026-12-11 10:16:50.181 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=15 (toolbarPass=15)
+2026-12-11 10:16:50.263 Minis[31100:91235] [NavbarEval] [INFO] [NavbarEval] toolbarHostEval=16 (toolbarPass=16)
+2026-12-11 10:16:50.309 Minis[31100:91235] [MirrorSpeedTest] [INFO] Auto mirror detection applied
+2026-12-11 10:16:50.600 Minis[31100:91389] [MainStall] 🐢 main thread busy 101ms with no frame committed (ended 10:16:50.329) | during: (after list pass sidebar -766ms), list pass sidebar +3ms
+2026-12-11 10:16:53.567 Minis[31100:91389] [MainStall] last 10s: busy spans >=25ms=6 >=50ms=6 >=100ms=5, longest 3348ms ended 10:16:46.827
+2026-12-11 10:17:05.023 Minis[31100:91235] [ScrollDiag] [INFO] [ScrollDiag][willBeginDragging] offset=302 contentSize=953 visibleCells=4
+2026-12-11 10:17:05.028 Minis[31100:91235] [AIChatVM] [INFO] [SuspendState] SUSPEND sid=seed-rev caller=scrollViewWillBeginDragging(_:) (MessageListV3Coordinator+ScrollViewDelegate.swift)
+2026-12-11 10:17:05.058 Minis[31100:91235] [ScrollStall] [DEBUG] [SCR] last1s samples=3 offset=112 Δdist=192 cs=953 mode=browse tracking=1 decel=0 deferred=1
+2026-12-11 10:17:05.126 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=h:A8153A73-9906-4DCB-880D-86972158B1C0 h=26.0 w=402
+2026-12-11 10:17:05.135 Minis[31100:91235] [MarkdownRenderer] [INFO] [MK-VIEW] new textView rnd=2a4a77
+2026-12-11 10:17:05.137 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND-MISS] hash=6575891713815948811 prev=nil src=blocks hasPlainSuffix=false fontChanged=false mdLen=94
+2026-12-11 10:17:05.145 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:29955C5B-F77D-4076-BA2E-4D0300A25F1E:94 h=104.0 w=402
+2026-12-11 10:17:05.150 Minis[31100:91235] [MarkdownRenderer] [INFO] [MK-VIEW] new textView rnd=2a4a77
+2026-12-11 10:17:05.151 Minis[31100:91235] [MarkdownRenderer] [INFO] [RND-MISS] hash=6575891713815948811 prev=nil src=blocks hasPlainSuffix=false fontChanged=false mdLen=94
+2026-12-11 10:17:05.153 Minis[31100:91235] [TextContainerGuard] [WARN] short-circuited setSize: REJECT-NAN-INF-NEG size=0.0x-16.0 total=65 container=0x12d701680
+2026-12-11 10:17:05.164 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=b:A8153A73-9906-4DCB-880D-86972158B1C0:7D0A7173-37ED-4ECD-B043-0A8E3971A6C1:200:r0 h=36.0 w=402
+2026-12-11 10:17:05.189 Minis[31100:91235] [CellSize] [INFO] [invalidateCell][SKIP-DEDUPE] storageLen=94 measureW=370 tcW=370 lastH=100.0 tableGen=0 — fingerprint match, skipping sizeThatFits
+2026-12-11 10:17:05.193 Minis[31100:91235] [ScrollDecel] [INFO] [ScrollDecel][willEndDragging] vy=0pt/s offset=-542 → target=-116 projDist=426 cs=953
+2026-12-11 10:17:05.194 Minis[31100:91235] [ScrollDecel] [INFO] [ScrollDecel][BEGIN] offset=-542 target=-116 decelDist=426 visibleCells=7 deferSelfSizing=1
+2026-12-11 10:17:05.260 Minis[31100:91235] [ScrollStall] [DEBUG] [LAFE] last1s fires=5 slowest=0.02ms items=8 returned=8
+2026-12-11 10:17:05.267 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=w:3138DC46-8111-4285-915F-4F6695A537ED:38:0 h=87.3 w=402
+2026-12-11 10:17:05.424 Minis[31100:91235] [ScrollDecel] [WARN] [ScrollDecel][SLOW-FRAME] +230ms into decel gap=230ms offset=-159↓ remainToTarget=43 visibleCells=5 frame#1
+2026-12-11 10:17:05.442 Minis[31100:91235] [ScrollDecel] [WARN] [DecelDisplayLink][DROP] +248ms into decel gap=30.0ms (expected 16.7ms, ~1 frame(s) dropped) offset=-153 remainToTarget=37 frame#1
+2026-12-11 10:17:05.466 Minis[31100:91389] [MainStall] 🐢 main thread busy 391ms with no frame committed (ended 10:17:05.408) | during: (after list pass sidebar -14786ms)
+2026-12-11 10:17:05.609 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-placement] setRect scrollButtons y=607…840 x=0…402
+2026-12-11 10:17:05.774 Minis[31100:91235] [ScrollDecel] [WARN] [ScrollDecel][SLOW-FRAME] +579ms into decel gap=34ms offset=-117↓ remainToTarget=1 visibleCells=5 frame#20
+2026-12-11 10:17:05.824 Minis[31100:91235] [ScrollDecel] [WARN] [ScrollDecel][SLOW-FRAME] +630ms into decel gap=33ms offset=-117↓ remainToTarget=1 visibleCells=5 frame#22
+2026-12-11 10:17:05.868 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-calc] capsule[y784…828 x342…386] rects=3 passes=2 → lift=284 by=downloadButton
+    p0 scrollButtons[y607…840 x0…402] xOv=true yOv=44 overlap=true needLift=228
+    p0 downloadButton[y551…840 x0…402] xOv=true yOv=44 overlap=true needLift=284
+    p0 inputBar[y658…840 x0…402] xOv=true yOv=44 overlap=true needLift=177
+2026-12-11 10:17:05.873 Minis[31100:91235] [ScrollDecel] [WARN] [ScrollDecel][SLOW-FRAME] +679ms into decel gap=49ms offset=-116↓ remainToTarget=0 visibleCells=5 frame#23
+2026-12-11 10:17:05.874 Minis[31100:91235] [ScrollDecel] [INFO] [ScrollDecel][END] dur=680ms frames=24 slowFrames=4 offset -542→-116 (target was -116)
+2026-12-11 10:17:05.874 Minis[31100:91235] [ScrollDecel] [INFO] [DecelDisplayLink][SUMMARY] dur=680ms frames=25 drops=1 actualFps=36.7 gapRange=[16.7..30.0]ms expected=16.7ms
+2026-12-11 10:17:05.876 Minis[31100:91235] [Settle] [DEBUG] [Settle] BEGIN mode=browse nearBottom=false offset=-116.0 contentSize=953.0 deferredHeights=0 hasPendingSnapshot=false
+2026-12-11 10:17:05.879 Minis[31100:91235] [ScrollStall] [DEBUG] [CACHE-DEDUP] last1s hits=1
+2026-12-11 10:17:05.880 Minis[31100:91235] [AIChatVM] [INFO] [SuspendState] RESUME sid=seed-rev caller=settleAfterInteraction(_:) (MessageListV3Coordinator+ScrollViewDelegate.swift)
+2026-12-11 10:17:05.880 Minis[31100:91235] [Settle] [DEBUG] [Settle] END offset=-116.0 contentSize=953.0
+2026-12-11 10:17:06.491 Minis[31100:91296] ISHKernel: [CPUTop] proc=42% live=44% churn=0% threads=27 ival=10.0s forks=+0 (0/s) forkrate thr=+0 byp=+0 slept=0ms pathcache hit=+0 miss=+0[slot=0 gen=0 ttl=0 flags=0] inval=+0 | #1 - 31.3% R | #2 main 5.7% guest pid=1 comm= last=sys(0) sys=0 blk=0 | #3 - 4.3% R | #4 - 1.0% | #5 - 0.3% | #6 com.apple.UIKit.inProcessAnimationManager 0.2%
+2026-12-11 10:17:13.690 Minis[31100:91389] [MainStall] 🐢 main thread busy 123ms with no frame committed (ended 10:17:13.647) | during: (after list pass sidebar -1290ms)
+2026-12-11 10:17:13.693 Minis[31100:91389] [MainStall] last 10s: busy spans >=25ms=5 >=50ms=4 >=100ms=2, longest 391ms ended 10:17:05.408
+2026-12-11 10:17:14.070 Minis[31100:91299] [ResourceDiag] [INFO] [PortMonitor] port_count=309 threads=23 threads_new_60s=0 t=+0s
+2026-12-11 10:17:14.071 Minis[31100:91299] [ResourceDiag] [INFO] [ResourceTrack] guestForks=0 taskInfoCalls=0 threadsCreated=0 threadPorts=0/0 threadPortsOutstanding=0 xpcConnActive=0 webviewActive=0
+2026-12-11 10:17:16.264 Minis[31100:91389] [MemMonitor] 📈 footprint=92.4MB (Δ+10.7MB) | sys free=1536/7168MB (21%) | pressure=normal
+2026-12-11 10:17:26.525 Minis[31100:91235] [ScrollDiag] [INFO] [ScrollDiag][willBeginDragging] offset=-116 contentSize=953 visibleCells=5
+2026-12-11 10:17:26.527 Minis[31100:91235] [AIChatVM] [INFO] [SuspendState] SUSPEND sid=seed-rev caller=scrollViewWillBeginDragging(_:) (MessageListV3Coordinator+ScrollViewDelegate.swift)
+2026-12-11 10:17:26.532 Minis[31100:91389] [MainStall] 🐢 main thread busy 163ms with no frame committed (ended 10:17:26.502) | during: (after list pass sidebar -14105ms)
+2026-12-11 10:17:26.534 Minis[31100:91235] [ScrollStall] [DEBUG] [SCR] last1s samples=34 offset=-64 Δdist=176 cs=953 mode=browse tracking=1 decel=0 deferred=1
+2026-12-11 10:17:26.665 Minis[31100:91235] [ScrollStall] [DEBUG] [LAFE] last1s fires=2 slowest=0.02ms items=8 returned=8
+2026-12-11 10:17:26.695 Minis[31100:91235] [CellSizing] [INFO] [MemoSeed] key=w:9367E002-96DF-4AF7-9CED-512DDD69AD6B:26:0 h=67.7 w=402 — skipped systemLayoutSizeFitting
+2026-12-11 10:17:26.713 Minis[31100:91235] [MemoWrite] [INFO] [MemoWrite] key=f:9367E002-96DF-4AF7-9CED-512DDD69AD6B h=50.3 w=402
+2026-12-11 10:17:26.739 Minis[31100:91235] [ScrollStall] [DEBUG] [CACHE-DEDUP] last1s hits=5
+2026-12-11 10:17:26.743 Minis[31100:91235] [ScrollDecel] [INFO] [ScrollDecel][willEndDragging] vy=0pt/s offset=396 → target=302 projDist=-94 cs=953
+2026-12-11 10:17:26.743 Minis[31100:91235] [ScrollDecel] [INFO] [ScrollDecel][BEGIN] offset=396 target=302 decelDist=-94 visibleCells=4 deferSelfSizing=1
+2026-12-11 10:17:26.774 Minis[31100:91235] [ScrollDecel] [WARN] [DecelDisplayLink][DROP] +30ms into decel gap=26.5ms (expected 16.7ms, ~1 frame(s) dropped) offset=373 remainToTarget=-71 frame#1
+2026-12-11 10:17:26.862 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-placement] clearRect scrollButtons
+2026-12-11 10:17:27.120 Minis[31100:91235] [Voice] [INFO] [Voice] [capsule-calc] capsule[y784…828 x342…386] rects=2 passes=2 → lift=284 by=downloadButton
+    p0 downloadButton[y551…840 x0…402] xOv=true yOv=44 overlap=true needLift=284
+    p0 inputBar[y658…840 x0…402] xOv=true yOv=44 overlap=true needLift=177
+2026-12-11 10:17:27.173 Minis[31100:91235] [ScrollDecel] [WARN] [ScrollDecel][SLOW-FRAME] +429ms into decel gap=33ms offset=304↑ remainToTarget=-1 visibleCells=4 frame#24
+2026-12-11 10:17:27.257 Minis[31100:91235] [ScrollDecel] [WARN] [ScrollDecel][SLOW-FRAME] +514ms into decel gap=66ms offset=303↑ remainToTarget=-1 visibleCells=4 frame#26
+2026-12-11 10:17:27.258 Minis[31100:91235] [ScrollDecel] [WARN] [DecelDisplayLink][DROP] +514ms into decel gap=54.0ms (expected 16.7ms, ~2 frame(s) dropped) offset=303 remainToTarget=-1 frame#27
+2026-12-11 10:17:27.275 Minis[31100:91235] [ScrollDecel] [INFO] [ScrollDecel][END] dur=531ms frames=28 slowFrames=2 offset 396→302 (target was 302)
+2026-12-11 10:17:27.275 Minis[31100:91235] [ScrollDecel] [INFO] [DecelDisplayLink][SUMMARY] dur=532ms frames=27 drops=2 actualFps=50.8 gapRange=[16.7..54.0]ms expected=16.7ms
+2026-12-11 10:17:27.279 Minis[31100:91235] [Settle] [DEBUG] [Settle] BEGIN mode=auto nearBottom=true offset=302.3 contentSize=953.0 deferredHeights=0 hasPendingSnapshot=false
+2026-12-11 10:17:27.282 Minis[31100:91235] [AIChatVM] [INFO] [SuspendState] RESUME sid=seed-rev caller=settleAfterInteraction(_:) (MessageListV3Coordinator+ScrollViewDelegate.swift)
+2026-12-11 10:17:27.297 Minis[31100:91235] [Settle] [DEBUG] [Settle] END offset=302.3 contentSize=953.0
+2026-12-11 10:17:27.583 Minis[31100:91389] [MainStall] 🐢 main thread busy 130ms with no frame committed (ended 10:17:26.650) | during: (after list pass sidebar -14286ms)
+2026-12-11 10:17:33.805 Minis[31100:91389] [MainStall] last 10s: busy spans >=25ms=6 >=50ms=4 >=100ms=2, longest 163ms ended 10:17:26.502
+2026-12-11 10:17:43.885 Minis[31100:91389] [MainStall] last 10s: busy spans >=25ms=1 >=50ms=0 >=100ms=0, longest 37ms ended 10:17:36.234
+2026-12-11 10:17:46.458 Minis[31100:91382] ISHKernel: [CPUTop] proc=1% live=2% churn=0% threads=18 ival=10.0s forks=+0 (0/s) forkrate thr=+0 byp=+0 slept=0ms pathcache hit=+0 miss=+0[slot=0 gen=0 ttl=0 flags=0] inval=+0 | #1 main 0.6% guest pid=1 comm= last=sys(0) sys=0 blk=0 | #2 com.apple.UIKit.inProcessAnimationManager 0.5% | #3 - 0.3% | #4 - 0.1% | #5 Log work queue 0.1% | #6 com.apple.NSURLConnectionLoader 0.0%
