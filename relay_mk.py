@@ -1,5 +1,5 @@
 import socket, threading
-L_PORT=18850; T_HOST="127.0.0.1"; T_PORT=18840
+L_PORT=18850; T_HOST="127.0.0.1"; T_PORT=18830
 def pipe(a,b):
     try:
         while True:
