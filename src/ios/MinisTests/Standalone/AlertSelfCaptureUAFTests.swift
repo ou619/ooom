@@ -34,7 +34,7 @@ func slice(_ s: String, from a: String, to b: String) -> String {
 let view = source("Views/Chat/AIChatView/AIChatView.swift")
 
 print("[1] the alert cluster captures no AIChatView copy")
-let alerts = slice(view, from: ".alert(\"Enhanced Cache\"", to: ".fullScreenCover(item: $imageGallery)")
+let alerts = slice(view, from: ".modifier(VantaActionConfirm(isPresented: $showEnhancedCacheAlert", to: ".fullScreenCover(item: $imageGallery)")
 check("alert cluster found", !alerts.isEmpty)
 for title in ["Context Near Capacity", "Context Full", "Task Running", "Compact Above", "File Not Found"] {
     check("\(title) alert is in the cluster", alerts.contains("AppLocalized(\"\(title)\")"))
@@ -50,7 +50,7 @@ for b in bindings {
 }
 check("no multi-line Binding( left (those captured self)", !lines.contains { $0.hasSuffix("Binding(") })
 check("optional-state alerts use presence()", alerts.components(separatedBy: "Self.presence($").count - 1 == 2)
-let buttons = lines.filter { $0.hasPrefix("Button(") && ($0.hasSuffix("{") || $0.hasSuffix(" in")) }
+let buttons = lines.filter { $0.contains("run: {") || $0.hasPrefix("onCancel: {") }
 check("found the alert buttons with bodies", buttons.count >= 10)
 for b in buttons {
     check("button closure has a capture list: \(b.prefix(70))", b.contains("{ [") || b.hasSuffix("{}"))

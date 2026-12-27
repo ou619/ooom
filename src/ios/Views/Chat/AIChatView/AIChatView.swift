@@ -1076,14 +1076,11 @@ struct AIChatView: View {
                 titlePillEditSession = nil
             }
         }
-        .alert(AppLocalized("Force Pull Messages"), isPresented: $showForcePullConfirm) {
-            Button(AppLocalized("Pull from iCloud"), role: .destructive) {
-                runForcePull()
-            }
-            Button(AppLocalized("Cancel"), role: .cancel) {}
-        } message: {
-            Text(AppLocalized("This will delete all local messages for this chat and re-download them from iCloud. Local changes that haven't synced yet will be lost. Continue?"))
-        }
+        .modifier(VantaActionConfirm(isPresented: $showForcePullConfirm,
+            title: AppLocalized("Force Pull Messages"),
+            message: AppLocalized("This will delete all local messages for this chat and re-download them from iCloud. Local changes that haven't synced yet will be lost. Continue?"),
+            primary: VantaDialogAction(label: AppLocalized("Pull from iCloud"), destructive: true,
+                run: { runForcePull() })))
         // [T-ios-json-open-provider-import-prompt] Shared/opened Provider-export
         // JSON: let the user choose import-as-provider vs add-as-attachment.
         // Extracted into a single modifier so the body's type-check stays cheap.
@@ -1132,78 +1129,67 @@ struct AIChatView: View {
                 }
             }
         }
-        .alert("Enhanced Cache", isPresented: $showEnhancedCacheAlert) {
-            Button("Enable") { [vm] in
-                UserDefaults.standard.set(true, forKey: "enhancedCacheConfirmed")
-                vm.enhancedCacheEnabled = true
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("Enhanced cache extends the cache TTL from 5 minutes to 1 hour. Cache writes cost more (2x vs 1.25x base price), but cache reads remain cheap (0.1x). Recommended for long coding sessions where request gaps may exceed 5 minutes.")
-        }
+        .modifier(VantaActionConfirm(isPresented: $showEnhancedCacheAlert,
+            title: AppLocalized("Enhanced Cache"),
+            message: AppLocalized("Enhanced cache extends the cache TTL from 5 minutes to 1 hour. Cache writes cost more (2x vs 1.25x base price), but cache reads remain cheap (0.1x). Recommended for long coding sessions where request gaps may exceed 5 minutes."),
+            primary: VantaDialogAction(label: AppLocalized("Enable"),
+                run: { [vm] in
+                    UserDefaults.standard.set(true, forKey: "enhancedCacheConfirmed")
+                    vm.enhancedCacheEnabled = true
+                })))
         // [FIX-261020-13] The alerts below keep their bindings and actions in
         // the AlertModifier that this body stores; every closure there
         // captures `[vm]` (or a projected Binding), never `self`. The 1.16(5)
         // crash on iOS 16.0.1 faulted inside `destroy for AlertModifier` of
         // "Context Full", right after releasing its `isPresented` location,
         // whose get / set closures held AIChatView copies.
-        .alert(AppLocalized("Context Near Capacity"), isPresented: Binding(get: { [vm] in vm.showCompactBeforeSendPrompt }, set: { [vm] in vm.showCompactBeforeSendPrompt = $0 })) {
-            Button(AppLocalized("Compact & Send")) { [vm] in
-                vm.compactAndSend()
-            }
-            // [T-chat-auto-compact-opt-in] One-tap opt-in: compact now AND
-            // remember (globally, UserDefaults "autoCompactOnThreshold") to
-            // auto-compact without prompting whenever the threshold fires in
-            // future conversations.
-            Button(AppLocalized("Compact & Enable Auto-Compact")) { [vm] in
-                vm.autoCompactEnabled = true
-                vm.compactAndSend()
-            }
-            Button(AppLocalized("Cancel"), role: .cancel) { [vm] in
-                vm.cancelCompactBeforeSend()
-            }
-        } message: {
-            Text(AppLocalized("Conversation context is nearly full. Compact the history to free up space before sending. Enabling auto-compact will do this automatically from now on."))
-        }
-        .alert(AppLocalized("Context Full"), isPresented: Binding(get: { [vm] in vm.showContextExhaustedPrompt }, set: { [vm] in vm.showContextExhaustedPrompt = $0 })) {
-            Button(AppLocalized("New Session")) { [vm] in
-                vm.showContextExhaustedPrompt = false
-                vm.cancelCompactBeforeSend()
-                NotificationCenter.default.post(name: .newChatRequested, object: nil)
-            }
-            Button(AppLocalized("Clear Chat"), role: .destructive) { [vm] in
-                vm.showContextExhaustedPrompt = false
-                vm.cancelCompactBeforeSend()
-                vm.clearChat()
-            }
-            Button(AppLocalized("Cancel"), role: .cancel) { [vm] in
-                vm.cancelCompactBeforeSend()
-            }
-        } message: {
-            Text(AppLocalized("The conversation context has reached its limit. Start a new session or clear the chat to continue."))
-        }
+        .modifier(VantaActionConfirm(isPresented: Binding(get: { [vm] in vm.showCompactBeforeSendPrompt }, set: { [vm] in vm.showCompactBeforeSendPrompt = $0 }),
+            title: AppLocalized("Context Near Capacity"),
+            message: AppLocalized("Conversation context is nearly full. Compact the history to free up space before sending. Enabling auto-compact will do this automatically from now on."),
+            primary: VantaDialogAction(label: AppLocalized("Compact & Send"),
+                run: { [vm] in vm.compactAndSend() }),
+            others: [VantaDialogAction(label: AppLocalized("Compact & Enable Auto-Compact"),
+                run: { [vm] in
+                    vm.autoCompactEnabled = true
+                    vm.compactAndSend()
+                })],
+            onCancel: { [vm] in vm.cancelCompactBeforeSend() }))
+        .modifier(VantaActionConfirm(isPresented: Binding(get: { [vm] in vm.showContextExhaustedPrompt }, set: { [vm] in vm.showContextExhaustedPrompt = $0 }),
+            title: AppLocalized("Context Full"),
+            message: AppLocalized("The conversation context has reached its limit. Start a new session or clear the chat to continue."),
+            primary: VantaDialogAction(label: AppLocalized("Clear Chat"), destructive: true,
+                run: { [vm] in
+                    vm.showContextExhaustedPrompt = false
+                    vm.cancelCompactBeforeSend()
+                    vm.clearChat()
+                }),
+            others: [VantaDialogAction(label: AppLocalized("New Session"),
+                run: { [vm] in
+                    vm.showContextExhaustedPrompt = false
+                    vm.cancelCompactBeforeSend()
+                    NotificationCenter.default.post(name: .newChatRequested, object: nil)
+                })],
+            onCancel: { [vm] in vm.cancelCompactBeforeSend() }))
         // [T-new-chat-menu-entry] Streaming guard for the "…" menu's New Chat:
         // confirm → stop the running task, then create; cancel → stay put.
         // [T-stop-scope] With sub agents or scheduled tasks running too, the
         // same choice as the composer's Stop: what keeps running reports
         // back to this chat, not the new one.
-        .alert(AppLocalized("Task Running"), isPresented: $showNewChatStopConfirm) {
-            if newChatStopHasBackground {
-                Button(AppLocalized("Stop Current Turn & New Chat")) { [vm] in
+        .modifier(VantaActionConfirm(isPresented: $showNewChatStopConfirm,
+            title: AppLocalized("Task Running"),
+            message: newChatStopHasBackground
+                 ? AppLocalized("A task is running in this chat, and so are sub agents or scheduled tasks. Choose what to stop. Anything left running reports back to this chat.")
+                 : AppLocalized("A task is running in this chat. Starting a new chat will stop it."),
+            primary: VantaDialogAction(label: newChatStopHasBackground ? AppLocalized("Stop Everything & New Chat") : AppLocalized("Stop & New Chat"), destructive: true,
+                run: { [vm] in
+                    vm.stopByUser()
+                    NotificationCenter.default.post(name: .newChatRequested, object: nil)
+                }),
+            others: newChatStopHasBackground ? [VantaDialogAction(label: AppLocalized("Stop Current Turn & New Chat"),
+                run: { [vm] in
                     vm.stopByUser(scope: .currentTurn)
                     NotificationCenter.default.post(name: .newChatRequested, object: nil)
-                }
-            }
-            Button(newChatStopHasBackground ? AppLocalized("Stop Everything & New Chat") : AppLocalized("Stop & New Chat"), role: .destructive) { [vm] in
-                vm.stopByUser()
-                NotificationCenter.default.post(name: .newChatRequested, object: nil)
-            }
-            Button(AppLocalized("Cancel"), role: .cancel) {}
-        } message: {
-            Text(newChatStopHasBackground
-                 ? AppLocalized("A task is running in this chat, and so are sub agents or scheduled tasks. Choose what to stop. Anything left running reports back to this chat.")
-                 : AppLocalized("A task is running in this chat. Starting a new chat will stop it."))
-        }
+                })] : []))
         .modifier(VantaClearChatConfirm(isPresented: $showClearChatConfirm) { [vm] in vm.clearChat() })
         // Bridge VM's slash-command "/clear" request into the local @State that
         // drives the confirmation alert above, so the menu and slash-command
@@ -1214,23 +1200,18 @@ struct AIChatView: View {
                 vm.clearChatConfirmRequested = false
             }
         }
-        .alert(AppLocalized("Compact Above"), isPresented: Self.presence($compactConfirmMessageId)) {
-            Button(AppLocalized("Compact"), role: .destructive) { [vm, compactConfirmMessageId] in
-                if let id = compactConfirmMessageId {
-                    // [T-ios-compact-task-binding] Must go through
-                    // startCompactTask, not a bare Task: an unretained task is
-                    // invisible to cancel()'s `compactTask?.cancel()`, so Stop
-                    // could not interrupt a long-press compaction and a hung
-                    // one wedged `isCompacting` for the rest of the session.
-                    vm.startCompactTask(origin: .longPress) {
-                        await vm.compactBefore(id)
+        .modifier(VantaActionConfirm(isPresented: Self.presence($compactConfirmMessageId),
+            title: AppLocalized("Compact Above"),
+            message: AppLocalized("Messages above this point will be compacted into a summary. To undo it later, tap the info button on the divider and choose Revert Compact."),
+            primary: VantaDialogAction(label: AppLocalized("Compact"), destructive: true,
+                run: { [vm, compactConfirmMessageId] in
+                    if let id = compactConfirmMessageId {
+                        // [T-ios-compact-task-binding] startCompactTask keeps Stop able to cancel it.
+                        vm.startCompactTask(origin: .longPress) {
+                            await vm.compactBefore(id)
+                        }
                     }
-                }
-            }
-            Button(AppLocalized("Cancel"), role: .cancel) {}
-        } message: {
-            Text(AppLocalized("Messages above this point will be compacted into a summary. To undo it later, tap the info button on the divider and choose Revert Compact."))
-        }
+                })))
         .offloadPermissionDialog()
         .environment(\.openMinisURL, OpenMinisURLAction { url in
             handleMinisURLTap(url)

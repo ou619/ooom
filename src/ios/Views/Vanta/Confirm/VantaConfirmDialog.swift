@@ -1,5 +1,11 @@
 import SwiftUI
 
+struct VantaDialogAction {
+    let label: String
+    var destructive: Bool = false
+    let run: () -> Void
+}
+
 /// V6 深黑确认框。作为全屏覆盖层使用，出现与消失由调用侧控制。
 struct VantaConfirmDialog: View {
     let title: String
@@ -8,6 +14,8 @@ struct VantaConfirmDialog: View {
     let cancelLabel: String
     let onConfirm: () -> Void
     let onCancel: () -> Void
+    var danger: Bool = true
+    var extras: [VantaDialogAction] = []
 
     @State private var openedAt = Date()
 
@@ -57,6 +65,16 @@ struct VantaConfirmDialog: View {
         .accessibilityAction(.escape, onCancel)
     }
 
+    private func row(_ label: String, _ action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(verbatim: label)
+                .foregroundColor(VantaPalette.gray(238))
+                .frame(maxWidth: .infinity, minHeight: 46)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
     private var card: some View {
         VStack(spacing: 0) {
             VantaConfirmCrest()
@@ -76,11 +94,18 @@ struct VantaConfirmDialog: View {
                 .padding(.horizontal, 3)
                 .padding(.top, 9)
                 .padding(.bottom, 21)
-            Button(role: .destructive, action: onConfirm) {
-                Text(verbatim: confirmLabel)
+            ForEach(extras.indices, id: \.self) { i in
+                row(extras[i].label, extras[i].run)
             }
-            .buttonStyle(VantaDangerButtonStyle())
-            .padding(.bottom, 6)
+            if danger {
+                Button(role: .destructive, action: onConfirm) {
+                    Text(verbatim: confirmLabel)
+                }
+                .buttonStyle(VantaDangerButtonStyle())
+                .padding(.bottom, 6)
+            } else {
+                row(confirmLabel, onConfirm)
+            }
             Button(role: .cancel, action: onCancel) {
                 Text(verbatim: cancelLabel)
                     .foregroundColor(VantaPalette.gray(189))

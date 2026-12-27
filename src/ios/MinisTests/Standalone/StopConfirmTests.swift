@@ -150,11 +150,11 @@ let rpc = source("Debug/DebugRPCProviderChat.swift")
 check("debug RPC cancel still calls stopByUser directly", rpc.contains("cachedVM?.stopByUser()") && !rpc.contains("StopConfirmPolicy"))
 let chatView = source("Views/Chat/AIChatView/AIChatView.swift")
 check("New Chat's Task Running alert keeps its own direct stop",
-      chatView.contains("AppLocalized(\"Stop & New Chat\"), role: .destructive) {\n                vm.stopByUser()\n")
+      chatView.contains("AppLocalized(\"Stop & New Chat\")") && chatView.contains("vm.stopByUser()")
       && !chatView.contains("StopConfirmPolicy"))
 // [T-stop-scope] …and offers the turn-only stop only with background work.
 check("New Chat offers Stop Current Turn only with background work",
-      chatView.contains("if newChatStopHasBackground {\n                Button(AppLocalized(\"Stop Current Turn & New Chat\")) {\n                    vm.stopByUser(scope: .currentTurn)")
+      chatView.contains("others: newChatStopHasBackground") && chatView.contains("vm.stopByUser(scope: .currentTurn)")
       && source("Views/Chat/AIChatView/AIChatView+TrailingMenu.swift").contains("newChatStopHasBackground = !vm.backgroundWorkSnapshot().isEmpty"))
 let runner = source("Agent/Jobs/HelperRunner.swift")
 check("stopByUser itself has no confirmation", !runner.contains("StopConfirmPolicy") && !runner.contains("confirmBeforeStopping"))
