@@ -26,7 +26,8 @@ collect() {
 trap collect EXIT
 xcrun simctl boot "$id"
 xcrun simctl bootstatus "$id" -b
-xcodebuild test -scheme Minis -project src/ios/Minis.xcodeproj -configuration Debug \
+# -only-testing filters test cases but still compiles all scheme test bundles.
+xcodebuild test -scheme VantaUI -project src/ios/Minis.xcodeproj -configuration Debug \
     -destination "platform=iOS Simulator,id=$id" -derivedDataPath build-ui \
     -only-testing:MinisUITests/VantaJourneyTests/testHomeSettingsChat \
     -parallel-testing-enabled NO -resultBundlePath Vanta.xcresult \
