@@ -1078,6 +1078,9 @@ struct ContentView: View {
             }
         }
         .task {
+            #if DEBUG && targetEnvironment(simulator)
+            await VantaFixtures.prepareIfRequested()
+            #endif
             // [T-p1-delegate-task] Hidden child sessions never reach the
             // sidebar; they are entered from their parent's helper block.
             sessions = await ChatStore.shared.listSessions().filter { !$0.isChild }

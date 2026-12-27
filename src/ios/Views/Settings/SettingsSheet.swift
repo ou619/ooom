@@ -60,29 +60,27 @@ struct SettingsSheet: View {
                     NavigationLink {
                         ProviderInstancesView()
                     } label: {
-                        if #available(iOS 26, *) {
-                            Label("Manage Providers", systemImage: "key.circle.fill")
-                        } else {
-                            Label("Manage Providers", systemImage: "lock.circle.fill")
-                        }
+                        settingsRow("Manage Providers", symbol: "key")
                     }
+                    .accessibilityIdentifier("vanta.settings.providers")
 
                     NavigationLink {
                         ModelGroupsView()
                     } label: {
-                        Label("Model Groups", systemImage: "gearshape.circle.fill")
+                        settingsRow("Model Groups", symbol: "gearshape")
                     }
 
                     NavigationLink {
                         UsageStatsView()
                     } label: {
-                        Label("Token Usage", systemImage: "chart.line.uptrend.xyaxis.circle.fill")
+                        settingsRow("Token Usage", symbol: "chart.line.uptrend.xyaxis")
                     }
                 } header: {
                     Text("LLM Providers")
                 } footer: {
                     Text("Configure which models the agent uses, manage API keys & OAuth for each provider, and create model groups for fallback or load balancing.")
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
                 Section("Appearance") {
                     NavigationLink {
@@ -91,14 +89,11 @@ struct SettingsSheet: View {
                         Label {
                             Text("Appearance")
                         } icon: {
-                            Image(systemName: "paintbrush.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "paintbrush.fill")
                         }
                     }
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
                 Section("Agent Runtime") {
                     // [T-tools-granular-switches] First row: per-tool switches.
@@ -108,13 +103,10 @@ struct SettingsSheet: View {
                         Label {
                             Text(AppLocalized("Agent Tools"))
                         } icon: {
-                            Image(systemName: "wrench.and.screwdriver.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "wrench.and.screwdriver.fill")
                         }
                     }
+                    .accessibilityIdentifier("vanta.settings.tools")
                     // [T-sub-agents-v1] Directly under Agent Tools: the two pages
                     // are the tool surface (which tools exist) and the delegation
                     // surface (who runs a delegated task), so they read as a pair.
@@ -124,17 +116,7 @@ struct SettingsSheet: View {
                         Label {
                             Text(AppLocalized("Sub Agents"))
                         } icon: {
-                            // [T-agent-icon] Same violet and glyph the agent block
-                            // and tool sheet use in chat, so the settings row reads
-                            // as the same feature. `glyph` is the bare figure pair
-                            // meant for a caller that already draws the disc — the
-                            // wider person.2.wave.2 reached the edge of the 21pt
-                            // circle at this section's icon size.
-                            Image(systemName: HelperAccent.glyph)
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(HelperAccent.color, in: Circle())
+                            VantaSettingsGlyph(symbol: HelperAccent.glyph)
                         }
                     }
                     NavigationLink {
@@ -143,11 +125,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("Skills")
                         } icon: {
-                            Image(systemName: "puzzlepiece.extension")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "puzzlepiece.extension")
                         }
                     }
                     NavigationLink {
@@ -156,11 +134,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("Soul")
                         } icon: {
-                            Image(systemName: "sparkles")
-                                .font(.system(size: 11))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "sparkles")
                         }
                     }
                     NavigationLink {
@@ -169,11 +143,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("Memory")
                         } icon: {
-                            Image(systemName: "brain.head.profile")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "brain.head.profile")
                         }
                     }
                     NavigationLink {
@@ -182,11 +152,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("MCP Integrations")
                         } icon: {
-                            Image(systemName: "square.stack.3d.up")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "square.stack.3d.up")
                         }
                     }
                     NavigationLink {
@@ -195,14 +161,11 @@ struct SettingsSheet: View {
                         Label {
                             Text("Environment Variables")
                         } icon: {
-                            Image(systemName: "terminal")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "terminal")
                         }
                     }
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
                 Section("Storage") {
                     NavigationLink {
@@ -211,11 +174,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("Storage")
                         } icon: {
-                            Image(systemName: "archivebox")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "archivebox")
                         }
                     }
                     NavigationLink {
@@ -224,11 +183,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("Shared Folders")
                         } icon: {
-                            Image(systemName: "folder.fill.badge.person.crop")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "folder.fill.badge.person.crop")
                         }
                     }
                     NavigationLink {
@@ -243,11 +198,7 @@ struct SettingsSheet: View {
                                 MountReauthorizationDot()
                             }
                         } icon: {
-                            Image(systemName: "externaldrive.badge.plus")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "externaldrive.badge.plus")
                         }
                     }
                     if #available(iOS 17.0, *) {
@@ -259,11 +210,7 @@ struct SettingsSheet: View {
                             Label {
                                 Text("iCloud Sync")
                             } icon: {
-                                Image(systemName: "icloud")
-                                    .font(.system(size: 9))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 21, height: 21)
-                                    .background(VantaSettingsIconSurface())
+                                VantaSettingsGlyph(symbol: "icloud")
                             }
                         }
                     }
@@ -278,14 +225,11 @@ struct SettingsSheet: View {
                         } icon: {
                             // arrow.triangle.2.circlepath reads as a round trip
                             // rather than a one-way export.
-                            Image(systemName: "arrow.triangle.2.circlepath")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "arrow.triangle.2.circlepath")
                         }
                     }
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
                 // [T-net-ios-phase2] Built-in Tailscale + proxies.
                 // [T-ios-network-section] Its own section below Storage (it
@@ -294,20 +238,21 @@ struct SettingsSheet: View {
                 // Management page also keeps.
                 Section("Network") {
                     NavigationLink(value: SettingsDestination.network) {
-                        settingsRow("Network Routing", symbol: "network", color: .indigo)
+                        settingsRow("Network Routing", symbol: "network")
                     }
                     NavigationLink(value: SettingsDestination.proxies) {
-                        settingsRow("Proxies", symbol: "arrow.triangle.branch", color: .orange)
+                        settingsRow("Proxies", symbol: "arrow.triangle.branch")
                     }
                     NavigationLink(value: SettingsDestination.tailscale) {
-                        settingsRow("Tailscale", symbol: "point.3.connected.trianglepath.dotted", color: .blue)
+                        settingsRow("Tailscale", symbol: "point.3.connected.trianglepath.dotted")
                     }
                     NavigationLink(value: SettingsDestination.containerDns) {
-                        settingsRow("Shell Container DNS", symbol: "server.rack", color: .teal)
+                        settingsRow("Shell Container DNS", symbol: "server.rack")
                     }
                     // [FEAT-261019-10] minis-bonjour on/off (default on).
                     LocalDiscoveryToggle()
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
                 Section("Permissions") {
                     NavigationLink {
@@ -316,11 +261,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("Permissions")
                         } icon: {
-                            Image(systemName: "lock.shield")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "lock.shield")
                         }
                     }
                     if BiometricAuth.isAvailable {
@@ -332,15 +273,12 @@ struct SettingsSheet: View {
                             } icon: {
                                 // Match SF Symbol to the device's actual sensor — Touch ID
                                 // devices showed a Face ID glyph here before.
-                                Image(systemName: BiometricAuth.biometryIconName)
-                                    .font(.system(size: 11))
-                                    .foregroundStyle(.white)
-                                    .frame(width: 21, height: 21)
-                                    .background(VantaSettingsIconSurface())
+                                VantaSettingsGlyph(symbol: BiometricAuth.biometryIconName)
                             }
                         }
                     }
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
                 Section("Logs") {
                     NavigationLink {
@@ -349,14 +287,11 @@ struct SettingsSheet: View {
                         Label {
                             Text("Logs")
                         } icon: {
-                            Image(systemName: "doc.text")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "doc.text")
                         }
                     }
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
                 Section("About") {
                     NavigationLink {
@@ -365,22 +300,14 @@ struct SettingsSheet: View {
                         Label {
                             Text("About Minis")
                         } icon: {
-                            Image(systemName: "info")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "info")
                         }
                     }
                     Link(destination: URL(string: "https://openminis.github.io/privacy-policy.html")!) {
                         Label {
                             Text("Privacy Policy")
                         } icon: {
-                            Image(systemName: "hand.raised")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "hand.raised")
                         }
                     }
                     Button {
@@ -389,11 +316,7 @@ struct SettingsSheet: View {
                         Label {
                             Text("Feedback")
                         } icon: {
-                            Image(systemName: "bubble.left.and.bubble.right.fill")
-                                .font(.system(size: 9))
-                                .foregroundStyle(.white)
-                                .frame(width: 21, height: 21)
-                                .background(VantaSettingsIconSurface())
+                            VantaSettingsGlyph(symbol: "bubble.left.and.bubble.right.fill")
                         }
                     }
                     .foregroundStyle(.primary)
@@ -410,17 +333,16 @@ struct SettingsSheet: View {
                         Button("Cancel", role: .cancel) {}
                     }
                 }
+                .listRowBackground(VantaSettingsRowSurface())
 
             }
-            // VANTA：设置首页垫上暗字底场。
-            .scrollContentBackground(.hidden)
-            .listRowBackground(Color.clear)
-            .background(VantaChatBackdrop())
+            .vantaPageBackdrop()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Done") { dismiss() }
+                        .accessibilityIdentifier("vanta.settings.done")
                 }
             }
             .navigationDestination(for: SettingsDestination.self) { dest in
@@ -519,23 +441,18 @@ struct SettingsSheet: View {
         }
         // V6 呼吸开关：挂在 NavigationStack 外层，子页面一起生效。
         .toggleStyle(VantaBreathToggleStyle())
+        .tint(VantaPalette.rgb(227, 230, 231))
         // [FEAT-261105-11] Mirrored in Arabic / Persian; a no-op otherwise.
         .settingsLayoutDirection()
         .preferredColorScheme(.dark)
         .appFontScale()
     }
 
-    /// A settings row: a title and a white symbol in a coloured circle, like
-    /// every other row on this page.
-    private func settingsRow(_ title: LocalizedStringKey, symbol: String, color: Color) -> some View {
+    private func settingsRow(_ title: LocalizedStringKey, symbol: String) -> some View {
         Label {
             Text(title)
         } icon: {
-            Image(systemName: symbol)
-                .font(.system(size: 9))
-                .foregroundStyle(.white)
-                .frame(width: 21, height: 21)
-                .background(VantaSettingsIconSurface())
+            VantaSettingsGlyph(symbol: symbol)
         }
     }
 

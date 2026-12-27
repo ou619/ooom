@@ -6,8 +6,69 @@ on:
 concurrency:
   group: vanta
   cancel-in-progress: true
+permissions:
+  contents: read
 jobs:
+  ui:
+    runs-on: xcode-27
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: source and OpenUI contracts
+        run: |
+          sudo xcode-select -s /Applications/Xcode_27.2.app
+          xcodebuild -version
+          python3 verify_vanta_rc.py
+          swiftc src/ios/Views/Vanta/OpenUI/{OpenUIParser,OpenUIPrompt}.swift scripts/vanta/Check.swift -o "$RUNNER_TEMP/vanta-check"
+          "$RUNNER_TEMP/vanta-check"
+      - run: git submodule update --init --recursive --depth 1 deps/ish
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: false
+      - name: simulator tools
+        run: |
+          brew install ninja llvm libarchive pkg-config meson lld
+          xcodebuild -downloadComponent MetalToolchain
+      - id: simtree
+        run: echo "hash=$(git rev-parse HEAD:deps)" >> "$GITHUB_OUTPUT"
+      - id: simdeps
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            deps/frameworks
+            deps/libs/iphonesimulator
+            deps/include
+            deps/resources
+          key: vanta-sim-27.2-${{ runner.arch }}-${{ steps.simtree.outputs.hash }}
+      - name: simulator native deps
+        if: steps.simdeps.outputs.cache-hit != 'true'
+        run: |
+          ./deps/build_lame.sh --simulator
+          ./deps/build_ffmpeg.sh --simulator
+          ./deps/build_ish.sh --simulator
+          ./deps/prepare_alpine_rootfs.sh
+          ./deps/build_rclone_ios.sh
+          test -s deps/libs/iphonesimulator/libish_emu.a
+      - if: steps.simdeps.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            deps/frameworks
+            deps/libs/iphonesimulator
+            deps/include
+            deps/resources
+          key: ${{ steps.simdeps.outputs.cache-primary-key }}
+      - name: UI journey
+        run: bash scripts/vanta/sim.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vanta-ui
+          path: evidence/
+          if-no-files-found: error
   ipa:
+    needs: ui
     runs-on: xcode-27
     timeout-minutes: 90
     steps:

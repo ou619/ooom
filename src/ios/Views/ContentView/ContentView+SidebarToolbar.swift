@@ -273,11 +273,7 @@ extension ContentView {
                 // not, and the network pills below looked off-axis. It now
                 // takes layout space in the name row, and the row as a whole is
                 // centred over the pills.
-                // When iCloud sync isn't enabled the title is a plain Text;
-                // wrapping it in a `.disabled` Button would drain SwiftUI's
-                // default disabled-button tint into the label and render the
-                // SOUL name grey, which read as a styling bug rather than the
-                // intended "no sync detail to open" state.
+                // The title opens Soul. Keep the sync detail available via its indicator.
                 // [T-ios-soul-name-sidebar-stale] The `.onReceive(soulMdChanged)`
                 // that refreshes `soulName` used to live HERE. It was moved to the
                 // stable `sessionList(useNavigationLinks:)` body for the SAME reason
@@ -325,29 +321,34 @@ extension ContentView {
                 // [FEAT-261020-03] Tailscale / proxy pills under the name;
                 // the view renders nothing when neither is in use.
                 NavBarCenteredTitle {
-                    HStack(spacing: 6) {
-                        SoulIconView(icon: SoulDiag.metadataForUI("ContentView.homeTitle").displayIcon,
-                                     size: 22)
-                        VStack(spacing: 1) {
-                        if canOpenSync {
+                    VStack(spacing: 1) {
+                        HStack(spacing: 6) {
+                            if canOpenSync {
+                                Button { activeToolSheet = .syncMigrationDetail } label: {
+                                    titleSyncIndicator(for: migrationSubtitle)
+                                        .frame(minWidth: 28, minHeight: 28)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(Text("iCloud Sync"))
+                            }
                             Button {
-                                activeToolSheet = .syncMigrationDetail
+                                DeepLinkCoordinator.shared.pendingSettingsTarget = .soul
                             } label: {
                                 HStack(spacing: 6) {
-                                    titleSyncIndicator(for: migrationSubtitle)
+                                    Image("VantaCore").resizable().scaledToFit()
+                                        .frame(width: 32, height: 32).accessibilityHidden(true)
                                     titleLabel
                                 }
                                 .contentShape(Rectangle())
                             }
                             .buttonStyle(.plain)
-                        } else {
-                            titleLabel
+                            .accessibilityIdentifier("vanta.home.soul")
                         }
                         NetworkStatusBadges()
                     }
                 }
             }
-        }
         }
         ToolbarItem(placement: .topBarLeading) {
             if isSelecting {
@@ -371,6 +372,7 @@ extension ContentView {
                             }
                     }
                 }
+                .accessibilityIdentifier("vanta.home.settings")
             }
         }
         .minisVisibilityPriority(.high)

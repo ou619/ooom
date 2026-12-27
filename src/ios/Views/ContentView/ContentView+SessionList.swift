@@ -172,8 +172,7 @@ extension ContentView {
                                       stored: Binding<String>) -> Binding<String?> {
         Binding(get: { selection.wrappedValue },
                 set: { row in
-                    let next = row.map(UnreadPartition.sessionId(ofRow:))
-                    selection.wrappedValue = next
+                    selection.wrappedValue = row.map(UnreadPartition.sessionId(ofRow:))
                     guard row != nil else { return }
                     closeListDrawer(drawer: drawer, stored: stored, reason: "chat chosen")
                 })
@@ -523,9 +522,7 @@ extension ContentView {
 
         }
         .listStyle(.plain)
-        // [FIX-261026-04] Dark mode: the column's own near-black background
-        // in place of the system sidebar's grey material.
-        .modifier(SplitColumnSurface())
+        // VANTA: the shared field replaces the opaque split-column fill.
         .scrollContentBackground(.hidden)
         .background(VantaChatBackdrop())
         .background(UnreadListProbe().allowsHitTesting(false))

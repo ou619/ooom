@@ -16,12 +16,14 @@ struct ToolsSettingsView: View {
             } footer: {
                 Text(AppLocalized("Browse the web in the in-app browser: open pages, read them, click and type. Stable and on by default. When off, the tool is removed from every conversation — the model does not see it at all."))
             }
+            .listRowBackground(VantaSettingsRowSurface())
             userAskSections
             // [T-sub-agents-v1] No Agents section here, and deliberately not
             // even a read-only pointer row: the switch belongs to the Sub Agents
             // page, next to the definitions it governs.
         }
-            .vantaPageBackdrop()
+        .vantaPageBackdrop()
+        .overlay { VantaPageReveal() }
         .navigationTitle(AppLocalized("Agent Tools"))
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -61,6 +63,7 @@ struct ToolsSettingsView: View {
                 }
             }
         }
+        .listRowBackground(VantaSettingsRowSurface())
     }
 
     /// toolRow's icon column (22) plus its spacing (10): where its title starts.
@@ -82,5 +85,6 @@ struct ToolsSettingsView: View {
                 }
             }
         }
+        .accessibilityIdentifier("vanta.tool." + tool)
     }
 }

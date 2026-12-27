@@ -98,9 +98,7 @@ struct FloatingCircleButtonSurface: ViewModifier {
 /// fill and BOTH shadows byte-for-byte, including the dark-mode-only top shadow
 /// that lifts the bar off the message list.
 struct ComposerSurface: ViewModifier {
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 20, style: .continuous)
-    }
+    private var shape: some Shape { VantaComposerOutline() }
 
     func body(content: Content) -> some View {
         // VANTA V6：深灰磨砂，158 度微光。只有全黑一套。
@@ -149,9 +147,7 @@ struct ComposerContextGlow: View {
 
     /// Must match ComposerSurface's shape exactly: it is the stroke path and
     /// the clip that keeps the glow inside the wall.
-    private var shape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 20, style: .continuous)
-    }
+    private var shape: some Shape { VantaComposerOutline() }
     private var color: Color {
         tier == .critical ? Color(UIColor.systemRed) : Color(UIColor.systemOrange)
     }

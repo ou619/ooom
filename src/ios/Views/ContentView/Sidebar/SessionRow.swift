@@ -410,7 +410,7 @@ struct SessionRow: View, Equatable {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
+        HStack(spacing: 13) {
             // Provider icon with optional spinning/suspended ring
             Group {
                 if let avatar = avatarStore.image(.session(activityTracker.draftAliases[session.id] ?? session.id)) {
@@ -420,7 +420,7 @@ struct SessionRow: View, Equatable {
                 }
             }
                 .frame(width: 44, height: 44)
-                .background { VantaAvatarSurface(tint: iconBackgroundColor) }
+                .background { VantaAvatarSurface(tint: .white) }
                 .clipShape(Circle())
                 .overlay {
                     // [UI-261109-badge-opaque] The ring's stroke runs right
@@ -692,7 +692,8 @@ struct SessionRow: View, Equatable {
         let size: CGFloat = (icon.systemName == "bubble.left.fill" || icon.systemName == "terminal.fill") ? 18 : 20
         Image(systemName: icon.systemName)
             .font(.system(size: size))
-            .foregroundStyle(icon.color)
+            .foregroundStyle(.white)
+            .shadow(color: .black, radius: 2)
     }
 
     private var iconBackgroundColor: Color {

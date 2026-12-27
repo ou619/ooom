@@ -66,6 +66,7 @@ struct ProviderInstancesView: View {
                             moveInstances(in: type, from: source, to: destination)
                         }
                     }
+                    .listRowBackground(VantaSettingsRowSurface())
                 }
             }
             // [T-mimo-shadow-voice] Voice Services = a read-only SHADOW view of any
@@ -102,6 +103,7 @@ struct ProviderInstancesView: View {
                         }
                     }
                 }
+                .listRowBackground(VantaSettingsRowSurface())
             }
 
             if store.instances.isEmpty {
@@ -120,9 +122,11 @@ struct ProviderInstancesView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
                 }
+                .listRowBackground(VantaSettingsRowSurface())
             }
         }
-            .vantaPageBackdrop()
+        .vantaPageBackdrop()
+        .overlay { VantaPageReveal() }
         .navigationTitle("Providers")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

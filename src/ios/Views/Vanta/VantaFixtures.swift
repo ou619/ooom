@@ -1,0 +1,40 @@
+#if DEBUG && targetEnvironment(simulator)
+import Foundation
+
+/// Only an explicitly opted-in, empty simulator. Never send a request or use a provider.
+extension ChatStore {
+    fileprivate func insertVantaFixtureRows() {
+        guard listSessions().isEmpty else { return }
+        for (title, reply) in [("V6 Plain", "Plain response marker"), ("V6 Cards", VantaFixtures.cards)] {
+            let sid = createSession(modelId: "", title: title).id
+            let now = Date()
+            appendMessages([
+                RawMessage(id: UUID().uuidString, sessionId: sid, role: .user,
+                           parts: [.text("Offline example")], createdAt: now.addingTimeInterval(-1)),
+                RawMessage(id: UUID().uuidString, sessionId: sid, role: .assistant,
+                           parts: [.text(reply)], createdAt: now)
+            ])
+        }
+    }
+}
+
+enum VantaFixtures {
+    static func prepareIfRequested() async {
+        guard ProcessInfo.processInfo.arguments.contains("--vanta-ui-fixture") else { return }
+        await ChatStore.shared.insertVantaFixtureRows()
+    }
+
+    static let cards = """
+    ```openui
+    root = Stack([sum, tbl, use, ask])
+    sum = Card("本周更新", [t1])
+    t1 = SummaryNote("工具调用、记忆管理、稳定性三处有变化。")
+    tbl = Card("逐项对比", [table])
+    table = CompareTable(["模块", "变化", "影响"], [["工具", "连续调用可折叠", "聊天更短"], ["记忆", "跨会话检索改进", "重复变少"], ["稳定", "恢复时不丢状态", "长任务稳"]])
+    use = Card("Token 用量（示例）", [bar])
+    bar = Bars(["周一", "周二", "周三", "周四", "周五"], [12, 19, 9, 27, 16])
+    ask = FollowUps(["展开工具调用", "记忆改了哪里", "列出修复项"])
+    ```
+    """
+}
+#endif
