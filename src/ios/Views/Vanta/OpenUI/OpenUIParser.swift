@@ -87,11 +87,20 @@ enum OpenUIDocument {
             }
         }
         if builder.failed || nodes.isEmpty { return nil }
-        // 组件是浅色字，裸露在外时补一张无标题卡片
-        return nodes.map { node -> OpenUINode in
-            switch node {
-            case .summary, .table, .bars: return .card(title: "", children: [node])
-            default: return node
+        // V6 只在模型明确写 Card(...) 时画卡片。
+        // 兼容旧提示词把摘要、表格、柱图塞进同一张 Card 的输出：
+        // 每个主要组件拆成独立卡片，避免把整段回复压成“副卡片”。
+        return nodes.flatMap { node in
+            guard case .card(let title, let children) = node,
+                  children.count > 1,
+                  children.allSatisfy({
+                      switch $0 {
+                      case .summary, .table, .bars: return true
+                      default: return false
+                      }
+                  }) else { return [node] }
+            return children.enumerated().map { index, child in
+                .card(title: index == 0 ? title : "", children: [child])
             }
         }
     }

@@ -95,7 +95,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.indigo, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                 }
@@ -112,7 +112,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.indigo, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     // [T-sub-agents-v1] Directly under Agent Tools: the two pages
@@ -147,7 +147,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.blue, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     NavigationLink {
@@ -160,7 +160,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 11))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.pink, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     NavigationLink {
@@ -173,7 +173,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.purple, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     NavigationLink {
@@ -186,7 +186,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.teal, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     NavigationLink {
@@ -199,7 +199,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.green, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                 }
@@ -215,7 +215,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.blue, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     NavigationLink {
@@ -228,7 +228,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.green, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     NavigationLink {
@@ -247,7 +247,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.orange, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     if #available(iOS 17.0, *) {
@@ -263,7 +263,7 @@ struct SettingsSheet: View {
                                     .font(.system(size: 9))
                                     .foregroundStyle(.white)
                                     .frame(width: 21, height: 21)
-                                    .background(.cyan, in: Circle())
+                                    .background(VantaSettingsIconSurface())
                             }
                         }
                     }
@@ -282,7 +282,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.indigo, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                 }
@@ -320,7 +320,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.red, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     if BiometricAuth.isAvailable {
@@ -336,7 +336,7 @@ struct SettingsSheet: View {
                                     .font(.system(size: 11))
                                     .foregroundStyle(.white)
                                     .frame(width: 21, height: 21)
-                                    .background(.teal, in: Circle())
+                                    .background(VantaSettingsIconSurface())
                             }
                         }
                     }
@@ -353,7 +353,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.gray, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                 }
@@ -369,7 +369,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.indigo, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     Link(destination: URL(string: "https://openminis.github.io/privacy-policy.html")!) {
@@ -380,7 +380,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.teal, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     Button {
@@ -393,7 +393,7 @@ struct SettingsSheet: View {
                                 .font(.system(size: 9))
                                 .foregroundStyle(.white)
                                 .frame(width: 21, height: 21)
-                                .background(.indigo, in: Circle())
+                                .background(VantaSettingsIconSurface())
                         }
                     }
                     .foregroundStyle(.primary)
@@ -414,6 +414,7 @@ struct SettingsSheet: View {
             }
             // VANTA：设置首页垫上暗字底场。
             .scrollContentBackground(.hidden)
+            .listRowBackground(Color.clear)
             .background(VantaChatBackdrop())
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
@@ -534,7 +535,7 @@ struct SettingsSheet: View {
                 .font(.system(size: 9))
                 .foregroundStyle(.white)
                 .frame(width: 21, height: 21)
-                .background(color, in: Circle())
+                .background(VantaSettingsIconSurface())
         }
     }
 

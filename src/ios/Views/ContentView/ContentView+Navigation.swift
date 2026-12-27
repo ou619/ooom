@@ -411,12 +411,7 @@ extension ContentView {
     func switchToSession(_ id: String, animated: Bool = false,
                          file: String = #fileID, line: Int = #line) {
         if isWideLayout {
-            // VANTA 潜流：只在点列表行且确实换了会话时播。
-            if animated && id != selectedSessionId {
-                VantaUndercurrent.shared.play(wide: true) { openSession(id) }
-            } else {
-                openSession(id)
-            }
+            openSession(id)
             // [FIX-261026-09] Every caller with a new-chat id is a new-chat
             // button; the list drawer closes for it as for a row tap.
             if Self.isNewSessionId(id) { closeListDrawerForNewChat() }
@@ -428,14 +423,7 @@ extension ContentView {
             pathIsEmpty: navigationPath.isEmpty,
             hasPendingBackgroundNavigation: pendingBackgroundNavigation != nil,
             appIsActive: UIApplication.shared.applicationState == .active)
-        // VANTA 潜流与系统推页二选一。
-        if animate && VantaUndercurrent.shared.canPlay(wide: false) {
-            VantaUndercurrent.shared.play(wide: false) {
-                commitNavigationPath(NavigationPath([id]), animated: false, target: id, file: file, line: line)
-            }
-        } else {
-            commitNavigationPath(NavigationPath([id]), animated: animate, target: id, file: file, line: line)
-        }
+        commitNavigationPath(NavigationPath([id]), animated: animate, target: id, file: file, line: line)
         currentStackSessionId = id
     }
 

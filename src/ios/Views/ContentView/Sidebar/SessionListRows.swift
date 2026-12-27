@@ -98,7 +98,7 @@ struct SessionStackRow: View {
                 FolderMemberRowBackground(isLast: isLastInFolder)
                     .overlay { if isDropTarget { FolderMemberRowDropTint(isLast: isLastInFolder) } }
             } else {
-                Color(.systemBackground)
+                Color.clear
             }
         })
         .contextMenu {

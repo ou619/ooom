@@ -325,7 +325,10 @@ extension ContentView {
                 // [FEAT-261020-03] Tailscale / proxy pills under the name;
                 // the view renders nothing when neither is in use.
                 NavBarCenteredTitle {
-                    VStack(spacing: 1) {
+                    HStack(spacing: 6) {
+                        SoulIconView(icon: SoulDiag.metadataForUI("ContentView.homeTitle").displayIcon,
+                                     size: 22)
+                        VStack(spacing: 1) {
                         if canOpenSync {
                             Button {
                                 activeToolSheet = .syncMigrationDetail
@@ -344,6 +347,7 @@ extension ContentView {
                     }
                 }
             }
+        }
         }
         ToolbarItem(placement: .topBarLeading) {
             if isSelecting {

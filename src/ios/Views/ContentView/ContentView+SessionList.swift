@@ -173,12 +173,7 @@ extension ContentView {
         Binding(get: { selection.wrappedValue },
                 set: { row in
                     let next = row.map(UnreadPartition.sessionId(ofRow:))
-                    // VANTA 潜流：宽屏点侧栏换会话时播。
-                    if next != nil && next != selection.wrappedValue {
-                        VantaUndercurrent.shared.play(wide: true) { selection.wrappedValue = next }
-                    } else {
-                        selection.wrappedValue = next
-                    }
+                    selection.wrappedValue = next
                     guard row != nil else { return }
                     closeListDrawer(drawer: drawer, stored: stored, reason: "chat chosen")
                 })
@@ -394,6 +389,8 @@ extension ContentView {
 
         }
         .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .background(VantaChatBackdrop())
         // [FEAT-261024-04] Lets the Unread section's coalescer see scrolls and
         // whether the list is on screen.
         .background(UnreadListProbe().allowsHitTesting(false))
@@ -529,6 +526,8 @@ extension ContentView {
         // [FIX-261026-04] Dark mode: the column's own near-black background
         // in place of the system sidebar's grey material.
         .modifier(SplitColumnSurface())
+        .scrollContentBackground(.hidden)
+        .background(VantaChatBackdrop())
         .background(UnreadListProbe().allowsHitTesting(false))
         // [UI-261025-04] The width the user dragged the boundary to (stored),
         // or the drag's live width; was min 340 / ideal 380 / max 500.

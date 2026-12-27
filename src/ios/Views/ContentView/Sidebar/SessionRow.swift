@@ -420,7 +420,7 @@ struct SessionRow: View, Equatable {
                 }
             }
                 .frame(width: 44, height: 44)
-                .background(iconBackgroundColor.opacity(isHighlighted ? 0.35 : 0.18))
+                .background { VantaAvatarSurface(tint: iconBackgroundColor) }
                 .clipShape(Circle())
                 .overlay {
                     // [UI-261109-badge-opaque] The ring's stroke runs right
