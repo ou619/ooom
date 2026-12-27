@@ -28,7 +28,11 @@ enum AppDirectories {
     /// be read or written here.
     static func appGroupContainer(_ groupID: String) -> URL? {
         #if os(iOS)
-        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID)
+        if let shared = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) { return shared }
+        // 签名不带 App Groups 时退回 App 自己的目录，避免调用处硬取闪退
+        let own = applicationSupport.appendingPathComponent("AppGroup", isDirectory: true)
+        try? FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
+        return own
         #else
         let url = URL(fileURLWithPath: MinisHomeDirectory(), isDirectory: true)
             .appendingPathComponent("AppGroup", isDirectory: true)
