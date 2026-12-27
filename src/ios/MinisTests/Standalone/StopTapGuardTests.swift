@@ -127,7 +127,7 @@ check("locked: disabled (tap and long-press) and dimmed, same 34 pt glyph",
       && !stopBranch.contains(".frame("))
 check("the dialogs stay outside the disabled control",
       (between(button, ".disabled(stopLocked)", ".confirmationDialog(AppLocalized(\"Stop what?\")") ?? "x").contains("}")
-      && button.range(of: ".disabled(stopLocked)")!.lowerBound < button.range(of: ".alert(AppLocalized(\"Stop this task?\")")!.lowerBound)
+      && button.range(of: ".disabled(stopLocked)")!.lowerBound < button.range(of: ".modifier(VantaStopConfirm(")!.lowerBound)
 check("the send and queue branches are untouched by the lock",
       !(between(button, "} else if vm.isProcessing && canEnqueue {", "} else if isBusy && !canSend {") ?? "x").contains("StopTapGuard")
       && !(between(button, "// Typing while a sub agent runs", ".accessibilityLabel(Text(\"Send\"") ?? "x").contains("StopTapGuard"))

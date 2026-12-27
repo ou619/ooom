@@ -124,7 +124,7 @@ struct SessionSkillsView: View {
                                         get: { isEnabled(skill) },
                                         set: { setOverride(skill, $0) }
                                     ))
-                                    .labelsHidden()
+                                    .toggleStyle(VantaBreathToggleStyle(showsLabel: false))
                                 }
                             }
                             // [T-skill-copy-source-url] Same long-press as the

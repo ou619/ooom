@@ -82,6 +82,7 @@ extension CollectionViewMessageListV3.Coordinator {
                         bridge: bridge,
                         maxWidth: width
                     )
+                    .background { if message.role == .assistant { VantaReplyRim(part: .whole, id: message.id) } }
                     // Suppress SwiftUI async display-link geometry observation
                     // to prevent use-after-free in ViewGraphGeometryObservers
                     // when UICollectionView recycles the cell.
@@ -114,6 +115,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 let config = UIHostingConfiguration {
                     BridgedAssistantHeaderV3(message: message, maxWidth: width,
                                             onOpenSoulSettings: onOpenSoulSettings)
+                    .background { VantaReplyRim(part: .top, id: message.id) }
                         .transaction { $0.disablesAnimations = true }
                         .environmentObject(vm)
                 }.minSize(width: 0, height: 0).margins(.all, 0)
@@ -138,6 +140,7 @@ extension CollectionViewMessageListV3.Coordinator {
                         bridge: bridge,
                         maxWidth: width
                     )
+                    .background { VantaReplyRim(part: .middle, id: message.id) }
                     .transaction { $0.disablesAnimations = true }
                     .environmentObject(vm)
                     .environment(\.chatSearchHighlights, vm.chatSearch.highlights)
@@ -165,6 +168,7 @@ extension CollectionViewMessageListV3.Coordinator {
                         isExpanded: expanded,
                         maxWidth: width
                     )
+                    .background { VantaReplyRim(part: .middle, id: message.id) }
                     .transaction { $0.disablesAnimations = true }
                     .environment(\.toolCapsuleCap, previewTuck.capsuleCap)
                 }.minSize(width: 0, height: 0).margins(.all, 0)
@@ -182,6 +186,7 @@ extension CollectionViewMessageListV3.Coordinator {
                         maxWidth: width,
                         retryLogKey: vm.retryLogKey
                     )
+                    .background { VantaReplyRim(part: .bottom, id: message.id) }
                     .transaction { $0.disablesAnimations = true }
                     .environmentObject(vm)
                     .environment(\.chatSearchHighlights, vm.chatSearch.highlights)

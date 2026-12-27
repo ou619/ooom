@@ -8,7 +8,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   ipa:
-    runs-on: macos-26
+    runs-on: xcode-27
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -20,7 +20,7 @@ jobs:
       - name: tools
         run: |
           brew install ninja llvm libarchive pkg-config meson lld
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           xcodebuild -version
           xcodebuild -downloadComponent MetalToolchain
       - id: deps
@@ -55,7 +55,7 @@ jobs:
         run: |
           set -o pipefail
           cp src/ios/Configs/ProviderCustomization.xcconfig.example src/ios/Configs/ProviderCustomization.xcconfig
-          xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build 2>&1 | tee xcodebuild.log
+          xcodebuild -project src/ios/Minis.xcodeproj -scheme Minis -configuration Release -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO -IDEBuildingContinueBuildingAfterErrors=YES build 2>&1 | tee xcodebuild.log
       - name: package
         run: |
           mkdir Payload

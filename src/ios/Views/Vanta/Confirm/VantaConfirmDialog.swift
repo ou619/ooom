@@ -24,6 +24,12 @@ struct VantaConfirmDialog: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack {
+                Rectangle()
+                    .fill(.ultraThinMaterial)
+                    .opacity(0.25)
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
+
                 LinearGradient(stops: [
                     .init(color: .black.opacity(0.5), location: 0),
                     .init(color: .black.opacity(0.67), location: 0.45),

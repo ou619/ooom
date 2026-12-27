@@ -32,12 +32,11 @@ extension AIChatView {
         // announce the same thing; otherwise VoiceOver reads "plus".
         let icon = Image(systemName: "plus")
             .font(.system(size: 18, weight: .medium))
-            .foregroundStyle(ChatColors.secondaryText)
+            .foregroundStyle(Color(white: 0.933))
             .frame(width: 34, height: 34)
             .accessibilityLabel(Text("Add attachment", comment: "VoiceOver label for the attachment button"))
-            .background(ChatColors.inputIconBg)
+            .background(Color.white.opacity(0.055))
             .clipShape(Circle())
-            .overlay(Circle().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
 
         if #available(iOS 17, *) {
             Menu {
@@ -257,11 +256,10 @@ extension AIChatView {
             Text("/")
                 .font(.system(size: 18, weight: .semibold, design: .rounded))
                 .italic()
-                .foregroundStyle(ChatColors.secondaryText)
+                .foregroundStyle(Color(white: 0.933))
                 .frame(width: 34, height: 34)
-                .background(ChatColors.inputIconBg)
+                .background(Color.white.opacity(0.055))
                 .clipShape(Circle())
-                .overlay(Circle().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
         }
     }
 
@@ -272,10 +270,10 @@ extension AIChatView {
         } label: {
             Text("Exit Edit Mode", comment: "Cancel message editing")
                 .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(ChatColors.secondaryText)
+                .foregroundStyle(Color(white: 0.933))
                 .padding(.horizontal, 10)
                 .padding(.vertical, 6)
-                .background(ChatColors.inputIconBg)
+                .background(Color.white.opacity(0.055))
                 .clipShape(Capsule())
                 .overlay(Capsule().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
         }
@@ -288,11 +286,10 @@ extension AIChatView {
         } label: {
             Text(speechManager.languageLabel)
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(ChatColors.secondaryText)
+                .foregroundStyle(Color(white: 0.933))
                 .frame(width: 34, height: 34)
-                .background(ChatColors.inputIconBg)
+                .background(Color.white.opacity(0.055))
                 .clipShape(Circle())
-                .overlay(Circle().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
         }
     }
 

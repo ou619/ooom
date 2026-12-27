@@ -3450,18 +3450,25 @@ private struct ToolStatusBarSurface: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
-        } else {
-            content
-                .background(Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.15, alpha: 1) : UIColor.systemBackground }))
-                .clipShape(RoundedRectangle(cornerRadius: 10))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 10)
-                        .stroke(Color(UIColor.separator).opacity(0.3), lineWidth: 0.5)
-                )
-                .shadow(color: Color(UIColor { $0.userInterfaceStyle == .dark ? UIColor(white: 0.08, alpha: 0.75) : UIColor(white: 0, alpha: 0.12) }), radius: 8, x: 0, y: 4)
-        }
+        content
+            .frame(minHeight: 38)
+            .background {
+                ZStack {
+                    shape.fill(.ultraThinMaterial)
+                    shape.fill(Color(red: 42.0 / 255, green: 42.0 / 255, blue: 45.0 / 255).opacity(0.69))
+                        .shadow(color: Color.black.opacity(0.27), radius: 6, x: 0, y: 4)
+                        .shadow(color: Color.black.opacity(0.2), radius: 1, x: 0, y: 1)
+                    shape.fill(LinearGradient(colors: [Color.white.opacity(0.031), Color.white.opacity(0.008)],
+                                              startPoint: .top, endPoint: .bottom))
+                }
+            }
+            .overlay(
+                shape
+                    .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.26), Color.white.opacity(0.12)],
+                                                 startPoint: .topLeading, endPoint: .bottomTrailing),
+                                  lineWidth: 0.7)
+                    .allowsHitTesting(false)
+            )
     }
 }
 

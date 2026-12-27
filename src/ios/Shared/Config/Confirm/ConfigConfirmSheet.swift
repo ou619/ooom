@@ -51,6 +51,7 @@ struct ConfigConfirmSheet: View {
                     Section {
                         ForEach($workingItems) { $item in
                             ConfigConfirmRow(item: $item)
+                                .listRowBackground(Color.white.opacity(0.055))
                         }
                     }
                     // [T-config-readable] Batch summary: the readable sentences
@@ -67,16 +68,19 @@ struct ConfigConfirmSheet: View {
                                         .fixedSize(horizontal: false, vertical: true)
                                 }
                             }
+                            .listRowBackground(Color.white.opacity(0.055))
                         } header: {
                             Text("Summary of approved changes")
                         }
                     }
                 }
                 .listStyle(.insetGrouped)
+                .scrollContentBackground(.hidden)
             }
             .navigationTitle(workingItems.count > 1
                              ? "Confirm \(workingItems.count) changes"
                              : "Confirm change")
+            .background(VantaShellBackground().ignoresSafeArea())
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -134,8 +138,7 @@ private struct ConfigConfirmRow: View {
                     .foregroundStyle(.primary)
                 Spacer()
                 Toggle("", isOn: $item.isApproved)
-                    .labelsHidden()
-                    .scaleEffect(0.85)
+                    .toggleStyle(VantaBreathToggleStyle(showsLabel: false))
             }
             Text(item.path)
                 .font(.system(.caption2, design: .monospaced))

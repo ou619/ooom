@@ -8,8 +8,8 @@ struct VantaClearChatConfirm: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .overlay {
-                if isPresented {
+            .background {
+                VantaOverlayWindow(isPresented: isPresented) {
                     VantaConfirmDialog(
                         title: AppLocalized("Clear Chat"),
                         message: AppLocalized("All messages in this session will be permanently deleted."),

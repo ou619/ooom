@@ -125,14 +125,17 @@ private struct ContextMenuPreviewSurface: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        if #available(iOS 26.0, *) {
-            content
-                // Opaque floor first — see the note above.
-                .background(shape.fill(ChatColors.background))
-                .glassEffect(.regular, in: shape)
-        } else {
-            content.background(ChatColors.background)
-        }
+        content
+            .background {
+                ZStack {
+                    // Opaque floor first — see the note above.
+                    shape.fill(ChatColors.background)
+                    shape.fill(Color(red: 43.0 / 255, green: 43.0 / 255, blue: 46.0 / 255).opacity(0.64))
+                    shape.fill(LinearGradient(stops: [.init(color: Color.white.opacity(0.047), location: 0),
+                                                      .init(color: Color.clear, location: 0.54)],
+                                              startPoint: .topLeading, endPoint: .bottomTrailing))
+                }
+            }
     }
 }
 
@@ -192,10 +195,27 @@ private struct UserBubbleSurface: ViewModifier {
                         .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
                         .foregroundStyle(ChatColors.secondaryText.opacity(0.5))
                 )
-        } else if #available(iOS 26.0, *), !snapshotRendering {
-            content.glassEffect(.regular, in: shape)
         } else {
-            content.background(shape.fill(ChatColors.userBubble))
+            content
+                .background {
+                    ZStack {
+                        if !snapshotRendering {
+                            shape.fill(.ultraThinMaterial)
+                        }
+                        shape.fill(Color(red: 43.0 / 255, green: 43.0 / 255, blue: 46.0 / 255).opacity(0.64))
+                            .shadow(color: Color.black.opacity(0.13), radius: 5, x: 0, y: 3)
+                        shape.fill(LinearGradient(stops: [.init(color: Color.white.opacity(0.047), location: 0),
+                                                          .init(color: Color.clear, location: 0.54)],
+                                                  startPoint: .topLeading, endPoint: .bottomTrailing))
+                    }
+                }
+                .overlay(
+                    shape
+                        .strokeBorder(LinearGradient(colors: [Color.white.opacity(0.19), Color.white.opacity(0.082)],
+                                                     startPoint: .top, endPoint: .bottom),
+                                      lineWidth: 0.7)
+                        .allowsHitTesting(false)
+                )
         }
     }
 }

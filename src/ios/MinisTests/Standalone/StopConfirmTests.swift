@@ -95,10 +95,10 @@ print("[3] source guards")
 // The decision sits inside the busy stop-button branch only.
 let stopBranch = between(button, "} else if isBusy && !canSend {", "// Typing while a sub agent runs") ?? ""
 check("confirmation is decided inside the busy stop branch", stopBranch.contains("StopConfirmPolicy.onTap("))
-check("the dialog is attached in that branch", stopBranch.contains(".alert(AppLocalized(\"Stop this task?\"), isPresented: $showStopConfirm)"))
+check("the dialog is attached in that branch", stopBranch.contains(".modifier(VantaStopConfirm(isPresented: $showStopConfirm"))
 check("dialog buttons: Stop (destructive) + Keep Running (cancel)",
-      stopBranch.contains("Button(AppLocalized(\"Stop\"), role: .destructive)") && stopBranch.contains("Button(AppLocalized(\"Keep Running\"), role: .cancel) {}"))
-check("dialog message", stopBranch.contains("Text(AppLocalized(\"The current reply and any running tools will be stopped.\"))"))
+      stopBranch.contains("confirmLabel: AppLocalized(\"Stop\")") && stopBranch.contains("cancelLabel: AppLocalized(\"Keep Running\")"))
+check("dialog message", stopBranch.contains("message: AppLocalized(\"The current reply and any running tools will be stopped.\")"))
 check("Stop re-checks the turn before stopping", stopBranch.contains("guard StopConfirmPolicy.confirmStillApplies("))
 // [T-stop-scope] The scope dialog replaces "Scheduled Tasks Planned".
 check("tap passes sub agents OR scheduled tasks as background work",

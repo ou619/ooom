@@ -121,7 +121,7 @@ struct SessionMCPsView: View {
                                         get: { isEnabled(server) },
                                         set: { setOverride(server, $0) }
                                     ))
-                                    .labelsHidden()
+                                    .toggleStyle(VantaBreathToggleStyle(showsLabel: false))
                                 }
                             }
                         }

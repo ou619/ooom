@@ -45,8 +45,7 @@ struct DeleteConfirmSheet: View {
             Text("Confirm Deletion")
                 .font(.headline)
                 .foregroundStyle(VantaPalette.gray(238))
-                .padding(.top, 18)
-                .padding(.bottom, 8)
+                .frame(minHeight: 68)
                 .accessibilityAddTraits(.isHeader)
 
             if isLoading || info == nil {
@@ -62,7 +61,8 @@ struct DeleteConfirmSheet: View {
                     ScrollView { details(info) }
                 }
                 .padding(.horizontal, 20)
-                .padding(.vertical, 6)
+                .padding(.top, 6)
+                .padding(.bottom, 8)
 
                 VStack(spacing: 2) {
                     Button(role: .destructive) {

@@ -50,11 +50,10 @@ struct MicButton: View {
         // glyph is wider than the mic, so render it ~4pt smaller for parity.
         Image(systemName: isVoiceActive ? "keyboard" : "mic")
             .font(.system(size: isVoiceActive ? 15 : 18, weight: .medium))
-            .foregroundStyle(ChatColors.secondaryText)
+            .foregroundStyle(Color(white: 0.933))
             .frame(width: Self.diameter, height: Self.diameter)
-            .background(ChatColors.inputIconBg)
+            .background(Color.white.opacity(0.055))
             .clipShape(Circle())
-            .overlay(Circle().stroke(ChatColors.inputIconBorder, lineWidth: 0.5))
             .scaleEffect(micPressed ? 0.9 : 1.0)
             .contentShape(Circle())
             .gesture(

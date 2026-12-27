@@ -180,9 +180,7 @@ struct ChatSendButton: View {
                 .accessibilityLabel(Text("Transcribing, then sending…", comment: "Voice input: status while a tapped Send waits for speech recognition to finish"))
             } else if vm.isProcessing && canEnqueue {
                 returnModeMenu(primaryAction: onEnqueue) {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 34))
-                        .foregroundStyle(ChatColors.sendButton)
+                    VantaSendGlyph(halt: false)
                 }
                 .accessibilityLabel(Text("Add to queue", comment: "VoiceOver label for the send button while a reply is generating"))
                 .accessibilityHint(Text("Queues this message to send after the current reply finishes", comment: "VoiceOver hint for the queue button"))
@@ -226,9 +224,7 @@ struct ChatSendButton: View {
                             vm.stopByUser()
                         }
                     }) {
-                        Image(systemName: "stop.circle.fill")
-                            .font(.system(size: 34))
-                            .foregroundStyle(.red)
+                        VantaSendGlyph(halt: true)
                             .opacity(stopLocked ? 0.4 : 1)
                     }
                     .disabled(stopLocked)
@@ -251,8 +247,12 @@ struct ChatSendButton: View {
                 } message: {
                     Text(scopeMessage)
                 }
-                .alert(AppLocalized("Stop this task?"), isPresented: $showStopConfirm) {
-                    Button(AppLocalized("Stop"), role: .destructive) {
+                .modifier(VantaStopConfirm(isPresented: $showStopConfirm,
+                    title: AppLocalized("Stop this task?"),
+                    message: AppLocalized("The current reply and any running tools will be stopped."),
+                    confirmLabel: AppLocalized("Stop"),
+                    cancelLabel: AppLocalized("Keep Running"),
+                    onConfirm: {
                         // The turn may have ended while the dialog was up; never
                         // let this tap stop whatever runs next.
                         guard StopConfirmPolicy.confirmStillApplies(openedWhileProcessing: stopConfirmOpenedWhileProcessing,
@@ -263,11 +263,7 @@ struct ChatSendButton: View {
                             return
                         }
                         vm.stopByUser()
-                    }
-                    Button(AppLocalized("Keep Running"), role: .cancel) {}
-                } message: {
-                    Text(AppLocalized("The current reply and any running tools will be stopped."))
-                }
+                    }))
                 .accessibilityLabel(vm.isProcessing
                     ? Text("Stop generating", comment: "VoiceOver label for the stop button")
                     : hasRunningSubAgent
@@ -282,9 +278,7 @@ struct ChatSendButton: View {
                 // open from the grey button too (switching Return mode before
                 // typing is the common case). The tap is gated instead.
                 returnModeMenu(primaryAction: { if canSend { onSend() } }) {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 34))
-                        .foregroundStyle(canSend ? ChatColors.sendButton : ChatColors.sendButtonDisabled)
+                    VantaSendGlyph(halt: false, enabled: canSend)
                 }
                 .accessibilityLabel(Text("Send", comment: "VoiceOver label for the send button"))
             }
