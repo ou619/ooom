@@ -11,7 +11,20 @@ extension View {
     }
 
     /// Apply once on each List or Form that uses `vantaPanelEnds`.
-    func vantaPanelOverlay() -> some View {
+    @ViewBuilder func vantaPanelOverlay() -> some View {
+        #if DEBUG
+        // A/B switch for the frame-rate comparison in UI tests.
+        if ProcessInfo.processInfo.arguments.contains("--vanta-no-panel-layer") {
+            overlay(alignment: .bottomLeading) { VantaFPSProbe() }
+        } else {
+            vantaPanelLayer().overlay(alignment: .bottomLeading) { VantaFPSProbe() }
+        }
+        #else
+        vantaPanelLayer()
+        #endif
+    }
+
+    private func vantaPanelLayer() -> some View {
         overlayPreferenceValue(VantaPanelEndsKey.self) { ends in
             VantaPanelRecall { memory in
             GeometryReader { proxy in
