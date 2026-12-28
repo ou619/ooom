@@ -275,10 +275,12 @@ struct VantaPanelGroup {
 /// V6 filmRim long arms around a whole grouped panel, drawn still.
 struct VantaGroupArms: View {
     let groups: [VantaPanelGroup]
+    var holes: [CGRect] = []
 
     var body: some View {
         Canvas { context, size in
             var grid = VantaSilkLattice(size: size)
+            grid.protect(holes)
             for group in groups { draw(&grid, group) }
             grid.paint(in: context, time: 0)
         }

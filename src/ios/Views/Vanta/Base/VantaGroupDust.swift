@@ -19,9 +19,12 @@ extension View {
                 let groups = vantaPanelGroups(rows, width: proxy.size.width)
                 ZStack(alignment: .topLeading) {
                     VantaPanelEnds(rows: rows)
-                    VantaGroupArms(groups: groups)
+                    // Shield the whole box interior, so middle rows are covered too.
+                    let holes = groups.map { $0.rect.insetBy(dx: min(14, $0.rect.width * 0.1), dy: 9) }
+                    VantaGroupArms(groups: groups, holes: holes)
                     ForEach(groups.indices, id: \.self) { i in
-                        VantaEmbrace(seed: groups[i].seed, small: groups[i].rect.height < 64)
+                        VantaEmbrace(seed: groups[i].seed, small: groups[i].rect.height < 64,
+                                     holes: holes.map { $0.offsetBy(dx: -groups[i].rect.minX, dy: -groups[i].rect.minY) })
                             .frame(width: groups[i].rect.width, height: groups[i].rect.height)
                             .offset(x: groups[i].rect.minX, y: groups[i].rect.minY)
                     }
