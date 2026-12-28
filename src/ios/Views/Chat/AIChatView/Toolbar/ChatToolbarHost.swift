@@ -1054,7 +1054,9 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
             // iPhone Duo's outer screen with the toolbar in its side strip);
             // and the page's main menu stays in the bar before anything else.
             item.title = AppLocalized("More options")
+#if compiler(>=6.4)
             if #available(iOS 27.0, *) { item.visibilityPriority = .high }
+#endif
             item.menu = ChatTrailingMenuButton.buildMenu(key: menu.key, coordinator: inner)
             inner.lastKey = menu.key
 
@@ -1077,11 +1079,13 @@ struct ChatNavMenuBarItemInstaller: UIViewRepresentable {
             }
             // When the column runs out of room, Share goes to the system
             // overflow first, then Search; "..." stays in the bar above both.
+#if compiler(>=6.4)
             if #available(iOS 27.0, *) {
                 searchItem.visibilityPriority = .high
                 shareItem.visibilityPriority = .standard
                 item.visibilityPriority = UIBarButtonItemVisibilityPriority(higherThan: .high)
             }
+#endif
         }
 
         /// [UI-261025-01] The items this installer owns, outermost first: on a
