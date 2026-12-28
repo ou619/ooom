@@ -84,6 +84,18 @@ final class VantaJourneyTests: XCTestCase {
         let filled = app.textViews.matching(NSPredicate(format: "identifier == %@ AND value == %@", "composerTextView", prompt)).firstMatch
         show(filled)
         capture("prefill")
+        // Four edges. The neighbor button rewrites the text first, so a
+        // missed edge tap cannot pass on the previous value.
+        let other = app.buttons["记忆改了哪里"].firstMatch
+        func holds(_ text: String) -> XCUIElement {
+            app.textViews.matching(NSPredicate(format: "identifier == %@ AND value == %@", "composerTextView", text)).firstMatch
+        }
+        for (x, y) in [(0.5, 0.1), (0.5, 0.9), (0.06, 0.5), (0.94, 0.5)] {
+            other.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+            show(holds("记忆改了哪里"))
+            follow.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y)).tap()
+            XCTAssertTrue(holds(prompt).waitForExistence(timeout: 6), "edge miss \(x),\(y)")
+        }
         back(app)
         show(plain)
         XCTAssertTrue(composer.waitForNonExistence(timeout: 6))
