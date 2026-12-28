@@ -59,8 +59,9 @@ final class VantaJourneyTests: XCTestCase {
         XCTAssertTrue(composer.waitForNonExistence(timeout: 6))
         tap(cards)
         show(composer)
-        let follow = app.buttons["展开工具调用"].firstMatch
-        show(follow)
+        let prompt = "展开工具调用"
+        let followQuery = app.buttons.matching(NSPredicate(format: "label == %@", prompt))
+        show(followQuery.firstMatch)
         for title in ["本周更新", "逐项对比", "Token 用量（示例）"] {
             show(app.staticTexts[title].firstMatch)
         }
@@ -68,10 +69,19 @@ final class VantaJourneyTests: XCTestCase {
         app.swipeDown()
         capture("scrolled")
         app.swipeUp()
+        // Re-resolve after cell reuse. An offscreen copy can still exist in AX.
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "followtree-debug"
+        tree.lifetime = .keepAlways
+        add(tree)
+        let follow = followQuery.firstMatch
+        show(follow)
+        XCTAssertEqual(followQuery.count, 1, "ambiguous follow-up after scrolling")
+        show(composer)
         let before = composer.value as? String
-        XCTAssertNotEqual(before, "展开工具调用")
-        tap(follow)
-        let filled = app.textViews.matching(NSPredicate(format: "identifier == %@ AND value == %@", "composerTextView", "展开工具调用")).firstMatch
+        XCTAssertNotEqual(before, prompt)
+        tapVisible(follow, in: app, above: composer)
+        let filled = app.textViews.matching(NSPredicate(format: "identifier == %@ AND value == %@", "composerTextView", prompt)).firstMatch
         show(filled)
         capture("prefill")
         back(app)
@@ -88,16 +98,28 @@ final class VantaJourneyTests: XCTestCase {
         XCTAssertTrue(e.wait(for: \.isHittable, toEqual: true, timeout: 6), file: file, line: line)
         e.tap()
     }
+    @MainActor private func tapVisible(_ button: XCUIElement, in app: XCUIApplication,
+                                       above composer: XCUIElement) {
+        let rect = button.frame
+        print("VANTA_FOLLOW \(rect) composer=\(composer.frame)")
+        XCTAssertFalse(rect.isEmpty)
+        XCTAssertTrue(app.frame.contains(rect), "follow-up outside viewport")
+        XCTAssertLessThanOrEqual(rect.maxY, composer.frame.minY, "follow-up hidden under composer")
+        tap(button)
+    }
     @MainActor private func back(_ app: XCUIApplication) {
-        let barBack = app.buttons["BackButton"].firstMatch
-        for (i, e) in app.buttons.matching(identifier: "BackButton").allElementsBoundByIndex.enumerated() {
+        let candidates = app.navigationBars.buttons.matching(identifier: "BackButton")
+        let barBack = candidates.firstMatch
+        show(barBack)
+        for (i, e) in candidates.allElementsBoundByIndex.enumerated() {
             print("VANTA_BACK \(i) \(e.frame)")
         }
         let tree = XCTAttachment(string: app.debugDescription)
         tree.name = "backtree-debug"
         tree.lifetime = .keepAlways
         add(tree)
-        tap(barBack.exists ? barBack : app.navigationBars.buttons.element(boundBy: 0))
+        XCTAssertEqual(candidates.count, 1, "ambiguous navigation back button")
+        tap(barBack)
     }
     @MainActor private func capture(_ name: String) {
         let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())

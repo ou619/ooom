@@ -36,34 +36,6 @@ extension ContentView {
     // in the list's bottom safe-area inset, which follows the keyboard; the
     // bottom-bar items stay for one column only (sidebarToolbarContent).
 
-    /// Brand fill for the new-chat FAB. On iOS 26 this becomes the glass TINT
-    /// rather than an opaque fill, so the button keeps its colour identity while
-    /// the system material supplies the depth. Below 26 it stays the flat fill
-    /// it has always been.
-    private static let newChatBrandColor = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 80/255, green: 76/255, blue: 66/255, alpha: 1)
-        : UIColor(red: 183/255, green: 175/255, blue: 150/255, alpha: 1) })
-
-    /// Glass TINT for the new-chat FAB — deliberately NOT `newChatBrandColor`.
-    ///
-    /// Tinting with the raw brand colour at full strength produced an opaque
-    /// disc with no refraction at all (measured on device: ring pixel std 1.1
-    /// against ~20 for untinted glass), which is what read as "not glass".
-    /// Simply lowering that colour's alpha fixed light mode but vanished in
-    /// dark: the dark brand value (80/76/66) sits so close to the near-black
-    /// page that 0.15–0.25 alpha yielded a warmth (R−B) of only 1.6–3.1,
-    /// indistinguishable from the untinted button.
-    ///
-    /// So the dark variant is lifted and warmed rather than just faded. At
-    /// alpha 0.30 the measured result is better than the old opaque version on
-    /// BOTH axes in dark mode — warmth 22.6 vs 14.0 (more brand identity) with
-    /// ring std 9.3 vs 1.1 (real show-through) — and light mode keeps a warm
-    /// cast (warmth 9.9) while staying visibly translucent.
-    /// `Glass.tint` honours the colour's alpha, so the strength is baked in here.
-    private static let newChatGlassTint = Color(UIColor { $0.userInterfaceStyle == .dark
-        ? UIColor(red: 196/255, green: 176/255, blue: 120/255, alpha: 0.30)
-        : UIColor(red: 183/255, green: 175/255, blue: 150/255, alpha: 0.30) })
-
     /// Clear/dismiss control inside the expanded search capsule.
     ///
     /// A bare glyph with NO background of its own, which is what system search
@@ -203,34 +175,6 @@ extension ContentView {
 
     // MARK: - Floating buttons (two columns)
 
-
-    /// Glyph colour for the new-chat FAB.
-    ///
-    /// Was hardcoded `.white`, which worked when the button was an opaque
-    /// mid-tone brand disc. Once the fill became 0.30-alpha glass the light-mode
-    /// surface turned pale and a white glyph nearly vanished into it.
-    ///
-    /// Note this can't simply be `Color(UIColor.label)` like the search FAB uses:
-    /// that FAB is glass on 26+ AND `secondarySystemBackground` below it, both
-    /// light-ish surfaces, so `label` is right in every case. The new-chat FAB's
-    /// sub-26 fallback is still the OPAQUE brand colour (183/175/150 light,
-    /// 80/76/66 dark) — mid-tone in light mode, where `label` (near-black) has
-    /// less contrast than the white that shipped there for years. So the choice
-    /// is made per rendering path: adaptive on glass, unchanged white on the
-    /// opaque fallback.
-    private static var newChatIconColor: Color {
-        if #available(iOS 26.0, *) {
-            // Translucent glass: follow the interface style. Not pure black in
-            // light mode — the brand surface is warm, so a slightly softened
-            // near-black sits better on it than #000 while still reading clearly.
-            return Color(UIColor { $0.userInterfaceStyle == .dark
-                ? UIColor.white
-                : UIColor(white: 0.13, alpha: 1) })
-        } else {
-            // Opaque brand disc, as before.
-            return .white
-        }
-    }
 
     /// Circular FAB surface wrapping its `icon`.
     ///
@@ -415,19 +359,10 @@ extension ContentView {
     /// The new-chat button: tap opens a new chat, long press offers the
     /// model groups.
     private var newChatFAB: some View {
-        Self.fabCircleSurface(
-            tint: Self.newChatGlassTint,
-            fallbackFill: Self.newChatBrandColor,
-            fallbackShadowOpacity: 0.2
-        ) {
-            Image(systemName: {
-                if #available(iOS 17.0, *) { return "bubble.left.and.text.bubble.right" }
-                return "plus.message.fill"
-            }())
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(Self.newChatIconColor)
-        }
+        VantaNewChatDisc()
         .frame(width: 56, height: 56)
+        .contentShape(.circle)
+        .contentShape(.contextMenuPreview, Circle())
         .contextMenu {
             let groups = Array(ProviderConfigStore.shared.config.modelGroups.prefix(10))
             // ForEach stores its content closure: hand it the channel, not
@@ -461,9 +396,7 @@ extension ContentView {
             fallbackFill: Color(UIColor.secondarySystemBackground),
             fallbackShadowOpacity: 0.15
         ) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 22, weight: .semibold))
-                .foregroundStyle(Color(UIColor.label))
+            VantaHomeMark(symbol: .search)
         }
         .modifier(FABGlassMorphID(namespace: fabGlassNamespace))
         .frame(width: 56, height: 56)

@@ -337,7 +337,10 @@ extension ContentView {
                             } label: {
                                 HStack(spacing: 6) {
                                     Image("VantaCore").resizable().scaledToFit()
-                                        .frame(width: 32, height: 32).accessibilityHidden(true)
+                                        .frame(width: 32, height: 32)
+                                        .clipShape(Circle())
+                                        .blendMode(.screen)
+                                        .accessibilityHidden(true)
                                     titleLabel
                                 }
                                 .contentShape(Rectangle())
@@ -365,7 +368,7 @@ extension ContentView {
                     Label {
                         Text("Settings")
                     } icon: {
-                        Image(systemName: "gear")
+                        Image(uiImage: VantaNavGlyph.settings)
                             // [FIX-261024-07] A mounted folder needs re-selecting.
                             .overlay(alignment: .topTrailing) {
                                 MountReauthorizationDot().offset(x: 3, y: -3)
@@ -447,7 +450,7 @@ extension ContentView {
                     Label {
                         Text("Tools")
                     } icon: {
-                        Image(uiImage: Self.terminalCircleIcon)
+                        Image(uiImage: VantaNavGlyph.tools)
                     }
                 }
             }
