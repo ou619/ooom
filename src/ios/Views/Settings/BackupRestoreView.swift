@@ -94,6 +94,7 @@ struct BackupRestoreView: View {
                         .foregroundStyle(.red)
                 }
             }
+          }.listRowBackground(VantaSettingsRowSurface())
         }
             .vantaPageBackdrop()
         .modifier(StandaloneTitle(title: AppLocalized("Restore"),

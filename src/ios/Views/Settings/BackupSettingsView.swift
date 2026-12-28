@@ -482,6 +482,7 @@ struct BackupSettingsView: View {
                     }
                 }
             }
+          }.listRowBackground(VantaSettingsRowSurface())
         }
             .vantaPageBackdrop()
         .modifier(StandaloneTitle(title: AppLocalized("Backup"),

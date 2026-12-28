@@ -40,6 +40,7 @@ struct SoulSettingsView: View {
 
     var body: some View {
         Form {
+          Group {
             Section {
                 previewCard
             }
@@ -109,6 +110,7 @@ struct SoulSettingsView: View {
                         .foregroundStyle(.red)
                 }
             }
+          }.listRowBackground(VantaSettingsRowSurface())
         }
             .vantaPageBackdrop()
         .navigationTitle(AppLocalized("Soul"))
