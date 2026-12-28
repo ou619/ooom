@@ -38,6 +38,20 @@ extension View {
     }
 }
 
+/// Pair each top with the next bottom of the same seed; seeds may repeat in one list.
+private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat) -> [VantaPanelGroup] {
+    var open: [Int: CGFloat] = [:]
+    var out: [VantaPanelGroup] = []
+    for row in rows.sorted(by: { $0.rect.minY < $1.rect.minY }) {
+        if row.edges.contains(.top) { open[row.seed] = row.rect.minY - 6.5 }
+        if row.edges.contains(.bottom), let y = open.removeValue(forKey: row.seed) {
+            let rect = CGRect(x: 20, y: y, width: width - 40, height: row.rect.maxY + 6.5 - y)
+            out.append(VantaPanelGroup(seed: row.seed, rect: rect))
+        }
+    }
+    return out
+}
+
 private struct VantaPanelEnd {
     let edges: Edge.Set
     let seed: Int
