@@ -51,7 +51,7 @@ struct ProviderInstancesView: View {
                             } label: {
                                 InstanceRow(instance: instance)
                             }
-                            .vantaPanelEnds(panelEdges(for: instance, in: instancesOfType), seed: 16)
+                            .vantaPanelEnds(panelEdges(for: instance, in: instancesOfType), seed: 16, group: "\(type)")
                             // [T-provider-group-swipe-actions] Swipe actions and
                             // `.onMove` coexist without extra work: UIKit routes a
                             // horizontal drag to the row's swipe actions and a

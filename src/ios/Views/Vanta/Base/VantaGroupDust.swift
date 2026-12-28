@@ -3,9 +3,9 @@ import SwiftUI
 extension View {
     /// Report only the first and last content rows. The strips are drawn once,
     /// above the whole list, by `vantaPanelOverlay()`, so cells can't clip them.
-    func vantaPanelEnds(_ edges: Edge.Set, seed: Int) -> some View {
+    func vantaPanelEnds(_ edges: Edge.Set, seed: Int, group: String? = nil) -> some View {
         anchorPreference(key: VantaPanelEndsKey.self, value: .bounds) { anchor in
-            edges.isEmpty ? [] : [VantaPanelEnd(edges: edges, seed: seed, bounds: anchor)]
+            edges.isEmpty ? [] : [VantaPanelEnd(edges: edges, seed: seed, key: group ?? "\(seed)", bounds: anchor)]
         }
         .listRowBackground(VantaSettingsRowSurface(edges: edges))
     }
@@ -13,11 +13,12 @@ extension View {
     /// Apply once on each List or Form that uses `vantaPanelEnds`.
     func vantaPanelOverlay() -> some View {
         overlayPreferenceValue(VantaPanelEndsKey.self) { ends in
+            VantaPanelRecall { memory in
             GeometryReader { proxy in
                 let rows = ends.map {
-                    VantaPanelRow(edges: $0.edges, seed: $0.seed, rect: proxy[$0.bounds])
+                    VantaPanelRow(edges: $0.edges, seed: $0.seed, key: $0.key, rect: proxy[$0.bounds])
                 }
-                let groups = vantaPanelGroups(rows, width: proxy.size.width)
+                let groups = vantaPanelGroups(rows, width: proxy.size.width, memory: memory)
                 ZStack(alignment: .topLeading) {
                     VantaPanelEnds(rows: rows)
                     // Shield the whole box interior, so middle rows are covered too.
@@ -32,22 +33,47 @@ extension View {
                 }
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             }
+            }
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
     }
 }
 
-/// Pair each top with the next bottom of the same seed; seeds may repeat in one list.
-private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat) -> [VantaPanelGroup] {
-    var open: [Int: CGFloat] = [:]
+/// Remembers each box height, so a box with one end off screen can still be drawn.
+final class VantaPanelMemory {
+    var heights: [String: CGFloat] = [:]
+}
+
+// `memory` is not private, or the memberwise init would be hidden.
+struct VantaPanelRecall<Content: View>: View {
+    @State var memory = VantaPanelMemory()
+    @ViewBuilder let content: (VantaPanelMemory) -> Content
+
+    var body: some View { content(memory) }
+}
+
+private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat, memory: VantaPanelMemory) -> [VantaPanelGroup] {
+    var tops: [String: VantaPanelRow] = [:]
     var out: [VantaPanelGroup] = []
+    func add(_ seed: Int, _ y: CGFloat, _ h: CGFloat) {
+        out.append(VantaPanelGroup(seed: seed, rect: CGRect(x: 20, y: y, width: width - 40, height: h)))
+    }
     for row in rows.sorted(by: { $0.rect.minY < $1.rect.minY }) {
-        if row.edges.contains(.top) { open[row.seed] = row.rect.minY - 6.5 }
-        if row.edges.contains(.bottom), let y = open.removeValue(forKey: row.seed) {
-            let rect = CGRect(x: 20, y: y, width: width - 40, height: row.rect.maxY + 6.5 - y)
-            out.append(VantaPanelGroup(seed: row.seed, rect: rect))
+        if row.edges.contains(.top) { tops[row.key] = row }
+        if row.edges.contains(.bottom) {
+            let end = row.rect.maxY + 6.5
+            if let top = tops.removeValue(forKey: row.key) {
+                let y = top.rect.minY - 6.5
+                memory.heights[row.key] = end - y
+                add(row.seed, y, end - y)
+            } else if let h = memory.heights[row.key] {
+                add(row.seed, end - h, h)
+            }
         }
+    }
+    for (key, top) in tops.sorted(by: { $0.key < $1.key }) {
+        if let h = memory.heights[key] { add(top.seed, top.rect.minY - 6.5, h) }
     }
     return out
 }
@@ -55,6 +81,7 @@ private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat) -> [Vanta
 private struct VantaPanelEnd {
     let edges: Edge.Set
     let seed: Int
+    let key: String
     let bounds: Anchor<CGRect>
 }
 
@@ -69,6 +96,7 @@ private struct VantaPanelEndsKey: PreferenceKey {
 private struct VantaPanelRow {
     let edges: Edge.Set
     let seed: Int
+    let key: String
     let rect: CGRect
 }
 
