@@ -12,7 +12,7 @@ extension ChatStore {
                 RawMessage(id: UUID().uuidString, sessionId: sid, role: .user,
                            parts: [.text("Offline example")], createdAt: now.addingTimeInterval(-1)),
                 RawMessage(id: UUID().uuidString, sessionId: sid, role: .assistant,
-                           parts: [.text(reply)], createdAt: now)
+                           parts: (title == "V6 Cards" ? VantaFixtures.toolParts : []) + [.text(reply)], createdAt: now)
             ])
         }
     }
@@ -23,6 +23,14 @@ enum VantaFixtures {
         guard ProcessInfo.processInfo.arguments.contains("--vanta-ui-fixture") else { return }
         await ChatStore.shared.insertVantaFixtureRows()
     }
+
+    static let toolParts: [ContentPart] = [
+        .toolUse(ToolUse(toolUseId: "vanta-tool-1", name: "shell_execute",
+                         input: #"{"command":"git diff --stat"}"#,
+                         description: "按模块汇总本周更新", thoughtSignature: nil)),
+        .toolResult(ToolResult(toolUseId: "vanta-tool-1", output: "3 files changed", success: true,
+                               mediaRef: nil, snapshot: nil, pageURL: nil, status: "success"))
+    ]
 
     static let cards = """
     ```openui
