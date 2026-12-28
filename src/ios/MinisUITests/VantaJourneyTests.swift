@@ -65,6 +65,9 @@ final class VantaJourneyTests: XCTestCase {
             show(app.staticTexts[title].firstMatch)
         }
         capture("cards")
+        app.swipeDown()
+        capture("scrolled")
+        app.swipeUp()
         let before = composer.value as? String
         XCTAssertNotEqual(before, "展开工具调用")
         tap(follow)
