@@ -13,9 +13,20 @@ extension View {
     func vantaPanelOverlay() -> some View {
         overlayPreferenceValue(VantaPanelEndsKey.self) { ends in
             GeometryReader { proxy in
-                VantaPanelEnds(rows: ends.map {
+                let rows = ends.map {
                     VantaPanelRow(edges: $0.edges, seed: $0.seed, rect: proxy[$0.bounds])
-                })
+                }
+                let groups = vantaPanelGroups(rows, width: proxy.size.width)
+                ZStack(alignment: .topLeading) {
+                    VantaPanelEnds(rows: rows)
+                    VantaGroupArms(groups: groups)
+                    ForEach(groups.indices, id: \.self) { i in
+                        VantaEmbrace(seed: groups[i].seed, small: groups[i].rect.height < 64)
+                            .frame(width: groups[i].rect.width, height: groups[i].rect.height)
+                            .offset(x: groups[i].rect.minX, y: groups[i].rect.minY)
+                    }
+                }
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
             }
             .allowsHitTesting(false)
             .accessibilityHidden(true)

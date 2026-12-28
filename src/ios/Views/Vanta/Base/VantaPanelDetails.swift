@@ -31,8 +31,7 @@ struct VantaSettingsGlyph: View {
 /// Apply on each section, never on List itself. Horizontal shading joins across rows.
 struct VantaSettingsRowSurface: View {
     var body: some View {
-        LinearGradient(colors: [VantaPalette.gray(31, 0.82), VantaPalette.gray(20, 0.78)],
-                       startPoint: .leading, endPoint: .trailing)
+        VantaPalette.rgb(34, 34, 37)
             .overlay(alignment: .leading) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay(alignment: .trailing) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay { VantaGroupDust() }

@@ -231,7 +231,7 @@ struct VantaEmbrace: View {
         }
     }
 
-    private func strand(_ grid: inout VantaSilkLattice, _ points: [SIMD3<Double>],
+    fileprivate func strand(_ grid: inout VantaSilkLattice, _ points: [SIMD3<Double>],
                         _ seed: Double, _ power: Double, _ size: Double) {
         var first = true
         for i in 0..<(points.count - 1) {
@@ -264,6 +264,84 @@ struct VantaEmbrace: View {
                 }
             }
         }
+    }
+}
+
+struct VantaPanelGroup {
+    let seed: Int
+    let rect: CGRect
+}
+
+/// V6 filmRim long arms around a whole grouped panel, drawn still.
+struct VantaGroupArms: View {
+    let groups: [VantaPanelGroup]
+
+    var body: some View {
+        Canvas { context, size in
+            var grid = VantaSilkLattice(size: size)
+            for group in groups { draw(&grid, group) }
+            grid.paint(in: context, time: 0)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private func draw(_ grid: inout VantaSilkLattice, _ group: VantaPanelGroup) {
+        let w = Double(group.rect.width), h = Double(group.rect.height)
+        guard w > 40, h > 20 else { return }
+        let seed = VantaSilkLattice.noise(group.seed * 977 + 43) * 16
+        let r = max(1, min(22, w / 3, h / 3))
+        let total = 2 * (w - 2 * r + h - 2 * r + Double.pi * r)
+        let small = h < 64
+        let amp: Double = 1.36 * 0.79 * (small ? 0.93 : 1)
+        let arms = small ? 1 : min(5, max(2, Int(ceil(total / 420))))
+        for k in 0..<arms {
+            if VantaSilkLattice.noise(k * 771 + Int(seed * 7318)) >= 0.6 { continue }
+            let phase: Double = seed * 9.4 + Double(k) * 8.91
+            let jitter = VantaSilkLattice.noise(Int(phase * 917))
+            let anchor: Double = total * (Double(k) + 0.18 + 0.64 * jitter) / Double(arms)
+            let dir: Double = sin(phase) > 0 ? 1 : -1
+            let length: Double = min(total * 0.29, small ? 56 : 95)
+            let curl: Double = (small ? 7 : 12) * (1 + 0.28 * sin(phase))
+            let growth: Double = 0.66 + 0.31 * sin(phase)
+            var points: [SIMD3<Double>] = []
+            for j in 0...11 {
+                let p = Double(j) / 11
+                let a = p * growth
+                let arc = sin(Double.pi * p)
+                let out: Double = sin(a * 6 + phase) * arc * curl + arc * 3
+                let at = point(anchor + dir * length * a, out, w, h, r)
+                let z: Double = (0.54 + 0.31 * arc) * (1 - p * p * p)
+                points.append(SIMD3(Double(group.rect.minX) + at.x, Double(group.rect.minY) + at.y, z))
+            }
+            VantaEmbrace(seed: group.seed).strand(&grid, points, phase, amp * 1.07, 0.9)
+        }
+    }
+
+    private func point(_ s: Double, _ off: Double, _ w: Double, _ h: Double, _ r: Double) -> (x: Double, y: Double) {
+        let a = w - 2 * r, d = h - 2 * r, z = Double.pi * r / 2
+        let half = a + d + 2 * z
+        var s = s.truncatingRemainder(dividingBy: 2 * half)
+        if s < 0 { s += 2 * half }
+        let flip = s >= half
+        if flip { s -= half }
+        var x = 0.0, y = 0.0
+        if s < a {
+            x = r + s
+            y = -off
+        } else if s < a + z {
+            let u = (s - a) / r
+            x = w - r + sin(u) * (r + off)
+            y = r - cos(u) * (r + off)
+        } else if s < a + z + d {
+            x = w + off
+            y = r + s - a - z
+        } else {
+            let u = (s - a - z - d) / r
+            x = w - r + cos(u) * (r + off)
+            y = h - r + sin(u) * (r + off)
+        }
+        return flip ? (w - x, h - y) : (x, y)
     }
 }
 
