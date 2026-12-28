@@ -10,9 +10,20 @@ permissions:
   contents: read
 jobs:
   ui:
-    runs-on: xcode-27
+    # One trial on this push only. Re-runs and later pushes keep the standard Xcode 27 pool.
+    runs-on: &vanta_runner ${{ github.event_name == 'push' && github.event.before == '84ffb388eed6e028f2c5e2a483f03b4e5eac9fc2' && github.run_attempt == 1 && 'macos-26' || 'xcode-27' }}
     timeout-minutes: 90
     steps:
+      - name: Check runner architecture and installed Xcode versions
+        run: |
+          uname -m
+          sw_vers
+          ls -d /Applications/Xcode*.app
+          test "$(uname -m)" = arm64
+          if [ ! -d /Applications/Xcode_27.2.app ]; then
+            echo '::error::VANTA_XCODE_MISSING: Xcode 27.2 is required for this build'
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - name: source and OpenUI contracts
         run: |
@@ -69,7 +80,7 @@ jobs:
           if-no-files-found: error
   ipa:
     needs: ui
-    runs-on: xcode-27
+    runs-on: *vanta_runner
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
