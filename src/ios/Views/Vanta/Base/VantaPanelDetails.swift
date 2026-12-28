@@ -35,6 +35,8 @@ struct VantaSettingsRowSurface: View {
             .overlay(alignment: .leading) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay(alignment: .trailing) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay { VantaGroupDust() }
+            .clipShape(UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(
+                topLeading: top, bottomLeading: bottom, bottomTrailing: bottom, topTrailing: top)))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }

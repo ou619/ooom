@@ -7,6 +7,7 @@ extension View {
         anchorPreference(key: VantaPanelEndsKey.self, value: .bounds) { anchor in
             edges.isEmpty ? [] : [VantaPanelEnd(edges: edges, seed: seed, bounds: anchor)]
         }
+        .listRowBackground(VantaSettingsRowSurface(edges: edges))
     }
 
     /// Apply once on each List or Form that uses `vantaPanelEnds`.
