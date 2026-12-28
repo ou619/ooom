@@ -30,7 +30,11 @@ struct VantaSettingsGlyph: View {
 
 /// Apply on each section, never on List itself. Horizontal shading joins across rows.
 struct VantaSettingsRowSurface: View {
+    var edges: Edge.Set = []
+
     var body: some View {
+        let top: CGFloat = edges.contains(.top) ? 22 : 0
+        let bottom: CGFloat = edges.contains(.bottom) ? 22 : 0
         VantaPalette.rgb(34, 34, 37)
             .overlay(alignment: .leading) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay(alignment: .trailing) { Color.white.opacity(0.07).frame(width: 1) }
