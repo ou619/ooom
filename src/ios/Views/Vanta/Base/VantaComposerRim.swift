@@ -3,14 +3,35 @@ import SwiftUI
 /// V6 filmRim for the composer, drawn still. The long tentacles stay in VantaGripStrands.
 struct VantaComposerRim: View {
     private static let pad: Double = 14
+    private let holes: [CGRect]
+
+    init(holes: [CGRect] = []) { self.holes = holes }
+
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
 
     var body: some View {
-        Canvas { context, size in
-            var grid = VantaSilkLattice(size: size)
-            Self.draw(&grid, size)
-            grid.paint(in: context, time: 0)
+        ZStack {
+            // The sample's canvas also lays the dim page glyphs over the composer.
+            // Reuse the page field, aligned to screen space so the cells line up.
+            if !reduceTransparency {
+                GeometryReader { proxy in
+                    let global = proxy.frame(in: .global)
+                    let screen = UIScreen.main.bounds.size
+                    VantaFieldBackground()
+                        .frame(width: screen.width, height: screen.height)
+                        .offset(x: -global.minX, y: -global.minY)
+                        .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
+                        .clipShape(VantaComposerOutline())
+                }
+            }
+            Canvas { context, size in
+                var grid = VantaSilkLattice(size: size)
+                grid.protect(holes.map { $0.offsetBy(dx: CGFloat(Self.pad), dy: CGFloat(Self.pad)) })
+                Self.draw(&grid, size)
+                grid.paint(in: context, time: 0)
+            }
+            .padding(-CGFloat(Self.pad))
         }
-        .padding(-CGFloat(Self.pad))
         .allowsHitTesting(false)
         .accessibilityHidden(true)
     }
@@ -19,6 +40,9 @@ struct VantaComposerRim: View {
         let w: Double = Double(size.width) - 2 * pad
         let h: Double = Double(size.height) - 2 * pad
         guard w > 40, h > 20 else { return }
+        // V6's compositor receives parseFloat(borderRadius), so its rimPath
+        // uses the leading 28pt radius even though the native shape has 28/17
+        // corners. Keep the silk on the same path as the sample renderer.
         let r: Double = min(28, w / 3, h / 3)
         let a: Double = w - 2 * r
         let d: Double = h - 2 * r
@@ -52,7 +76,8 @@ struct VantaComposerRim: View {
             return (px + pad, py + pad)
         }
 
-        let seed: Double = 3.7
+        // Same element seed as the sample's input/base/composer/1 (also used by VantaGrip).
+        let seed: Double = 14.415726039558649
         let phi: Double = seed * 9.4
         let count = Int(ceil(total / 6.1))
         for i in 0..<count {

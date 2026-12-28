@@ -53,7 +53,7 @@ struct VantaFieldBackground: View {
                 let alpha: Double = density * pow(n, 1.36) * 0.43
                 if alpha <= 0.008 { continue }
                 let pick = Int(VantaSilkLattice.noise(i + 93618) * Double(marks.count))
-                let ink = UIColor(red: 242.0 / 255, green: 244.0 / 255, blue: 246.0 / 255, alpha: CGFloat(min(alpha, 1)))
+                let ink = UIColor(red: 242.0 / 255, green: 244.0 / 255, blue: 246.0 / 255, alpha: CGFloat(min(alpha * 0.86, 1)))
                 let point = CGPoint(x: x, y: y + 6 - Double(font.ascender))
                 String(marks[pick]).draw(at: point, withAttributes: [.font: font, .foregroundColor: ink])
             }
@@ -65,7 +65,7 @@ struct VantaFieldBackground: View {
 struct VantaChatBackdrop: View {
     var body: some View {
         ZStack {
-            VantaPalette.rgb(9, 10, 11)
+            VantaPalette.rgb(3, 4, 4)
             VantaFieldBackground()
             VantaWindowRim()
         }

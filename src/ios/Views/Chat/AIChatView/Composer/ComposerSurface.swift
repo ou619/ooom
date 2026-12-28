@@ -24,6 +24,16 @@ import WebKit
 
 // MARK: - Composer Surface
 
+/// The 34pt V6 controls have an inset half-point ring (#595959 in dark mode).
+struct VantaControlDisc: View {
+    var body: some View {
+        Circle().fill(Color.white.opacity(14.0 / 255))
+            .overlay(Circle().strokeBorder(ChatColors.inputIconBorder, lineWidth: 0.5))
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Circular surface for the small floating buttons over the message list
 /// (scroll up / down, browser downloads).
 ///
@@ -98,18 +108,41 @@ struct FloatingCircleButtonSurface: ViewModifier {
 /// fill and BOTH shadows byte-for-byte, including the dark-mode-only top shadow
 /// that lifts the bar off the message list.
 struct ComposerSurface: ViewModifier {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     private var shape: some Shape { VantaComposerOutline() }
 
     func body(content: Content) -> some View {
         // VANTA V6：深灰磨砂，158 度微光。只有全黑一套。
         content
+            // Clip the content only; the silk behind it must reach past the outline.
+            .clipShape(shape)
+            // Front to back: content, edge silk, tentacles, surface. Text and
+            // icons stay on top of the silk.
+            .backgroundPreferenceValue(VantaInkKey.self) { marks in
+                GeometryReader { proxy in
+                    // The native text box already sits 16pt inside the wall,
+                    // so it needs no further inset.
+                    let holes = marks.map { proxy[$0] }
+                    ZStack {
+                        VantaGripStrands(holes: holes)
+                        VantaComposerRim(holes: holes)
+                    }
+                }
+            }
+            // V6 --rim: brighter upper lip, fainter lower edge. Half is clipped.
+            .background(shape.stroke(LinearGradient(
+                colors: [Color.white.opacity(66.0 / 255), Color.white.opacity(31.0 / 255)],
+                startPoint: .top, endPoint: .bottom), lineWidth: 1.5)
+                .clipShape(shape)
+                .allowsHitTesting(false))
             .background(shape.fill(LinearGradient(
                 stops: [.init(color: Color.white.opacity(12.0 / 255), location: 0),
                         .init(color: .clear, location: 0.43)],
                 startPoint: .topLeading, endPoint: .bottomTrailing)))
-            .background(shape.fill(VantaPalette.rgb(35, 35, 37, 0.74)))
+            // Sample's reduced-transparency composer is solid #28282c.
+            .background(shape.fill(reduceTransparency
+                ? VantaPalette.rgb(40, 40, 44) : VantaPalette.rgb(35, 35, 37, 0.74)))
             .background(.ultraThinMaterial, in: shape)
-            .clipShape(shape)
     }
 }
 

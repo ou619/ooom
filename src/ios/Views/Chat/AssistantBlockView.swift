@@ -494,6 +494,7 @@ struct ToolCapsuleView: View {
                     .buttonStyle(.plain)
                 }
             }
+            .vantaInk()
             .padding(.horizontal, 12)
             .frame(height: 36)
             .background(Color(UIColor.systemGray6))
@@ -511,6 +512,11 @@ struct ToolCapsuleView: View {
                 Capsule()
                     .stroke(ChatColors.toolBorder, lineWidth: 0.5)
             )
+            .overlayPreferenceValue(VantaInkKey.self) { marks in
+                GeometryReader { proxy in
+                    VantaEmbrace(seed: Int(block.id.uuid.0), small: true, holes: marks.map { proxy[$0] })
+                }
+            }
             // [FIX-261026-03] Measurable as the list's last line, for the
             // tool preview tuck.
             .background(TailLineMarker())
@@ -1025,6 +1031,7 @@ struct ThinkingBlockView: View {
                         .foregroundStyle(.blue.opacity(0.5))
                 }
             }
+            .vantaInk()
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
             .contentShape(Rectangle())
@@ -1119,6 +1126,7 @@ struct ThinkingBlockView: View {
                                 // [FEAT-261105-13] Right-to-left thinking text reads
                                 // and aligns right-to-left; the header stays put.
                                 .contentTextDirection(displayContent)
+                                .vantaInk()
                                 .padding(.horizontal, 12)
                                 .padding(.bottom, 10)
                                 .id("thinkingBottom")
@@ -1216,6 +1224,11 @@ struct ThinkingBlockView: View {
         }
         .background(Color.blue.opacity(0.06))
         .clipShape(RoundedRectangle(cornerRadius: 12))
+        .overlayPreferenceValue(VantaInkKey.self) { marks in
+            GeometryReader { proxy in
+                VantaEmbrace(seed: Int(block.id.uuid.0), small: true, holes: marks.map { proxy[$0] })
+            }
+        }
         .overlay(
             RoundedRectangle(cornerRadius: 12)
                 .stroke(Color.blue.opacity(0.15), lineWidth: 0.5)

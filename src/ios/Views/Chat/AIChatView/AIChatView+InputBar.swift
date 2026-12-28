@@ -194,10 +194,6 @@ extension AIChatView {
             .overlay {
                 ComposerContextGlow(tier: vm.contextUsage?.tier ?? .normal)
             }
-            // VANTA: still edge silk, above the tentacles and behind the composer.
-            .background(VantaComposerRim())
-            // VANTA 负重换握：垫在输入框背后，不占布局。
-            .background(VantaGripStrands())
             .frame(maxWidth: maxContentWidth)
             .padding(.horizontal, 12)
             .padding(.vertical, 8)

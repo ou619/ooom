@@ -466,9 +466,15 @@ struct ChatMessageRow: View {
                             .contentTextDirection(userDisplayText)
                             .font(.system(size: FontSettings.shared.scaledMessage(16.5)))
                             .foregroundStyle(message.isQueued ? ChatColors.secondaryText : ChatColors.primaryText)
+                            .vantaInk()
                             .padding(.horizontal, 14)
                             .padding(.vertical, 10)
                             .modifier(UserBubbleSurface(isQueued: message.isQueued))
+                            .overlayPreferenceValue(VantaInkKey.self) { marks in
+                                GeometryReader { proxy in
+                                    VantaEmbrace(seed: Int(message.id.uuid.0), small: true, holes: marks.map { proxy[$0] })
+                                }
+                            }
                             .modifier(VantaBubbleAnchor(id: AnyHashable(message.id), isQueued: message.isQueued))
                             .modifier(VantaQueuedFade(isQueued: message.isQueued))
 

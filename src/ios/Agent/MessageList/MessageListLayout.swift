@@ -225,6 +225,17 @@ final class MessageListLayout: UICollectionViewLayout {
         return CGSize(width: width, height: totalHeight)
     }
 
+    private var vantaRims: [VantaRimAttributes] = []
+    private var vantaRegistered = false
+
+    override func layoutAttributesForDecorationView(ofKind elementKind: String, at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        if let hit = vantaRims.first(where: { $0.representedElementKind == elementKind && $0.indexPath == indexPath }) { return hit }
+        // UIKit may still ask for a rim this pass dropped; returning nil can crash.
+        let empty = VantaRimAttributes(forDecorationViewOfKind: elementKind, with: indexPath)
+        empty.isHidden = true
+        return empty
+    }
+
     override func prepare() {
         let t0 = CACurrentMediaTime()
         super.prepare()
@@ -293,6 +304,31 @@ final class MessageListLayout: UICollectionViewLayout {
                                      gapWithheldBefore: gapWithheld, spacing: itemSpacing)
             gapWithheld = nextIsFooter && h > 0
         }
+        if !vantaRegistered {
+            register(VantaRimDecoration.self, forDecorationViewOfKind: VantaRimDecoration.kind)
+            vantaRegistered = true
+        }
+        vantaRims.removeAll(keepingCapacity: true)
+        var starts: [String: Int] = [:]
+        for i in 0..<itemCount {
+            guard let key = contentKeyByIndex[i] else { continue }
+            let id = String(key.dropFirst(2).prefix(36))
+            if key.hasPrefix("h:") { starts[id] = i }
+            guard key.hasPrefix("f:"), let first = starts[id] else { continue }
+            let top = itemAttributes[first].frame.minY + 3
+            let bottom = itemAttributes[i].frame.maxY - 4
+            let h = min(bottom - top, 300)
+            guard h > 20 else { continue }
+            for (corner, index, y) in [(0, first, top), (3, i, bottom - h)] {
+                let a = VantaRimAttributes(forDecorationViewOfKind: VantaRimDecoration.kind,
+                                           with: IndexPath(item: index, section: 0))
+                a.frame = CGRect(x: 8, y: y, width: width - 16, height: h)
+                a.zIndex = -1
+                a.seed = Int(UUID(uuidString: id)?.uuid.0 ?? 0)
+                a.corner = corner
+                vantaRims.append(a)
+            }
+        }
         totalHeight = y
         heightDeltaSincePrepare = 0
         lastItemCount = itemCount
@@ -354,6 +390,7 @@ final class MessageListLayout: UICollectionViewLayout {
             Self.lafeLastFlush = now
         }
 
+        result.append(contentsOf: vantaRims.filter { $0.frame.intersects(expandedRect) })
         return result
     }
     private static var lafeCallCount = 0

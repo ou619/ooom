@@ -52,7 +52,7 @@ struct MicButton: View {
             .font(.system(size: isVoiceActive ? 15 : 18, weight: .medium))
             .foregroundStyle(Color(white: 0.933))
             .frame(width: Self.diameter, height: Self.diameter)
-            .background(Color.white.opacity(0.055))
+            .background(VantaControlDisc())
             .clipShape(Circle())
             .scaleEffect(micPressed ? 0.9 : 1.0)
             .contentShape(Circle())
@@ -72,6 +72,10 @@ struct MicButton: View {
                     }
             )
             .accessibilityAddTraits(.isButton)
+            .accessibilityAction {
+                inputFocused = false
+                onTap()
+            }
             .accessibilityLabel(isVoiceActive
                 ? Text("Switch to text input", comment: "Mic button exits voice mode")
                 : Text("Voice input", comment: "Mic button opens voice panel"))

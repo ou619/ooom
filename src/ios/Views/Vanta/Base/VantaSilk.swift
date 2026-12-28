@@ -1,5 +1,19 @@
 import SwiftUI
 
+/// Text and icons the composer silk has to keep clear of.
+struct VantaInkKey: PreferenceKey {
+    static let defaultValue: [Anchor<CGRect>] = []
+    static func reduce(value: inout [Anchor<CGRect>], nextValue: () -> [Anchor<CGRect>]) {
+        value += nextValue()
+    }
+}
+
+extension View {
+    func vantaInk() -> some View {
+        anchorPreference(key: VantaInkKey.self, value: .bounds) { [$0] }
+    }
+}
+
 /// 托丝落笔：stamp 记字符格亮度，thread 记丝线节点，paint 一次画出。
 struct VantaSilkLattice {
     static let dx = 5.0
@@ -12,6 +26,7 @@ struct VantaSilkLattice {
     private let rows: Int
     private var cells: [Double]
     private var veins: [[SIMD3<Double>?]] = []
+    private var shade: [Double] = []
 
     init(size: CGSize) {
         width = max(1, Double(size.width))
@@ -19,6 +34,27 @@ struct VantaSilkLattice {
         cols = Int(ceil(width / Self.dx))
         rows = Int(ceil(height / Self.dy))
         cells = Array(repeating: 0, count: cols * rows)
+    }
+
+    /// V6 guard(): dims glyphs and silk near text and controls.
+    mutating func protect(_ rects: [CGRect]) {
+        shade = Array(repeating: 1, count: cells.count)
+        for b in rects {
+            let j0 = max(0, Int(floor((Double(b.minY) - 15) / Self.dy)))
+            let j1 = min(rows, Int(ceil((Double(b.maxY) + 15) / Self.dy)))
+            let k0 = max(0, Int(floor((Double(b.minX) - 15) / Self.dx)))
+            let k1 = min(cols, Int(ceil((Double(b.maxX) + 15) / Self.dx)))
+            guard j0 < j1, k0 < k1 else { continue }
+            for j in j0..<j1 {
+                for k in k0..<k1 {
+                    let x = Double(k) * Self.dx + 2.5, y = Double(j) * Self.dy + 3.5
+                    let u = max(0, Double(b.minX) - x, x - Double(b.maxX))
+                    let v = max(0, Double(b.minY) - y, y - Double(b.maxY))
+                    let i = j * cols + k
+                    shade[i] = min(shade[i], (u * u + v * v) / 155)
+                }
+            }
+        }
     }
 
     mutating func stamp(_ x: Double, _ y: Double, _ r: Double, _ light: Double) {
@@ -41,7 +77,8 @@ struct VantaSilkLattice {
         if begin { veins.append([]) }
         guard !veins.isEmpty else { return }
         let keep = x >= 0 && x < width && y >= 0 && y < height && r > 0.08
-        veins[veins.count - 1].append(keep ? SIMD3(x, y, r) : nil)
+        let dim = shade.isEmpty || !keep ? 1 : shade[Int(y / Self.dy) * cols + Int(x / Self.dx)]
+        veins[veins.count - 1].append(keep && dim * r > 0.08 ? SIMD3(x, y, dim * r) : nil)
     }
 
     /// 样例的 noise(n)：32 位整数散列，返回 0 到 1。
@@ -63,7 +100,7 @@ struct VantaSilkLattice {
             let y = Double(i / cols) * Self.dy
             let grain = Self.noise(i + 175)
             let wave = 0.88 + 0.12 * sin(x * 0.038 + y * 0.013 - time)
-            let alpha = cells[i] * level * (0.34 + 0.74 * grain) * wave
+            let alpha = cells[i] * level * (0.34 + 0.74 * grain) * wave * (shade.isEmpty ? 1 : shade[i])
             if alpha <= 0.047 { continue }
             let pick = Int(Self.noise(i + 93618) * Double(marks.count))
             var g = context

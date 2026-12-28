@@ -2,7 +2,9 @@ import SwiftUI
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
-// V6 负重换握（VANTA-chart.html 4700 行起）与 embrace() 输入框分支 0 到 2（4940 行起）。[未实跑]
+// V6 负重换握（VANTA-chart.html 4700 行起）与 embrace() 输入框分支 0 到 2（4940 行起）。
+// The V6 sample composer is input/base/composer/1: ranks [14.20,49.67,90.65],
+// so branch 0 and branch 1 are visible while branch 2 stays out. [未实跑]
 
 private final class VantaLimb {
     let id: Int
@@ -63,7 +65,10 @@ final class VantaGripEngine {
     private static let stops: [Double] = [-0.97, -0.76, -0.5, -0.23, 0, 0.24, 0.53, 0.77, 0.98]
 
     private let born = Date()
-    private let limbs = (1...12).map { VantaLimb(id: $0) }
+    // The native composer is the V6 `input/base/composer/1` surface. Its
+    // element-derived seed and the same seat range as the sample's embrace()
+    // branch set are fixed, so the resting long-strand silhouette does not drift.
+    private let limbs = (145...156).map { VantaLimb(id: $0) }
     private var active: VantaMove?
     private var previous = 0
     private var next = 0.0
@@ -73,6 +78,7 @@ final class VantaGripEngine {
     private var recent: [CGPoint] = []
     private var lastTap: (limb: VantaLimb, point: CGPoint, time: Double)?
     private var traces: [(limb: VantaLimb, point: CGPoint)] = []
+    var holes: [CGRect] = []
 
     static func noise(_ n: Int) -> Double {
         var h = UInt32(truncatingIfNeeded: n)
@@ -233,6 +239,7 @@ final class VantaGripEngine {
         traces.removeAll(keepingCapacity: true)
         limbs.forEach { $0.room = nil }
         var grid = VantaSilkLattice(size: size)
+        grid.protect(holes)
         let time = still ? 0 : elapsed * 0.66
         embrace(&grid, box: box, global: global, screen: screen, time: time)
         grid.paint(in: context, time: time)
@@ -241,7 +248,7 @@ final class VantaGripEngine {
     private func embrace(_ grid: inout VantaSilkLattice, box r: CGRect, global: CGRect,
                          screen: CGSize, time: Double) {
         let w = Double(r.width), h = Double(r.height)
-        let seed = Self.noise(43) * 16
+        let seed = 14.415726039558649
         let length = min(w * 0.46, 262), depth = min(h * 0.47, 135)
         let out = -1.0, root = 2.0, arm = 0.94
 
@@ -446,6 +453,9 @@ struct VantaGripStrands: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var engine = VantaGripEngine()
+    private let holes: [CGRect]
+
+    init(holes: [CGRect] = []) { self.holes = holes }
     @State private var visible = false
 
     var body: some View {
@@ -456,6 +466,7 @@ struct VantaGripStrands: View {
             TimelineView(.animation(minimumInterval: 1.0 / 30,
                                     paused: reduceMotion || !visible || scenePhase != .active)) { timeline in
                 Canvas { context, size in
+                    engine.holes = holes.map { $0.offsetBy(dx: margin, dy: margin) }
                     engine.render(context, size: size, box: box, global: global,
                                   screen: UIScreen.main.bounds.size, date: timeline.date, still: reduceMotion)
                 }

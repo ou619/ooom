@@ -29,7 +29,7 @@ struct DeleteConfirmSheet: View {
         VStack(spacing: 0) {
             Spacer(minLength: 0)
             panel
-                .background(VantaCrown(openedAt: openedAt, level: 0.96, sideGap: 18, bottomGap: 28))
+                .background(VantaCrown(openedAt: openedAt, small: true, level: 0.96, sideGap: 18, bottomGap: 28))
                 .background(VantaShellBackground(cornerRadius: 30)
                     .shadow(color: .black.opacity(0.67), radius: 18, x: 0, y: 20))
                 .padding(.horizontal, 18)

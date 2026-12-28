@@ -73,8 +73,7 @@ struct VantaReplyRim: View {
     }
 
     private func noise(_ n: Int) -> Double {
-        let v: Double = sin(Double(n) * 12.9898) * 43758.5453
-        return v - floor(v)
+        VantaSilkLattice.noise(n)
     }
 
     private func draw(_ field: VantaGlyphField, size: CGSize, time: Double) {
@@ -88,7 +87,8 @@ struct VantaReplyRim: View {
             let swell: Double = 0.5 + 0.5 * sin(s * 0.028 + phi + 0.79 * cos(phase) + time * 0.22)
             let knot: Double = braid * braid * (0.44 + 0.56 * swell)
             let grain: Double = noise(i * 67 + Int(seed * 8191))
-            if knot < 0.23 || grain < 0.21 { continue }
+            let keep: Double = noise(i * 317 + Int(seed * 873))
+            if knot < 0.23 || grain < 0.21 || keep >= 0.6 { continue }
             let twist: Double = sin(phase * 1.23 + sin(time * 0.59 + seed)) + 0.63 * cos(s * 0.11 - time * 0.36 + phi)
             let wave: Double = 0.5 + 0.5 * cos(s * 0.034 + phi - time * 1.16 + sin(phase) * 0.74)
             let bud: Double = 0.63 * pow(wave, 5)
@@ -104,5 +104,202 @@ struct VantaReplyRim: View {
 
     private func stamp(_ field: VantaGlyphField, _ p: Knot, offset: Double, radius: Double, light: Double) {
         field.stamp(x: p.x + p.nx * offset, y: p.y + p.ny * offset, radius: radius, light: light)
+    }
+}
+
+/// V6 embrace() for non-input surfaces, drawn still: top-left and bottom-right.
+struct VantaEmbrace: View {
+    let seed: Int
+    var small = false
+    var holes: [CGRect] = []
+    var corners = [0, 3]
+    var margin: Double? = nil
+    private static let pad: CGFloat = 24
+
+    var body: some View {
+        GeometryReader { proxy in
+            let global = proxy.frame(in: .global)
+            Canvas { context, size in
+                var grid = VantaSilkLattice(size: size)
+                grid.protect(holes.map { $0.offsetBy(dx: Self.pad, dy: Self.pad) })
+                draw(&grid, global: global)
+                grid.paint(in: context, time: 0)
+            }
+            .padding(-Self.pad)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    private struct Knot {
+        let u: Double, v: Double, z: Double
+        let lock: Double?
+        init(_ u: Double, _ v: Double, _ z: Double, _ lock: Double? = nil) {
+            self.u = u
+            self.v = v
+            self.z = z
+            self.lock = lock
+        }
+    }
+
+    private func draw(_ grid: inout VantaSilkLattice, global: CGRect) {
+        let w = Double(global.width), h = Double(global.height)
+        guard w > 40, h > 20 else { return }
+        let screen = UIScreen.main.bounds.size
+        let pad = Double(Self.pad)
+        let base: Double = VantaSilkLattice.noise(seed * 977 + 43) * 16
+        let length: Double = min(w * 0.46, small ? 157 : 262)
+        let depth: Double = min(h * 0.47, small ? 53 : 135)
+        let arm: Double = small ? 0.8 : 0.94
+        for i in corners {
+            let top = i == 0
+            let sx: Double = top ? 1 : -1
+            let sy: Double = sx
+            let x: Double = pad + (top ? 0 : w)
+            let y: Double = pad + (top ? 0 : h)
+            let freeX: Double = margin ?? Double(top ? global.minX : screen.width - global.maxX)
+            let freeY: Double = margin ?? Double(top ? global.minY : screen.height - global.maxY)
+            let variant: Double = VantaSilkLattice.noise((i + 1) * 479)
+            let phase: Double = base + Double(i) * 5.42 + variant * 3.5
+            let swing: Double = sin(phase), rest: Double = cos(phase)
+            let start: Double = -min(58, w * 0.16) * (0.78 + 0.21 * cos(phase * 1.43))
+            let span: Double = length * (0.70 + 0.04 * rest)
+            let hang: Double = depth * (0.76 + 0.04 * swing)
+            let tip: Double = span * (0.67 + 0.035 * swing)
+            let arc: Double = -(14 + 10 * swing)
+
+            func fit(_ z: Double, _ free: Double) -> Double {
+                z < 0 ? -free * tanh(-z / max(1, free)) : z
+            }
+            func finger(_ branch: Int, _ path: [Knot], _ along: Bool,
+                        _ weight: Double, _ thickness: Double, _ room: Double) {
+                let rank = 100 * VantaSilkLattice.noise(Int(floor(base * 13631)) + i * 103 + branch * 553)
+                guard rank < 85 else { return }
+                let v: Double = VantaSilkLattice.noise((i + 4 * branch + 1) * 479)
+                let a: Double = phase + Double(branch) * 3.3
+                let travel: Double = room * 0.087 * (v - 0.5)
+                var points: [SIMD3<Double>] = []
+                for (n, k) in path.enumerated() {
+                    let f = Double(n) / Double(path.count - 1)
+                    let t = min(1, max(0, (f - 0.18) / 0.55))
+                    let free: Double = k.lock ?? t * t * (3 - 2 * t)
+                    let slip: Double = free * travel
+                    let bow: Double = -free * sin(a) * 2.2
+                    let du: Double = k.u + (along ? slip : bow)
+                    let dv: Double = k.v + (along ? bow : slip)
+                    points.append(SIMD3(x + sx * fit(du, freeX), y + sy * fit(dv, freeY), k.z))
+                }
+                strand(&grid, points, a, weight * (0.79 + 0.14 * cos(a)), arm * thickness)
+            }
+
+            let first: [Knot] = [
+                Knot(start, hang * (0.44 + 0.62 * rest), 0.04, 0),
+                Knot(start * 0.64, hang * (0.2 + 0.26 * swing), 0.42, 0),
+                Knot(start * 0.33, 18, 0.65, 0),
+                Knot(4, 7, 0.95, 0),
+                Knot(min(35, tip * 0.52), 2 + 3 * rest, 0.74, 0.07),
+                Knot(tip * 0.74, -9 + 4 * swing, 0.54, 0.41),
+                Knot(tip, -4, 0.66, 0.75),
+                Knot(span * 0.88, 2 + 2 * swing, 0.57, 1),
+                Knot(span, 2, 0, 1)
+            ]
+            finger(0, first, true, 1, 1, length)
+            if h > 63 {
+                let second: [Knot] = [
+                    Knot(min(68, span), 8, 0, 0),
+                    Knot(17, 2, 0.47, 0),
+                    Knot(2, 9, 0.91, 0),
+                    Knot(2 + 4 * rest, hang * 0.41, 0.67, 0.27),
+                    Knot(-7 + 7 * swing, hang * 0.72, 0.51, 0.64),
+                    Knot(2, hang, 0.47, 1),
+                    Knot(8, hang * 1.24, 0, 1)
+                ]
+                finger(1, second, false, 0.93, 1, depth)
+            }
+            if top && h > 48 {
+                let third: [Knot] = [
+                    Knot(start * 0.81, hang * 0.08, 0),
+                    Knot(start * 0.35, 32, 0.36),
+                    Knot(9, 2, 0.54, 0),
+                    Knot(tip * 0.53, arc * 0.62, 0.41),
+                    Knot(tip * 0.9, arc, 0.48),
+                    Knot(tip + 21, arc * 0.54, 0.32),
+                    Knot(tip + 9, 5, 0.11)
+                ]
+                finger(2, third, true, 0.82, 0.88, length * 0.74)
+            }
+        }
+    }
+
+    private func strand(_ grid: inout VantaSilkLattice, _ points: [SIMD3<Double>],
+                        _ seed: Double, _ power: Double, _ size: Double) {
+        var first = true
+        for i in 0..<(points.count - 1) {
+            let a = points[max(0, i - 1)], b = points[i], c = points[i + 1]
+            let d = i + 2 < points.count ? points[i + 2] : c
+            let steps = Int(ceil(hypot(b.x - c.x, b.y - c.y) / 2.7)) + 1
+            for k in 0..<steps {
+                let u = Double(k) / Double(steps)
+                let p = (Double(i) + u) / Double(points.count - 1)
+                let c1: SIMD3<Double> = c - a
+                let c2: SIMD3<Double> = 2 * a - 5 * b + 4 * c - d
+                let c3: SIMD3<Double> = 3 * (b - c) + d - a
+                let inner: SIMD3<Double> = c2 + u * c3
+                let q: SIMD3<Double> = b + 0.5 * u * (c1 + u * inner)
+                let thick = max(0.09, q.z)
+                let phase = seed + p * 16
+                let sway = sin(phase) + 0.4 * cos(phase * 2)
+                let t = 0.77 * size * thick
+                let light = 1.04 * power * min(1, thick * 2)
+                let px = q.x + sway * t * 2, py = q.y + sway * t * 3
+                grid.stamp(px, py, 0.72 + 1.14 * t, light * 1.16)
+                if power > 0.45 {
+                    grid.thread(px, py, thick * power * 1.04, begin: first)
+                    first = false
+                }
+                if thick < 0.57 { continue }
+                for s in [-1.0, 1.0] {
+                    let offset = s * t * (7 + 6 * cos(phase * 0.7 + s))
+                    grid.stamp(q.x + offset * sin(phase * 0.52), q.y + offset, 0.65 + 0.48 * t, light * 0.42)
+                }
+            }
+        }
+    }
+}
+
+final class VantaRimAttributes: UICollectionViewLayoutAttributes {
+    var seed = 0
+    var corner = 0
+    override func copy(with zone: NSZone? = nil) -> Any {
+        let c = super.copy(with: zone) as! VantaRimAttributes
+        c.seed = seed
+        c.corner = corner
+        return c
+    }
+    override func isEqual(_ object: Any?) -> Bool {
+        guard let o = object as? VantaRimAttributes else { return false }
+        return o.seed == seed && o.corner == corner && super.isEqual(object)
+    }
+}
+
+/// Reply tentacles behind the cells, so a single cell cannot clip them.
+final class VantaRimDecoration: UICollectionReusableView {
+    static let kind = "vanta.reply.embrace"
+    private let host = UIHostingController(rootView: VantaEmbrace(seed: 0, corners: [], margin: 8))
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        host.view.backgroundColor = .clear
+        host.view.frame = bounds
+        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(host.view)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func apply(_ attributes: UICollectionViewLayoutAttributes) {
+        super.apply(attributes)
+        guard let rim = attributes as? VantaRimAttributes else { return }
+        host.rootView = VantaEmbrace(seed: rim.seed, corners: [rim.corner], margin: 8)
     }
 }

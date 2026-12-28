@@ -35,8 +35,8 @@ extension AIChatView {
             .foregroundStyle(Color(white: 0.933))
             .frame(width: 34, height: 34)
             .accessibilityLabel(Text("Add attachment", comment: "VoiceOver label for the attachment button"))
-            .background(Color.white.opacity(0.055))
-            .clipShape(Circle())
+            .background(VantaControlDisc())
+            .contentShape(Circle())
 
         if #available(iOS 17, *) {
             Menu {
@@ -63,8 +63,8 @@ extension AIChatView {
     /// runtime demangle chokes on deep nested types otherwise.
     var inputBottomRow: AnyView {
         let row = HStack(spacing: 12) {
-            attachmentMenuButton
-            slashMenuButton
+            attachmentMenuButton.vantaInk()
+            slashMenuButton.vantaInk()
             if vm.editingMessageIndex != nil { editExitButton }
             Spacer()
                 // [FIX-261030-14] VoiceOver-only "Message field" strip over the
@@ -90,8 +90,8 @@ extension AIChatView {
                 readAloudToolbarToggle
                 Spacer()
             }
-            micButtonContainer
-            sendButton
+            micButtonContainer.vantaInk()
+            sendButton.vantaInk()
         }
         // [FEAT-261108-05] The hidden window anchor for this chat's browser
         // tabs, in the gap under "+" and "/": 1x1, clipped, alpha 0.01, no
@@ -258,8 +258,8 @@ extension AIChatView {
                 .italic()
                 .foregroundStyle(Color(white: 0.933))
                 .frame(width: 34, height: 34)
-                .background(Color.white.opacity(0.055))
-                .clipShape(Circle())
+                .background(VantaControlDisc())
+                .contentShape(Circle())
         }
     }
 
@@ -288,8 +288,9 @@ extension AIChatView {
                 .font(.system(size: 12, weight: .semibold))
                 .foregroundStyle(Color(white: 0.933))
                 .frame(width: 34, height: 34)
-                .background(Color.white.opacity(0.055))
+                .background(VantaControlDisc())
                 .clipShape(Circle())
+                .contentShape(Circle())
         }
     }
 
@@ -521,6 +522,7 @@ extension AIChatView {
         field
             .fixedSize(horizontal: false, vertical: composerTextHeight == nil)
             .frame(height: composerTextHeight)
+            .vantaInk()
             // [FIX-261105-18] The text view's real height, the origin of the next drag.
             .background(GeometryReader { geo in
                 Color.clear

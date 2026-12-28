@@ -30,7 +30,6 @@ struct VantaWindowRim: View {
         let sx: Double
         let sy: Double
         let phase: Double
-        let variant: Double
     }
 
     private static let ranks: [[Int]] = [
@@ -46,14 +45,14 @@ struct VantaWindowRim: View {
         edge(&grid, w, h)
         let length: Double = min(w * 0.46, 410)
         let depth: Double = min(h * 0.47, 282)
-        let seed: Double = VantaSilkLattice.noise(43) * 16
+        let seed: Double = VantaSilkLattice.noise(3_125_583_729) * 16  // 样板 window/edge 名字散列
         for i in 0..<4 {
             let sx: Double = i % 2 == 1 ? -1 : 1
             let sy: Double = i < 2 ? 1 : -1
-            let variant: Double = VantaSilkLattice.noise(i * 17 + 5)
+            let variant: Double = limbVariant(i)
             let phase: Double = seed + Double(i) * 5.42 + variant * 3.5
             let c = Corner(index: i, x: sx > 0 ? 0 : w, y: sy > 0 ? 0 : h,
-                           sx: sx, sy: sy, phase: phase, variant: variant)
+                           sx: sx, sy: sy, phase: phase)
             let swing: Double = sin(phase)
             let rest: Double = cos(phase)
             let span: Double = length * (0.70 + 0.04 * rest)
@@ -133,7 +132,12 @@ struct VantaWindowRim: View {
             ]
             finger(&grid, c, 5, f5, true, 0.81, 1, length)
         }
-        grid.paint(in: context, time: 0)
+        grid.paint(in: context, time: 0, level: 0.86)
+    }
+
+    /// 样板 window 项占 limb 序号 1 到 24。
+    private static func limbVariant(_ i: Int) -> Double {
+        VantaSilkLattice.noise((i + 1) * 479)
     }
 
     private static func smooth(_ t: Double) -> Double {
@@ -147,7 +151,7 @@ struct VantaWindowRim: View {
         guard ranks[c.index][branch] < 9 else { return }
         let a: Double = c.phase + Double(branch) * 3.3
         let slack: Double = sin(a)
-        let travel: Double = room * 0.087 * (c.variant - 0.5)
+        let travel: Double = room * 0.087 * (limbVariant(c.index + 4 * branch) - 0.5)
         var points: [SIMD3<Double>] = []
         for (index, knot) in path.enumerated() {
             let f: Double = Double(index) / Double(path.count - 1)
@@ -201,7 +205,7 @@ struct VantaWindowRim: View {
     }
 
     private static func edge(_ grid: inout VantaSilkLattice, _ w: Double, _ h: Double) {
-        let r: Double = min(44, w / 3, h / 3)
+        let r: Double = min(8, w / 3, h / 3)
         let a: Double = w - 2 * r
         let d: Double = h - 2 * r
         let z: Double = Double.pi * r / 2
