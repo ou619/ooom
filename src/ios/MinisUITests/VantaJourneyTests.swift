@@ -20,6 +20,7 @@ final class VantaJourneyTests: XCTestCase {
         let cards = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "V6 Cards")).firstMatch
         show(cards)
         show(plain)
+        dismissSystemAlert()
         capture("home")
         tap(app.buttons["vanta.home.soul"].firstMatch)
         let icon = app.buttons["Change icon"].firstMatch
@@ -93,6 +94,17 @@ final class VantaJourneyTests: XCTestCase {
         item.name = "vanta-" + name
         item.lifetime = .keepAlways
         add(item)
+        XCTAssertFalse(systemAlert.exists, "system alert covers \(name)")
+    }
+
+    @MainActor private var systemAlert: XCUIElement {
+        XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.firstMatch
+    }
+
+    @MainActor private func dismissSystemAlert() {
+        guard systemAlert.waitForExistence(timeout: 8) else { return }
+        tap(systemAlert.buttons["Don’t Allow"].firstMatch)
+        XCTAssertTrue(systemAlert.waitForNonExistence(timeout: 6))
     }
 }
 #endif
