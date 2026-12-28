@@ -90,6 +90,13 @@ final class VantaJourneyTests: XCTestCase {
     }
     @MainActor private func back(_ app: XCUIApplication) {
         let barBack = app.buttons["BackButton"].firstMatch
+        for (i, e) in app.buttons.matching(identifier: "BackButton").allElementsBoundByIndex.enumerated() {
+            print("VANTA_BACK \(i) \(e.frame)")
+        }
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "backtree-debug"
+        tree.lifetime = .keepAlways
+        add(tree)
         tap(barBack.exists ? barBack : app.navigationBars.buttons.element(boundBy: 0))
     }
     @MainActor private func capture(_ name: String) {
