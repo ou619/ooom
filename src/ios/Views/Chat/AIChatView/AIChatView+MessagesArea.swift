@@ -20,6 +20,13 @@ import UIKit
 import UniformTypeIdentifiers
 import WebKit
 
+struct ToolStatusHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
+    }
+}
+
 extension AIChatView {
     // MARK: - Messages
 
@@ -96,6 +103,14 @@ extension AIChatView {
                 proxy.frame(in: .global).minX
             } action: { minX in
                 messageListGlobalMinX = minX
+            }
+            // VANTA: transcript text stops at the top of the tool bar; the backdrop stays visible.
+            .mask {
+                VStack(spacing: 0) {
+                    Rectangle()
+                    Color.clear.frame(height: isChatSearchActive ? 0 : max(0, inputBarHeight + min(floatingBarHeight, toolStatusHeight) - verticalBarComposerOffset))
+                }
+                .ignoresSafeArea(.container, edges: .top)
             }
             // Empty/loading overlay for tap-to-dismiss-keyboard.
             // Placed BEFORE the directory timeline in the ZStack so the
@@ -236,6 +251,7 @@ extension AIChatView {
                     floatingBarHeight = newH
                 }
                 // [FEAT-261025-03] Where the thumbnail rests, when trailing.
+                .onPreferenceChange(ToolStatusHeightKey.self) { toolStatusHeight = $0 }
                 .onPreferenceChange(ToolPreviewDockKey.self) { dock in
                     toolPreviewDock = dock
                 }

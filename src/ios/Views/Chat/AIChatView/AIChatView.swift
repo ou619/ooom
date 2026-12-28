@@ -378,6 +378,7 @@ struct AIChatView: View {
     }
 
     @State var floatingBarHeight: CGFloat = 0
+    @State var toolStatusHeight: CGFloat = 0
     /// [FIX-261027-04] `ComposerRoom.toolPreviewYielded`, mirrored (the room
     /// is held, not observed).
     @State var toolPreviewYielded = false

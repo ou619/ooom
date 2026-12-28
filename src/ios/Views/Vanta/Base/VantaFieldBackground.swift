@@ -67,6 +67,7 @@ struct VantaChatBackdrop: View {
         ZStack {
             VantaPalette.rgb(9, 10, 11)
             VantaFieldBackground()
+            VantaWindowRim()
         }
         .ignoresSafeArea()
     }

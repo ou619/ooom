@@ -292,7 +292,7 @@ private struct OpenUIBuilder {
                 rows.append(row + Array(repeating: "", count: head.count - row.count))
             }
             return [.table(head: head, rows: rows)]
-        case ("Bars", 2):
+        case ("Bars", 2), ("Bars", 3):
             guard let labels = texts(args[0], seen), let list = items(args[1], seen),
                   labels.count == list.count, (1...24).contains(list.count) else { break }
             var values: [Double] = []
@@ -303,7 +303,13 @@ private struct OpenUIBuilder {
                 values.append(n)
                 raws.append(raw)
             }
-            return [.bars(labels: labels, values: values, texts: raws)]
+            var unit = ""
+            if args.count == 3 {
+                var s = seen
+                guard case .string(let u)? = resolve(args[2], &s), u.count <= 8 else { fail(); return [] }
+                unit = u
+            }
+            return [.bars(labels: labels, values: values, texts: raws.map { $0 + unit })]
         case ("FollowUps", 1):
             guard let q = texts(args[0], seen), (1...8).contains(q.count) else { break }
             return [.followUps(q)]

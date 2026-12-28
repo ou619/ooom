@@ -507,18 +507,5 @@ extension AIChatView {
                     }
             )
         }
-        .background(
-            // Fade from transparent (top) to solid background (bottom half)
-            // so scrolling content doesn't bleed through below the input bar,
-            // while keeping the gap between tool status bar and input bar clear.
-            LinearGradient(
-                stops: [
-                    .init(color: ChatColors.background.opacity(0), location: 0),
-                    .init(color: ChatColors.background, location: 0.8),
-                ],
-                startPoint: .top,
-                endPoint: .bottom
-            )
-        )
     }
 }

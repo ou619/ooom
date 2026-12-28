@@ -56,6 +56,7 @@ struct BackupRestoreView: View {
 
     var body: some View {
         Form {
+          Group {
             if report == nil {
                 // Chosen package FIRST. Everything below is about finding one;
                 // once found, what it is and the button that acts on it are

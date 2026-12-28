@@ -12,7 +12,7 @@ enum OpenUIPrompt {
     barsCard = Card("Usage", [bars])
     note = SummaryNote("One or two sentences.")
     table = CompareTable(["Item", "Change"], [["A", "faster"]])
-    bars = Bars(["Mon", "Tue"], [12, 19])
+    bars = Bars(["Mon", "Tue"], [12, 19], "k")
     next = FollowUps(["Show details"])
     Strings use double quotes. Limits: table up to 8 columns and 50 rows; Bars needs the same number of labels \
     and plain numbers, up to 24; FollowUps 1 to 8 items. You provide content only; the app decides all styling.

@@ -11,7 +11,7 @@ struct SettingsList<Content: View>: View {
         #if os(macOS)
         Form { content }.formStyle(.grouped)
         #else
-        List { content }
+        List { content.listRowBackground(VantaSettingsRowSurface()) }
             // VANTA：列表底换成暗字底场。
             .scrollContentBackground(.hidden)
             .background(VantaChatBackdrop())
