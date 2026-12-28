@@ -65,6 +65,9 @@ final class VantaJourneyTests: XCTestCase {
             show(app.staticTexts[title].firstMatch)
         }
         capture("cards")
+        app.swipeDown()
+        capture("scrolled")
+        app.swipeUp()
         let before = composer.value as? String
         XCTAssertNotEqual(before, "展开工具调用")
         tap(follow)
@@ -87,6 +90,13 @@ final class VantaJourneyTests: XCTestCase {
     }
     @MainActor private func back(_ app: XCUIApplication) {
         let barBack = app.buttons["BackButton"].firstMatch
+        for (i, e) in app.buttons.matching(identifier: "BackButton").allElementsBoundByIndex.enumerated() {
+            print("VANTA_BACK \(i) \(e.frame)")
+        }
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "backtree-debug"
+        tree.lifetime = .keepAlways
+        add(tree)
         tap(barBack.exists ? barBack : app.navigationBars.buttons.element(boundBy: 0))
     }
     @MainActor private func capture(_ name: String) {

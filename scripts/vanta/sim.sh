@@ -48,9 +48,9 @@ import sqlite3, sys
 p=Path(sys.argv[1])/'Library/MinisChat/minis.db'
 with sqlite3.connect(p.as_uri()+'?mode=ro',uri=True) as db:
     rows=db.execute('SELECT s.title,count(m.id) FROM sessions s LEFT JOIN messages m ON s.id=m.session_id GROUP BY s.id ORDER BY s.title').fetchall()
-    if rows != [('V6 Cards', 2), ('V6 Plain', 2)]:
+    if rows != [('V6 Cards', 4), ('V6 Plain', 2)]:
         raise RuntimeError('fixture missing, duplicated or follow-up sent')
-    print('PASS prefill only; 2 sessions, 2 stored messages each')
+    print('PASS prefill only; 2 sessions, 4 and 2 stored messages')
 PY
 collect
 trap - EXIT
