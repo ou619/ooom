@@ -53,6 +53,25 @@ extension View {
     }
 }
 
+#if DEBUG
+/// Frame counter the UI test reads; shown only with the fixture argument.
+private struct VantaFPSProbe: View {
+    @StateObject private var monitor = FPSMonitor()
+
+    var body: some View {
+        if ProcessInfo.processInfo.arguments.contains("--vanta-ui-fixture") {
+            Text(verbatim: "FPS:\(monitor.avgFPS)/\(monitor.minFPS)/\(monitor.maxFPS)/\(monitor.dropCount)")
+                .font(.system(size: 1))
+                .foregroundColor(.clear)
+                .accessibilityIdentifier("fpsData")
+                .allowsHitTesting(false)
+                .onAppear { monitor.start() }
+                .onDisappear { monitor.stop() }
+        }
+    }
+}
+#endif
+
 /// Remembers each box height, so a box with one end off screen can still be drawn.
 final class VantaPanelMemory {
     var heights: [String: CGFloat] = [:]
