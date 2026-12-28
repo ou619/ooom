@@ -105,7 +105,10 @@ final class VantaJourneyTests: XCTestCase {
         XCTAssertFalse(rect.isEmpty)
         XCTAssertTrue(app.frame.contains(rect), "follow-up outside viewport")
         XCTAssertLessThanOrEqual(rect.maxY, composer.frame.minY, "follow-up hidden under composer")
-        tap(button)
+        // AX can't resolve an activation point here; send a real touch at the
+        // center. The caller still requires the exact prefilled text.
+        show(button)
+        button.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     @MainActor private func back(_ app: XCUIApplication) {
         let candidates = app.navigationBars.buttons.matching(identifier: "BackButton")
