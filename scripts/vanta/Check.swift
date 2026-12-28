@@ -35,6 +35,7 @@ struct VantaParserCheck {
         precondition(shapes("root = Stack([root])").isEmpty)
         precondition(shapes(#"root = Bars(["one"], [1,2])"#).isEmpty)
         precondition(shapes("root = Unknown()").isEmpty)
+        precondition(shapes(#"root = Bars(["A"], [1], "k")"#) == ["bars"], "bar unit")
         print("PASS: parser, fixture, prompt, mixed markdown and rejection cases")
     }
 }
