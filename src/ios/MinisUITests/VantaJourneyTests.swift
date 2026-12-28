@@ -100,6 +100,27 @@ final class VantaJourneyTests: XCTestCase {
         show(plain)
         XCTAssertTrue(composer.waitForNonExistence(timeout: 6))
         capture("return")
+        sampleSettingsScroll(app)
+    }
+
+    /// Log only: settings scroll with the panel layer on and off, two rounds each.
+    @MainActor private func sampleSettingsScroll(_ app: XCUIApplication) {
+        let base = app.launchArguments
+        for off in [false, true, false, true] {
+            app.terminate()
+            app.launchArguments = off ? base + ["--vanta-no-panel-layer"] : base
+            app.launch()
+            dismissSystemAlert()
+            tap(app.buttons["vanta.home.settings"].firstMatch)
+            show(app.buttons["vanta.settings.tools"].firstMatch)
+            for _ in 0..<6 {
+                app.swipeUp(velocity: .fast)
+                app.swipeDown(velocity: .fast)
+            }
+            let probe = app.staticTexts["fpsData"].firstMatch
+            let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
+            print("VANTA_FPS layer=\(off ? "off" : "on") \(reading)")
+        }
     }
 
     @MainActor private func show(_ e: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
