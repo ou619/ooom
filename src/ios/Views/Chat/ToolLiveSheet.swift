@@ -898,6 +898,7 @@ extension FloatingToolBar {
             frame.wrappedValue = $0
         }
         .preference(key: ToolPreviewDockKey.self, value: dock)
+        .preference(key: ToolStatusHeightKey.self, value: statusBarHeight)
     }
 
     static let previewTrailingKey = "toolPreviewTrailing"
