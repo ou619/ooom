@@ -20,6 +20,20 @@ struct ProviderInstancesView: View {
     /// it must never be a one-swipe irreversible act.
     @State private var pendingDeleteInstance: ProviderInstance?
 
+    private func voiceEdges(first: Bool, last: Bool) -> Edge.Set {
+        var edges: Edge.Set = []
+        if first { edges.insert(.top) }
+        if last { edges.insert(.bottom) }
+        return edges
+    }
+
+    private func panelEdges(for instance: ProviderInstance, in group: [ProviderInstance]) -> Edge.Set {
+        var edges: Edge.Set = []
+        if instance.id == group.first?.id { edges.insert(.top) }
+        if instance.id == group.last?.id { edges.insert(.bottom) }
+        return edges
+    }
+
     var body: some View {
         List {
             // [T-mimo-shadow-voice] EVERY instance appears under its providerType
@@ -37,6 +51,7 @@ struct ProviderInstancesView: View {
                             } label: {
                                 InstanceRow(instance: instance)
                             }
+                            .vantaPanelEnds(panelEdges(for: instance, in: instancesOfType), seed: 16)
                             // [T-provider-group-swipe-actions] Swipe actions and
                             // `.onMove` coexist without extra work: UIKit routes a
                             // horizontal drag to the row's swipe actions and a
@@ -87,6 +102,7 @@ struct ProviderInstancesView: View {
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
+                        .vantaPanelEnds(.top, seed: 17)
                     }
                     // [FEAT-261108-16] Not the shadow's own `id`: it is its
                     // instance's id, which the row above in the provider-type
@@ -101,6 +117,9 @@ struct ProviderInstancesView: View {
                         } label: {
                             ShadowVoiceRow(shadow: shadow)
                         }
+                        .vantaPanelEnds(voiceEdges(
+                            first: shadow.voiceRowID == shadows.first?.voiceRowID && !store.hasFoldedShadowDuplicates(),
+                            last: shadow.voiceRowID == shadows.last?.voiceRowID), seed: 17)
                     }
                 }
                 .listRowBackground(VantaSettingsRowSurface())
@@ -121,10 +140,12 @@ struct ProviderInstancesView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 20)
+                    .vantaPanelEnds(.vertical, seed: 15)
                 }
                 .listRowBackground(VantaSettingsRowSurface())
             }
         }
+        .vantaPanelOverlay()
         .vantaPageBackdrop()
         .overlay { VantaPageReveal() }
         .navigationTitle("Providers")

@@ -43,6 +43,7 @@ struct SoulSettingsView: View {
           Group {
             Section {
                 previewCard
+                    .vantaPanelEnds(.vertical, seed: 11)
             }
 
             VantaSoulStatesSection(idleIcon: icon)
@@ -54,6 +55,7 @@ struct SoulSettingsView: View {
                         .textInputAutocapitalization(.words)
                         .submitLabel(.done)
                 }
+                .vantaPanelEnds(.top, seed: 12)
                 LabeledContent(AppLocalized("Style")) {
                     SettingsFormField(AppLocalized("e.g. Warm, direct, opinionated"), text: $style,
                                       name: Text(AppLocalized("Style")))
@@ -64,10 +66,12 @@ struct SoulSettingsView: View {
                         Text(opt.label).tag(opt.value)
                     }
                 }
+                .vantaPanelEnds(.bottom, seed: 12)
             }
 
             Section {
                 personalityEditor
+                    .vantaPanelEnds(.vertical, seed: 13)
             } header: {
                 Text(AppLocalized("Personality Prompt"))
             } footer: {
@@ -112,6 +116,7 @@ struct SoulSettingsView: View {
             }
           }.listRowBackground(VantaSettingsRowSurface())
         }
+            .vantaPanelOverlay()
             .vantaPageBackdrop()
         .navigationTitle(AppLocalized("Soul"))
         .navigationBarTitleDisplayMode(.inline)

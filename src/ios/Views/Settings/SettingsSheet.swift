@@ -63,6 +63,7 @@ struct SettingsSheet: View {
                         settingsRow("Manage Providers", symbol: "key")
                     }
                     .accessibilityIdentifier("vanta.settings.providers")
+                    .vantaPanelEnds(.top, seed: 1)
 
                     NavigationLink {
                         ModelGroupsView()
@@ -75,6 +76,7 @@ struct SettingsSheet: View {
                     } label: {
                         settingsRow("Token Usage", symbol: "chart.line.uptrend.xyaxis")
                     }
+                    .vantaPanelEnds(.bottom, seed: 1)
                 } header: {
                     Text("LLM Providers")
                 } footer: {
@@ -92,6 +94,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "paintbrush.fill")
                         }
                     }
+                    .vantaPanelEnds(.vertical, seed: 2)
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
@@ -107,6 +110,7 @@ struct SettingsSheet: View {
                         }
                     }
                     .accessibilityIdentifier("vanta.settings.tools")
+                    .vantaPanelEnds(.top, seed: 3)
                     // [T-sub-agents-v1] Directly under Agent Tools: the two pages
                     // are the tool surface (which tools exist) and the delegation
                     // surface (who runs a delegated task), so they read as a pair.
@@ -164,6 +168,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "terminal")
                         }
                     }
+                    .vantaPanelEnds(.bottom, seed: 3)
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
@@ -177,6 +182,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "archivebox")
                         }
                     }
+                    .vantaPanelEnds(.top, seed: 4)
                     NavigationLink {
                         SharedFoldersSettingsView()
                     } label: {
@@ -228,6 +234,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "arrow.triangle.2.circlepath")
                         }
                     }
+                    .vantaPanelEnds(.bottom, seed: 4)
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
@@ -240,6 +247,7 @@ struct SettingsSheet: View {
                     NavigationLink(value: SettingsDestination.network) {
                         settingsRow("Network Routing", symbol: "network")
                     }
+                    .vantaPanelEnds(.top, seed: 5)
                     NavigationLink(value: SettingsDestination.proxies) {
                         settingsRow("Proxies", symbol: "arrow.triangle.branch")
                     }
@@ -251,6 +259,7 @@ struct SettingsSheet: View {
                     }
                     // [FEAT-261019-10] minis-bonjour on/off (default on).
                     LocalDiscoveryToggle()
+                    .vantaPanelEnds(.bottom, seed: 5)
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
@@ -264,6 +273,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "lock.shield")
                         }
                     }
+                    .vantaPanelEnds(BiometricAuth.isAvailable ? .top : .vertical, seed: 6)
                     if BiometricAuth.isAvailable {
                         NavigationLink {
                             FaceIDProtectionSettingsView()
@@ -276,6 +286,7 @@ struct SettingsSheet: View {
                                 VantaSettingsGlyph(symbol: BiometricAuth.biometryIconName)
                             }
                         }
+                        .vantaPanelEnds(.bottom, seed: 6)
                     }
                 }
                 .listRowBackground(VantaSettingsRowSurface())
@@ -290,6 +301,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "doc.text")
                         }
                     }
+                    .vantaPanelEnds(.vertical, seed: 7)
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
@@ -303,6 +315,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "info")
                         }
                     }
+                    .vantaPanelEnds(.top, seed: 8)
                     Link(destination: URL(string: "https://openminis.github.io/privacy-policy.html")!) {
                         Label {
                             Text("Privacy Policy")
@@ -319,6 +332,7 @@ struct SettingsSheet: View {
                             VantaSettingsGlyph(symbol: "bubble.left.and.bubble.right.fill")
                         }
                     }
+                    .vantaPanelEnds(.bottom, seed: 8)
                     .foregroundStyle(.primary)
                     .confirmationDialog("Feedback", isPresented: $showFeedbackDialog, titleVisibility: .visible) {
                         Button("Report a Bug (GitHub)") {
@@ -336,6 +350,7 @@ struct SettingsSheet: View {
                 .listRowBackground(VantaSettingsRowSurface())
 
             }
+            .vantaPanelOverlay()
             .vantaPageBackdrop()
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)

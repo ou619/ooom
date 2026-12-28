@@ -13,6 +13,7 @@ struct ToolsSettingsView: View {
         Form {
             Section {
                 toolRow(AppLocalized("Browser Use"), tool: "browser_use", icon: "globe", isOn: $browserEnabled)
+                .vantaPanelEnds(.vertical, seed: 9)
             } footer: {
                 Text(AppLocalized("Browse the web in the in-app browser: open pages, read them, click and type. Stable and on by default. When off, the tool is removed from every conversation — the model does not see it at all."))
             }
@@ -22,6 +23,7 @@ struct ToolsSettingsView: View {
             // even a read-only pointer row: the switch belongs to the Sub Agents
             // page, next to the definitions it governs.
         }
+        .vantaPanelOverlay()
         .vantaPageBackdrop()
         .overlay { VantaPageReveal() }
         .navigationTitle(AppLocalized("Agent Tools"))
@@ -38,6 +40,7 @@ struct ToolsSettingsView: View {
     private var userAskSections: some View {
         Section {
             toolRow(AppLocalized("User Interaction"), tool: "user_ask", icon: "questionmark.bubble", isOn: $userAskEnabled)
+            .vantaPanelEnds(userAskEnabled ? .top : .vertical, seed: 10)
             if userAskEnabled {
                 // [T-tools-subrow-indent] Sub-settings of the tool: their labels
                 // line up with the tool's title, past the icon column. The
@@ -53,6 +56,7 @@ struct ToolsSettingsView: View {
                 Toggle(isOn: $userAskNotify) {
                     Text(AppLocalized("Notify when in the background")).padding(.leading, Self.subRowIndent)
                 }
+                .vantaPanelEnds(.bottom, seed: 10)
             }
         } footer: {
             VStack(alignment: .leading, spacing: 4) {

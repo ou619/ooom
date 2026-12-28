@@ -17,10 +17,13 @@ struct VantaSettingsGlyph: View {
     let symbol: String
     var body: some View {
         Image(systemName: symbol)
-            .font(.system(size: 16, weight: .medium))
+            .resizable()
+            .scaledToFit()
+            .frame(width: 16, height: 16)
             .foregroundStyle(VantaPalette.rgb(233, 234, 236))
             .frame(width: 26, height: 26)
             .background(VantaSettingsIconSurface())
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             .accessibilityHidden(true)
     }
 }
@@ -40,9 +43,12 @@ struct VantaSettingsRowSurface: View {
 
 /// Shared V6 contour for the composer and its inner usage glow.
 struct VantaComposerOutline: Shape {
+    static let largeRadius: CGFloat = 28
+    static let smallRadius: CGFloat = 17
+
     func path(in rect: CGRect) -> Path {
-        let large = min(28, min(rect.width, rect.height) / 2)
-        let small = min(17, large)
+        let large = min(Self.largeRadius, min(rect.width, rect.height) / 2)
+        let small = min(Self.smallRadius, large)
         let radii = RectangleCornerRadii(topLeading: large, bottomLeading: small,
                                          bottomTrailing: large, topTrailing: small)
         return UnevenRoundedRectangle(cornerRadii: radii, style: .continuous).path(in: rect)

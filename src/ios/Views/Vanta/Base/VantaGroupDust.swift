@@ -1,5 +1,94 @@
 import SwiftUI
 
+extension View {
+    /// Report only the first and last content rows. The strips are drawn once,
+    /// above the whole list, by `vantaPanelOverlay()`, so cells can't clip them.
+    func vantaPanelEnds(_ edges: Edge.Set, seed: Int) -> some View {
+        anchorPreference(key: VantaPanelEndsKey.self, value: .bounds) { anchor in
+            edges.isEmpty ? [] : [VantaPanelEnd(edges: edges, seed: seed, bounds: anchor)]
+        }
+    }
+
+    /// Apply once on each List or Form that uses `vantaPanelEnds`.
+    func vantaPanelOverlay() -> some View {
+        overlayPreferenceValue(VantaPanelEndsKey.self) { ends in
+            GeometryReader { proxy in
+                VantaPanelEnds(rows: ends.map {
+                    VantaPanelRow(edges: $0.edges, seed: $0.seed, rect: proxy[$0.bounds])
+                })
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
+private struct VantaPanelEnd {
+    let edges: Edge.Set
+    let seed: Int
+    let bounds: Anchor<CGRect>
+}
+
+private struct VantaPanelEndsKey: PreferenceKey {
+    static var defaultValue: [VantaPanelEnd] { [] }
+
+    static func reduce(value: inout [VantaPanelEnd], nextValue: () -> [VantaPanelEnd]) {
+        value.append(contentsOf: nextValue())
+    }
+}
+
+private struct VantaPanelRow {
+    let edges: Edge.Set
+    let seed: Int
+    let rect: CGRect
+}
+
+private struct VantaPanelEnds: View {
+    let rows: [VantaPanelRow]
+
+    var body: some View {
+        Canvas { context, size in
+            let inset: CGFloat = 20
+            let width = Double(size.width - inset * 2)
+            guard width > 40, size.height > 0 else { return }
+            let marks = VantaSilkLattice.alphabet
+            let font = Font.system(size: 7.9, weight: .semibold, design: .monospaced)
+            let ink = VantaPalette.rgb(242, 244, 246)
+            func horizontal(_ y: CGFloat, _ sign: CGFloat, _ key: Int) {
+                guard y > -12, y < size.height + 12 else { return }
+                var line = Path()
+                line.move(to: CGPoint(x: inset + 20, y: y))
+                line.addLine(to: CGPoint(x: size.width - inset - 20, y: y))
+                var strip = context
+                strip.stroke(line, with: .color(.white.opacity(18.0 / 255)), lineWidth: 1)
+                let dx = VantaSilkLattice.dx
+                for i in 0..<Int(width / dx) {
+                    let x = (Double(i) + 0.5) * dx
+                    guard x > 14, x < width - 14 else { continue }
+                    let phase = x * 0.043 + Double(key)
+                    let braid = 0.5 + 0.5 * cos(phase + 0.81 * sin(0.092 * x + Double(key)))
+                    let knot = braid * braid
+                    guard knot >= 0.23 else { continue }
+                    for row in 0...1 {
+                        let index = key * 873 + i * 317 + row * 67
+                        let grain = VantaSilkLattice.noise(index)
+                        guard grain < 0.6, row == 0 || knot > 0.61 else { continue }
+                        let pick = Int(VantaSilkLattice.noise(index + 93618) * Double(marks.count))
+                        let offset = CGFloat(Double(row) * VantaSilkLattice.dy + 1.65 * sin(phase))
+                        strip.opacity = (0.16 + 0.24 * knot) * (1 - grain) * (row == 0 ? 1 : 0.52)
+                        strip.draw(Text(verbatim: String(marks[pick])).font(font).foregroundColor(ink),
+                                   at: CGPoint(x: inset + CGFloat(x), y: y + sign * offset))
+                    }
+                }
+            }
+            for row in rows {
+                if row.edges.contains(.top) { horizontal(row.rect.minY - 6.5, 1, row.seed) }
+                if row.edges.contains(.bottom) { horizontal(row.rect.maxY + 6.5, -1, row.seed + 977) }
+            }
+        }
+    }
+}
+
 /// V6 panel rim dust on the two sides of a grouped row, drawn still.
 struct VantaGroupDust: View {
     @State private var seed = Int.random(in: 0..<100_000)

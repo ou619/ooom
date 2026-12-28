@@ -44,7 +44,9 @@ struct VantaSoulStatesSection: View {
     var body: some View {
         Section {
             VantaSoulStateRow(state: .thinking, title: "思考中", idleIcon: idleIcon)
+                .vantaPanelEnds(.top, seed: 14)
             VantaSoulStateRow(state: .tool, title: "用工具", idleIcon: idleIcon)
+                .vantaPanelEnds(.bottom, seed: 14)
         } header: {
             Text("状态头像")
         } footer: {
