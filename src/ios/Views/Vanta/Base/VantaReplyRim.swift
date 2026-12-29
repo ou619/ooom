@@ -118,7 +118,7 @@ struct VantaEmbrace: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let global = proxy.frame(in: .global)
+            let global = margin == nil ? proxy.frame(in: .global) : CGRect(origin: .zero, size: proxy.size)
             Canvas { context, size in
                 var grid = VantaSilkLattice(size: size)
                 grid.protect(holes.map { $0.offsetBy(dx: Self.pad, dy: Self.pad) })

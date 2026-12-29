@@ -33,14 +33,23 @@ extension View {
                 }
                 let groups = vantaPanelGroups(rows, width: proxy.size.width, memory: memory)
                 ZStack(alignment: .topLeading) {
-                    VantaPanelEnds(rows: rows)
-                    // Shield the whole box interior, so middle rows are covered too.
-                    let holes = groups.map { $0.rect.insetBy(dx: min(14, $0.rect.width * 0.1), dy: 9) }
-                    VantaGroupArms(groups: groups, holes: holes)
+                    ForEach(rows, id: \.stableID) { row in
+                        if row.edges.contains(.top) {
+                            VantaPanelStrip(top: true, seed: row.seed, width: proxy.size.width)
+                                .equatable()
+                                .offset(y: row.rect.minY - 26.5)
+                        }
+                        if row.edges.contains(.bottom) {
+                            VantaPanelStrip(top: false, seed: row.seed, width: proxy.size.width)
+                                .equatable()
+                                .offset(y: row.rect.maxY - 13.5)
+                        }
+                    }
                     ForEach(groups.indices, id: \.self) { i in
-                        VantaEmbrace(seed: groups[i].seed, small: groups[i].rect.height < 64,
-                                     holes: holes.map { $0.offsetBy(dx: -groups[i].rect.minX, dy: -groups[i].rect.minY) })
-                            .frame(width: groups[i].rect.width, height: groups[i].rect.height)
+                        VantaPanelSkin(seed: groups[i].seed,
+                                       size: CGSize(width: groups[i].rect.width.rounded(),
+                                                    height: groups[i].rect.height.rounded()))
+                            .equatable()
                             .offset(x: groups[i].rect.minX, y: groups[i].rect.minY)
                     }
                 }
@@ -51,6 +60,42 @@ extension View {
             .accessibilityHidden(true)
         }
     }
+}
+
+/// Drawn once per width and seed; scrolling only moves it.
+private struct VantaPanelStrip: View, Equatable {
+    let top: Bool
+    let seed: Int
+    let width: CGFloat
+
+    var body: some View {
+        VantaPanelEnds(rows: [VantaPanelRow(edges: top ? .top : .bottom, seed: seed, key: "",
+                                            rect: CGRect(x: 0, y: top ? 26.5 : 13.5, width: 0, height: 0))])
+            .frame(width: width, height: 40)
+    }
+}
+
+/// Arms and corners of one box, redrawn only when its size or seed changes.
+private struct VantaPanelSkin: View, Equatable {
+    let seed: Int
+    let size: CGSize
+
+    var body: some View {
+        let hole = CGRect(origin: .zero, size: size).insetBy(dx: min(14, size.width * 0.1), dy: 9)
+        Color.clear
+            .frame(width: size.width, height: size.height)
+            .overlay(alignment: .topLeading) {
+                VantaGroupArms(groups: [VantaPanelGroup(seed: seed, rect: CGRect(origin: CGPoint(x: 24, y: 24), size: size))],
+                               holes: [hole.offsetBy(dx: 24, dy: 24)])
+                    .frame(width: size.width + 48, height: size.height + 48)
+                    .offset(x: -24, y: -24)
+            }
+            .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], margin: 20) }
+    }
+}
+
+private extension VantaPanelRow {
+    var stableID: String { "\(key)-\(edges.rawValue)" }
 }
 
 #if DEBUG
