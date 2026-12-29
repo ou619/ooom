@@ -91,6 +91,10 @@ private struct VantaPanelSkin: View, Equatable {
                     .offset(x: -24, y: -24)
             }
             .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], margin: 20) }
+            // Flatten into one layer; the padding keeps the outer strands unclipped.
+            .padding(24)
+            .drawingGroup()
+            .padding(-24)
     }
 }
 
