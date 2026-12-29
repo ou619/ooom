@@ -19,6 +19,7 @@ collect() {
         xcrun xcresulttool get test-results tests --path Vanta.xcresult > evidence/tests.json || touch evidence/export-failed
         xcrun xcresulttool export attachments --path Vanta.xcresult --output-path evidence/images || touch evidence/export-failed
     fi
+    xcrun simctl spawn "$id" log show --last 1h --style compact --predicate 'eventMessage CONTAINS "VANTA_NAVRIM"' > evidence/navrim.log 2>&1 || true
     xcrun simctl io "$id" screenshot evidence/end.png || true
     xcrun simctl shutdown "$id" || true
     xcrun simctl delete "$id" || true

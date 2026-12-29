@@ -61,7 +61,13 @@ struct VantaNavRimInstaller: UIViewRepresentable {
         }
 
         private func refresh() {
-            guard window != nil, let nav = navigation else { return }
+            guard window != nil else { return }
+            guard let nav = navigation else {
+                #if DEBUG
+                NSLog("VANTA_NAVRIM nav=nil found=0 drawn=0")
+                #endif
+                return
+            }
             let target = nav.navigationBar
             bar = target
             clear()
@@ -83,6 +89,26 @@ struct VantaNavRimInstaller: UIViewRepresentable {
                 target.layer.addSublayer(layer)
                 mine = mine.filter { $0.superlayer != nil } + [layer]
             }
+            #if DEBUG
+            let found = controls(in: target)
+            for control in found {
+                let frame = control.convert(control.bounds, to: target)
+                NSLog("VANTA_NAVRIM control=%@ frame=%@", String(describing: type(of: control)), NSCoder.string(for: frame))
+            }
+            let layers = target.layer.sublayers ?? []
+            let drawn = layers.filter { $0.name == Self.layerName }.count
+            let firstRim = layers.firstIndex { $0.name == Self.layerName } ?? -1
+            let lastOther = layers.lastIndex { $0.name != Self.layerName } ?? -1
+            NSLog("VANTA_NAVRIM found=%d drawn=%d inSheet=%d firstRim=%d lastOther=%d", found.count, drawn, inSheet ? 1 : 0, firstRim, lastOther)
+            let rimName = Self.layerName
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak target] in
+                guard let later = target?.layer.sublayers else { return }
+                let count = later.filter { $0.name == rimName }.count
+                let first = later.firstIndex { $0.name == rimName } ?? -1
+                let other = later.lastIndex { $0.name != rimName } ?? -1
+                NSLog("VANTA_NAVRIM later drawn=%d firstRim=%d lastOther=%d", count, first, other)
+            }
+            #endif
         }
 
         private func controls(in view: UIView) -> [UIControl] {
