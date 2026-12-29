@@ -514,7 +514,7 @@ struct ToolCapsuleView: View {
             )
             .overlayPreferenceValue(VantaInkKey.self) { marks in
                 GeometryReader { proxy in
-                    VantaEmbrace(seed: Int(block.id.uuid.0), small: true, holes: marks.map { proxy[$0] }, margin: 16)
+                    VantaEmbrace(seed: Int(block.id.uuid.0), small: true, holes: marks.map { proxy[$0] })
                 }
             }
             // [FIX-261026-03] Measurable as the list's last line, for the
@@ -1226,7 +1226,7 @@ struct ThinkingBlockView: View {
         .clipShape(RoundedRectangle(cornerRadius: 12))
         .overlayPreferenceValue(VantaInkKey.self) { marks in
             GeometryReader { proxy in
-                VantaEmbrace(seed: Int(block.id.uuid.0), small: true, holes: marks.map { proxy[$0] }, margin: 16)
+                VantaEmbrace(seed: Int(block.id.uuid.0), small: true, holes: marks.map { proxy[$0] })
             }
         }
         .overlay(
