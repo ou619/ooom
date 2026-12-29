@@ -58,7 +58,8 @@ final class VantaGlyphField {
         }
     }()
 
-    func paint(_ g: GraphicsContext, time: Double) {
+    /// hidden：上面盖着不透明底面的区域，整个字框落在里面的字不画。
+    func paint(_ g: GraphicsContext, time: Double, hidden: [CGRect] = []) {
         let ink = Color(red: 242.0 / 255, green: 244.0 / 255, blue: 246.0 / 255)
         let glyphs = Self.outlines
         guard !glyphs.isEmpty else { return }
@@ -73,6 +74,9 @@ final class VantaGlyphField {
             let full = row * fullCols + col
             let x: Double = Double(col) * VantaSilkLattice.dx
             let y: Double = Double(row) * VantaSilkLattice.dy
+            // 字框比字格各边放宽，避免竖长符号露出的部分被漏画。
+            let box = CGRect(x: x - 0.5, y: y - 2, width: 6, height: 11)
+            if hidden.contains(where: { $0.contains(box) }) { continue }
             let n: Double = VantaSilkLattice.noise(full + 175)
             let wave: Double = 0.88 + 0.12 * sin(x * 0.038 + y * 0.013 - time)
             let alpha: Double = cells[i] * (0.34 + 0.74 * n) * wave

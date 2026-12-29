@@ -120,7 +120,10 @@ struct OpenUIStrands: View {
                 frame.clock = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate
                 frame.field = VantaGlyphField(size: size)
                 frame.paint(context, r)
-                frame.field?.paint(context, time: frame.time)
+                // 卡片底面不透明，完全盖在它下面的字不画；四个圆角处照画。
+                let face = r.insetBy(dx: 1, dy: 1)
+                frame.field?.paint(context, time: frame.time,
+                                   hidden: [face.insetBy(dx: 20, dy: 0), face.insetBy(dx: 0, dy: 20)])
                 for spine in frame.field?.spines ?? [] { frame.vein(context, spine) }
             }
         }
