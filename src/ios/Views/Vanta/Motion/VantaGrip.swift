@@ -229,6 +229,17 @@ final class VantaGripEngine {
 
     // MARK: 绘制
 
+    /// 算好避让、还没落笔的丝格；尺寸或避让框变了才重算。
+    private var blank: (size: CGSize, holes: [CGRect], grid: VantaSilkLattice)?
+
+    private func lattice(_ size: CGSize) -> VantaSilkLattice {
+        if let cache = blank, cache.size == size, cache.holes == holes { return cache.grid }
+        var grid = VantaSilkLattice(size: size)
+        grid.protect(holes)
+        blank = (size, holes, grid)
+        return grid
+    }
+
     /// box 是输入框在画布内的矩形，global 是它在屏幕上的位置。
     func render(_ context: GraphicsContext, size: CGSize, box: CGRect, global: CGRect,
                 screen: CGSize, date: Date, still: Bool) {
@@ -241,8 +252,7 @@ final class VantaGripEngine {
         }
         traces.removeAll(keepingCapacity: true)
         limbs.forEach { $0.room = nil }
-        var grid = VantaSilkLattice(size: size)
-        grid.protect(holes)
+        var grid = lattice(size)
         let time = still ? 0 : elapsed * 0.66
         embrace(&grid, box: box, global: global, screen: screen, time: time)
         grid.paint(in: context, time: time)
