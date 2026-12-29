@@ -271,6 +271,8 @@ struct VantaEmbrace: View {
 struct VantaPanelGroup {
     let seed: Int
     let rect: CGRect
+    /// 分组键，用来分开记各框的文字避让。
+    var key: String = ""
 }
 
 /// V6 filmRim long arms around a whole grouped panel, drawn still.

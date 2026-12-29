@@ -8,6 +8,13 @@ extension View {
             .listRowBackground(VantaSettingsRowSurface(edges: edges))
     }
 
+    /// 框外的 header / footer 文字上报给分组层避让；空 edges 表示只是文字。
+    func vantaPanelInk() -> some View {
+        anchorPreference(key: VantaPanelEndsKey.self, value: .bounds) { anchor in
+            [VantaPanelEnd(edges: [], seed: 0, key: "", bounds: anchor, gap: VantaCellGap())]
+        }
+    }
+
     /// Apply once on each List or Form that uses `vantaPanelEnds`.
     @ViewBuilder func vantaPanelOverlay() -> some View {
         #if DEBUG
@@ -26,9 +33,12 @@ extension View {
         overlayPreferenceValue(VantaPanelEndsKey.self) { ends in
             VantaPanelRecall { memory in
             GeometryReader { proxy in
-                let rows = ends.map {
+                let reported = ends.map {
                     VantaPanelRow(edges: $0.edges, seed: $0.seed, key: $0.key, rect: proxy[$0.bounds], gap: $0.gap)
                 }
+                // 空 edges 是框外文字，不参与画边和分组。
+                let rows = reported.filter { !$0.edges.isEmpty }
+                let marks = reported.filter { $0.edges.isEmpty }.map { $0.rect }
                 let groups = vantaPanelGroups(rows, width: proxy.size.width, memory: memory)
                 ZStack(alignment: .topLeading) {
                     ForEach(rows, id: \.stableID) { row in
@@ -46,7 +56,8 @@ extension View {
                     ForEach(groups.indices, id: \.self) { i in
                         VantaPanelSkin(seed: groups[i].seed,
                                        size: CGSize(width: groups[i].rect.width.rounded(),
-                                                    height: groups[i].rect.height.rounded()))
+                                                    height: groups[i].rect.height.rounded()),
+                                       ink: memory.ink(for: groups[i].key, box: groups[i].rect, marks: marks))
                             .equatable()
                             .offset(x: groups[i].rect.minX, y: groups[i].rect.minY)
                     }
@@ -78,20 +89,24 @@ private struct VantaPanelStrip: View, Equatable {
 private struct VantaPanelSkin: View, Equatable {
     let seed: Int
     let size: CGSize
+    /// 框外文字矩形，框局部坐标。
+    var ink: [CGRect] = []
 
     var body: some View {
         let hole = CGRect(origin: .zero, size: size).insetBy(dx: min(14, size.width * 0.1), dy: 9)
+        let holes = [hole] + ink
+        let inkKey = ink.map { "\($0.minX),\($0.minY),\($0.width),\($0.height)" }.joined(separator: ";")
         // The 24pt pad keeps the outer strands inside the bitmap.
-        VantaStill(key: "skin-\(seed)-\(size.width)x\(size.height)", pad: 24, content:
+        VantaStill(key: "skin-\(seed)-\(size.width)x\(size.height)-\(inkKey)", pad: 24, content:
             Color.clear
                 .frame(width: size.width, height: size.height)
                 .overlay(alignment: .topLeading) {
                     VantaGroupArms(groups: [VantaPanelGroup(seed: seed, rect: CGRect(origin: CGPoint(x: 24, y: 24), size: size))],
-                                   holes: [hole.offsetBy(dx: 24, dy: 24)])
+                                   holes: holes.map { $0.offsetBy(dx: 24, dy: 24) })
                         .frame(width: size.width + 48, height: size.height + 48)
                         .offset(x: -24, y: -24)
                 }
-                .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], margin: 20, marginY: 200) })
+                .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: holes, margin: 20, marginY: 200) })
     }
 }
 
@@ -174,6 +189,28 @@ struct VantaFPSProbe: View {
 /// Remembers each box height, so a box with one end off screen can still be drawn.
 final class VantaPanelMemory {
     var heights: [String: CGFloat] = [:]
+    private var seen: [String: [CGRect]] = [:]
+
+    /// 框外文字换成框局部坐标并取整；滚出屏幕不再上报的沿用上次位置。
+    func ink(for key: String, box: CGRect, marks: [CGRect]) -> [CGRect] {
+        // 24pt 出血加 15pt 避让半径之外的文字碰不到这个框的丝。
+        let reach = CGRect(origin: .zero, size: box.size).insetBy(dx: -39, dy: -39)
+        var kept = seen[key] ?? []
+        for mark in marks {
+            let local = mark.offsetBy(dx: -box.minX, dy: -box.minY).integral
+            guard local.intersects(reach) else { continue }
+            let same = kept.contains {
+                abs($0.minX - local.minX) <= 2 && abs($0.minY - local.minY) <= 2
+                    && abs($0.width - local.width) <= 2 && abs($0.height - local.height) <= 2
+            }
+            if same { continue }
+            kept.removeAll { $0.intersects(local) }
+            kept.append(local)
+        }
+        kept.sort { ($0.minY, $0.minX) < ($1.minY, $1.minX) }
+        seen[key] = kept
+        return kept
+    }
 }
 
 // `memory` is not private, or the memberwise init would be hidden.
@@ -187,8 +224,9 @@ struct VantaPanelRecall<Content: View>: View {
 private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat, memory: VantaPanelMemory) -> [VantaPanelGroup] {
     var tops: [String: VantaPanelRow] = [:]
     var out: [VantaPanelGroup] = []
-    func add(_ seed: Int, _ y: CGFloat, _ h: CGFloat) {
-        out.append(VantaPanelGroup(seed: seed, rect: CGRect(x: 20, y: y, width: width - 40, height: h)))
+    func add(_ row: VantaPanelRow, _ y: CGFloat, _ h: CGFloat) {
+        out.append(VantaPanelGroup(seed: row.seed, rect: CGRect(x: 20, y: y, width: width - 40, height: h),
+                                   key: row.key))
     }
     for row in rows.sorted(by: { $0.rect.minY < $1.rect.minY }) {
         if row.edges.contains(.top) { tops[row.key] = row }
@@ -197,14 +235,14 @@ private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat, memory: V
             if let top = tops.removeValue(forKey: row.key) {
                 let y = top.topEdge
                 memory.heights[row.key] = end - y
-                add(row.seed, y, end - y)
+                add(row, y, end - y)
             } else if let h = memory.heights[row.key] {
-                add(row.seed, end - h, h)
+                add(row, end - h, h)
             }
         }
     }
     for (key, top) in tops.sorted(by: { $0.key < $1.key }) {
-        if let h = memory.heights[key] { add(top.seed, top.topEdge, h) }
+        if let h = memory.heights[key] { add(top, top.topEdge, h) }
     }
     return out
 }

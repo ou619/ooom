@@ -49,8 +49,10 @@ struct VantaSoulStatesSection: View {
                 .vantaPanelEnds(.bottom, seed: 14)
         } header: {
             Text("状态头像")
+                .vantaPanelInk()
         } footer: {
             Text("待机图就是上面的图标。没单独设置的状态沿用待机。这两张选完即保存，只存本机。")
+                .vantaPanelInk()
         }
     }
 }

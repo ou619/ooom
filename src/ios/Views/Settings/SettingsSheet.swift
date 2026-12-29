@@ -79,12 +79,14 @@ struct SettingsSheet: View {
                     .vantaPanelEnds(.bottom, seed: 1)
                 } header: {
                     Text("LLM Providers")
+                        .vantaPanelInk()
                 } footer: {
                     Text("Configure which models the agent uses, manage API keys & OAuth for each provider, and create model groups for fallback or load balancing.")
+                        .vantaPanelInk()
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
-                Section("Appearance") {
+                Section(header: Text("Appearance").vantaPanelInk()) {
                     NavigationLink {
                         AppearanceSettingsView()
                     } label: {
@@ -98,7 +100,7 @@ struct SettingsSheet: View {
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
-                Section("Agent Runtime") {
+                Section(header: Text("Agent Runtime").vantaPanelInk()) {
                     // [T-tools-granular-switches] First row: per-tool switches.
                     NavigationLink {
                         ToolsSettingsView()
@@ -172,7 +174,7 @@ struct SettingsSheet: View {
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
-                Section("Storage") {
+                Section(header: Text("Storage").vantaPanelInk()) {
                     NavigationLink {
                         StorageManagementView()
                     } label: {
@@ -243,7 +245,7 @@ struct SettingsSheet: View {
                 // was one "Network" row in Agent Runtime): routing, proxies,
                 // Tailscale, and the Shell Container's DNS, which the Rootfs
                 // Management page also keeps.
-                Section("Network") {
+                Section(header: Text("Network").vantaPanelInk()) {
                     NavigationLink(value: SettingsDestination.network) {
                         settingsRow("Network Routing", symbol: "network")
                     }
@@ -263,7 +265,7 @@ struct SettingsSheet: View {
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
-                Section("Permissions") {
+                Section(header: Text("Permissions").vantaPanelInk()) {
                     NavigationLink {
                         OffloadPermissionSettingsView()
                     } label: {
@@ -291,7 +293,7 @@ struct SettingsSheet: View {
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
-                Section("Logs") {
+                Section(header: Text("Logs").vantaPanelInk()) {
                     NavigationLink {
                         LogManagementView()
                     } label: {
@@ -305,7 +307,7 @@ struct SettingsSheet: View {
                 }
                 .listRowBackground(VantaSettingsRowSurface())
 
-                Section("About") {
+                Section(header: Text("About").vantaPanelInk()) {
                     NavigationLink {
                         AboutView()
                     } label: {

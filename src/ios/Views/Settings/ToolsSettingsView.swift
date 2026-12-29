@@ -16,6 +16,7 @@ struct ToolsSettingsView: View {
                 .vantaPanelEnds(.vertical, seed: 9)
             } footer: {
                 Text(AppLocalized("Browse the web in the in-app browser: open pages, read them, click and type. Stable and on by default. When off, the tool is removed from every conversation — the model does not see it at all."))
+                    .vantaPanelInk()
             }
             .listRowBackground(VantaSettingsRowSurface())
             userAskSections
@@ -66,6 +67,7 @@ struct ToolsSettingsView: View {
                         .foregroundStyle(.orange)
                 }
             }
+            .vantaPanelInk()
         }
         .listRowBackground(VantaSettingsRowSurface())
     }

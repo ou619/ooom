@@ -48,7 +48,7 @@ struct SoulSettingsView: View {
 
             VantaSoulStatesSection(idleIcon: icon)
 
-            Section(AppLocalized("Identity")) {
+            Section(header: Text(AppLocalized("Identity")).vantaPanelInk()) {
                 LabeledContent(AppLocalized("Name")) {
                     SettingsFormField("Minis", text: $name, name: Text(AppLocalized("Name")))
                         .multilineTextAlignment(.trailing)
@@ -74,8 +74,10 @@ struct SoulSettingsView: View {
                     .vantaPanelEnds(.vertical, seed: 13)
             } header: {
                 Text(AppLocalized("Personality Prompt"))
+                    .vantaPanelInk()
             } footer: {
                 bodyLengthFooter
+                    .vantaPanelInk()
             }
 
             Section {

@@ -44,7 +44,7 @@ struct ProviderInstancesView: View {
             ForEach(ProviderType.allCases, id: \.self) { type in
                 let instancesOfType = store.instances.filter { $0.providerType == type }
                 if !instancesOfType.isEmpty {
-                    Section(type.displayName) {
+                    Section(header: Text(type.displayName).vantaPanelInk()) {
                         ForEach(instancesOfType) { instance in
                             NavigationLink {
                                 ProviderInstanceDetailView(instanceId: instance.id)
@@ -91,7 +91,7 @@ struct ProviderInstancesView: View {
             // + a "disable this voice row" toggle).
             let shadows = store.shadowVoiceProviders()
             if !shadows.isEmpty {
-                Section("Voice Services") {
+                Section(header: Text("Voice Services").vantaPanelInk()) {
                     if store.hasFoldedShadowDuplicates() {
                         // Non-destructive hint: same MiMo service configured twice.
                         HStack(alignment: .top, spacing: 8) {
