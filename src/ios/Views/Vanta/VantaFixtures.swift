@@ -8,17 +8,18 @@ extension ChatStore {
         for (title, reply) in [("V6 Plain", "Plain response marker"), ("V6 Cards", VantaFixtures.cards)] {
             let sid = createSession(modelId: "", title: title).id
             let now = Date()
+            let n = title == "V6 Cards" ? 2 : 1
             var rows = [
-                RawMessage(id: UUID().uuidString, sessionId: sid, role: .user,
+                RawMessage(id: "3A000000-0000-4000-8000-00000000000\(n)", sessionId: sid, role: .user,
                            parts: [.text("Offline example")], createdAt: now.addingTimeInterval(-1)),
-                RawMessage(id: UUID().uuidString, sessionId: sid, role: .assistant,
+                RawMessage(id: "7C000000-0000-4000-8000-00000000000\(n)", sessionId: sid, role: .assistant,
                            parts: [.text(reply)], createdAt: now)
             ]
             if title == "V6 Cards" {
                 rows.insert(contentsOf: [
-                    RawMessage(id: UUID().uuidString, sessionId: sid, role: .assistant,
+                    RawMessage(id: "B5000000-0000-4000-8000-00000000000\(n)", sessionId: sid, role: .assistant,
                                parts: [VantaFixtures.toolParts[0]], createdAt: now.addingTimeInterval(-0.6)),
-                    RawMessage(id: UUID().uuidString, sessionId: sid, role: .user,
+                    RawMessage(id: "E1000000-0000-4000-8000-00000000000\(n)", sessionId: sid, role: .user,
                                parts: [VantaFixtures.toolParts[1]], createdAt: now.addingTimeInterval(-0.3))
                 ], at: 1)
             }
