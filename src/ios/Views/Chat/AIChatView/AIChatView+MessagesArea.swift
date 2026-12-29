@@ -47,6 +47,9 @@ extension AIChatView {
         // the four that need this view's state.
         let vm = vm
         return ZStack {
+            #if DEBUG
+            VantaFPSProbe().zIndex(1)
+            #endif
             CollectionViewMessageListV3(
                 vm: vm,
                 inputFocused: inputFocused,

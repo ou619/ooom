@@ -156,7 +156,7 @@ private extension VantaPanelRow {
 
 #if DEBUG
 /// Frame counter the UI test reads; shown only with the fixture argument.
-private struct VantaFPSProbe: View {
+struct VantaFPSProbe: View {
     @StateObject private var monitor = FPSMonitor()
 
     var body: some View {

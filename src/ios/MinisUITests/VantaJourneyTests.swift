@@ -101,6 +101,23 @@ final class VantaJourneyTests: XCTestCase {
         XCTAssertTrue(composer.waitForNonExistence(timeout: 6))
         capture("return")
         sampleSettingsScroll(app)
+        sampleChatScroll(app)
+    }
+
+    /// Log only: scroll the card chat and print the frame counter.
+    @MainActor private func sampleChatScroll(_ app: XCUIApplication) {
+        app.terminate()
+        app.launch()
+        dismissSystemAlert()
+        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "V6 Cards")).firstMatch)
+        show(app.textViews["composerTextView"].firstMatch)
+        for _ in 0..<6 {
+            app.swipeDown(velocity: .fast)
+            app.swipeUp(velocity: .fast)
+        }
+        let probe = app.staticTexts["fpsData"].firstMatch
+        let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
+        print("VANTA_FPS page=chat \(reading)")
     }
 
     /// Log only: settings scroll with the panel layer on and off, two rounds each.
