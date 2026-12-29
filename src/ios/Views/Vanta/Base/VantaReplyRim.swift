@@ -401,10 +401,30 @@ final class VantaRimAttributes: UICollectionViewLayoutAttributes {
     }
 }
 
+/// 装饰层长须存成位图；绘制参数与现画一致（margin 8）。
+private struct VantaStillRim: View {
+    let seed: Int
+    let corners: [Int]
+
+    var body: some View {
+        GeometryReader { proxy in
+            let size = proxy.size
+            if !corners.isEmpty, size.width > 40, size.height > 20 {
+                VantaStill(key: "rim-\(seed)-\(corners)-\(size.width)x\(size.height)", pad: 24, content:
+                    Color.clear
+                        .frame(width: size.width, height: size.height)
+                        .overlay { VantaEmbrace(seed: seed, corners: corners, margin: 8) })
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
 /// Reply tentacles behind the cells, so a single cell cannot clip them.
 final class VantaRimDecoration: UICollectionReusableView {
     static let kind = "vanta.reply.embrace"
-    private let host = UIHostingController(rootView: VantaEmbrace(seed: 0, corners: [], margin: 8))
+    private let host = UIHostingController(rootView: VantaStillRim(seed: 0, corners: []))
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -419,6 +439,6 @@ final class VantaRimDecoration: UICollectionReusableView {
     override func apply(_ attributes: UICollectionViewLayoutAttributes) {
         super.apply(attributes)
         guard let rim = attributes as? VantaRimAttributes else { return }
-        host.rootView = VantaEmbrace(seed: rim.seed, corners: [rim.corner], margin: 8)
+        host.rootView = VantaStillRim(seed: rim.seed, corners: [rim.corner])
     }
 }
