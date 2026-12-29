@@ -114,6 +114,7 @@ struct VantaEmbrace: View {
     var holes: [CGRect] = []
     var corners = [0, 3]
     var margin: Double? = nil
+    var marginY: Double? = nil
     private static let pad: CGFloat = 24
 
     var body: some View {
@@ -158,7 +159,7 @@ struct VantaEmbrace: View {
             let x: Double = pad + (top ? 0 : w)
             let y: Double = pad + (top ? 0 : h)
             let freeX: Double = margin ?? Double(top ? global.minX : screen.width - global.maxX)
-            let freeY: Double = margin ?? Double(top ? global.minY : screen.height - global.maxY)
+            let freeY: Double = marginY ?? margin ?? Double(top ? global.minY : screen.height - global.maxY)
             let variant: Double = VantaSilkLattice.noise((i + 1) * 479)
             let phase: Double = base + Double(i) * 5.42 + variant * 3.5
             let swing: Double = sin(phase), rest: Double = cos(phase)

@@ -93,7 +93,7 @@ private struct VantaPanelSkin: View, Equatable {
                         .frame(width: size.width + 48, height: size.height + 48)
                         .offset(x: -24, y: -24)
                 }
-                .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], margin: 20) })
+                .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], margin: 20, marginY: 200) })
     }
 }
 
