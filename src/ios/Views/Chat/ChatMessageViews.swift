@@ -199,7 +199,7 @@ private struct UserBubbleSurface: ViewModifier {
             content
                 .background {
                     ZStack {
-                        if !snapshotRendering {
+                        if !snapshotRendering && !VantaBench.off("material") {
                             shape.fill(.ultraThinMaterial)
                         }
                         if VantaBench.off("shadow") {
