@@ -111,7 +111,7 @@ private struct VantaPanelSkin: View, Equatable {
 }
 
 /// Shows the live drawing once, then a cached bitmap at screen scale.
-private struct VantaStill<Content: View>: View {
+struct VantaStill<Content: View>: View {
     let key: String
     let pad: CGFloat
     let content: Content

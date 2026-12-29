@@ -472,7 +472,7 @@ struct ChatMessageRow: View {
                             .modifier(UserBubbleSurface(isQueued: message.isQueued))
                             .overlayPreferenceValue(VantaInkKey.self) { marks in
                                 GeometryReader { proxy in
-                                    VantaEmbrace(seed: Int(message.id.uuid.0), small: true, holes: marks.map { proxy[$0] })
+                                    VantaStillEmbrace(seed: Int(message.id.uuid.0), small: true, holes: marks.map { proxy[$0] })
                                 }
                             }
                             .modifier(VantaBubbleAnchor(id: AnyHashable(message.id), isQueued: message.isQueued))

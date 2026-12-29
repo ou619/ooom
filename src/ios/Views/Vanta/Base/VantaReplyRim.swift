@@ -117,6 +117,8 @@ struct VantaEmbrace: View {
     var corners = [0, 3]
     var margin: Double? = nil
     var marginY: Double? = nil
+    /// 右下角的横向余量；空则同 margin。
+    var marginRight: Double? = nil
     private static let pad: CGFloat = 24
 
     var body: some View {
@@ -161,7 +163,8 @@ struct VantaEmbrace: View {
             let sy: Double = sx
             let x: Double = pad + (top ? 0 : w)
             let y: Double = pad + (top ? 0 : h)
-            let freeX: Double = margin ?? Double(top ? global.minX : screen.width - global.maxX)
+            let freeX: Double = (top ? margin : marginRight ?? margin)
+                ?? Double(top ? global.minX : screen.width - global.maxX)
             let freeY: Double = marginY ?? margin ?? Double(top ? global.minY : screen.height - global.maxY)
             let variant: Double = VantaSilkLattice.noise((i + 1) * 479)
             let phase: Double = base + Double(i) * 5.42 + variant * 3.5
@@ -268,6 +271,34 @@ struct VantaEmbrace: View {
                 }
             }
         }
+    }
+}
+
+/// 聊天页版：同一套绘制存成位图，滚动时随格子平移。纵向余量固定 200。
+struct VantaStillEmbrace: View {
+    let seed: Int
+    var small = false
+    var holes: [CGRect] = []
+
+    var body: some View {
+        GeometryReader { proxy in
+            let frame = proxy.frame(in: .global)
+            let left = Double(frame.minX.rounded())
+            let right = Double((UIScreen.main.bounds.width - frame.maxX).rounded())
+            if left >= 0, right >= 0, frame.width > 40, frame.height > 20 {
+                let holeKey = holes.map { "\($0.minX),\($0.minY),\($0.width),\($0.height)" }.joined(separator: ";")
+                VantaStill(key: "embrace-\(seed)-\(small)-\(frame.width)x\(frame.height)-\(left),\(right)-\(holeKey)",
+                           pad: 24, content:
+                    Color.clear
+                        .frame(width: frame.width, height: frame.height)
+                        .overlay { VantaEmbrace(seed: seed, small: small, holes: holes,
+                                                margin: left, marginY: 200, marginRight: right) })
+            } else {
+                VantaEmbrace(seed: seed, small: small, holes: holes)
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

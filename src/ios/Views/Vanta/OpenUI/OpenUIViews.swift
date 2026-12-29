@@ -125,7 +125,7 @@ struct OpenUICard: View {
         }
         .overlayPreferenceValue(VantaInkKey.self) { marks in
             GeometryReader { proxy in
-                if form == nil { VantaEmbrace(seed: seed, holes: marks.map { proxy[$0] }) }
+                if form == nil { VantaStillEmbrace(seed: seed, holes: marks.map { proxy[$0] }) }
             }
         }
     }
