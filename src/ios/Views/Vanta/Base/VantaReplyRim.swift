@@ -62,15 +62,6 @@ struct VantaReplyRim: View {
             }
         }
         .background(VantaCellProbe(spot: spot))
-        .background {
-            // 整条回复只有一格：框与丝结一致（左右 8，上 3，下 4）。
-            if part == .whole {
-                GeometryReader { proxy in
-                    let s = proxy.size
-                    VantaArmSlice(seed: seed, box: CGRect(x: 8, y: 3, width: s.width - 16, height: s.height - 7), size: s)
-                }
-            }
-        }
         .onAppear { visible = true }
         .onDisappear { visible = false }
         .allowsHitTesting(false)
@@ -631,6 +622,7 @@ final class VantaArmDecoration: UICollectionReusableView {
 /// Reply tentacles behind the cells, so a single cell cannot clip them.
 final class VantaRimDecoration: UICollectionReusableView {
     static let kind = "vanta.reply.embrace"
+    static let tailKind = "vanta.reply.embrace.tail"
     private let host = UIHostingController(rootView: VantaStillRim(seed: 0, corners: []))
 
     override init(frame: CGRect) {

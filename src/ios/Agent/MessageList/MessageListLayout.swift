@@ -313,6 +313,7 @@ final class MessageListLayout: UICollectionViewLayout {
         }
         if !vantaRegistered {
             register(VantaRimDecoration.self, forDecorationViewOfKind: VantaRimDecoration.kind)
+            register(VantaRimDecoration.self, forDecorationViewOfKind: VantaRimDecoration.tailKind)
             register(VantaArmDecoration.self, forDecorationViewOfKind: VantaArmDecoration.kind)
             vantaRegistered = true
         }
@@ -321,14 +322,15 @@ final class MessageListLayout: UICollectionViewLayout {
         for i in 0..<itemCount {
             guard let key = contentKeyByIndex[i] else { continue }
             let id = String(key.dropFirst(2).prefix(36))
-            if key.hasPrefix("h:") { starts[id] = i }
-            guard key.hasPrefix("f:"), let first = starts[id] else { continue }
+            let whole = key.hasPrefix("w:") && key.hasSuffix(":r")
+            if key.hasPrefix("h:") || whole { starts[id] = i }
+            guard key.hasPrefix("f:") || whole, let first = starts[id] else { continue }
             let top = itemAttributes[first].frame.minY + 3
             let bottom = itemAttributes[i].frame.maxY - 4
             let h = min(bottom - top, 300)
             guard h > 20 else { continue }
             for (corner, index, y) in [(0, first, top), (3, i, bottom - h)] {
-                let a = VantaRimAttributes(forDecorationViewOfKind: VantaRimDecoration.kind,
+                let a = VantaRimAttributes(forDecorationViewOfKind: whole && corner == 3 ? VantaRimDecoration.tailKind : VantaRimDecoration.kind,
                                            with: IndexPath(item: index, section: 0))
                 a.frame = CGRect(x: 8, y: y, width: width - 16, height: h)
                 a.zIndex = -1
@@ -342,8 +344,9 @@ final class MessageListLayout: UICollectionViewLayout {
         for i in 0..<itemCount {
             guard let key = contentKeyByIndex[i] else { continue }
             let id = String(key.dropFirst(2).prefix(36))
-            if key.hasPrefix("h:") { armStarts[id] = i }
-            guard key.hasPrefix("f:"), let first = armStarts[id] else { continue }
+            let whole = key.hasPrefix("w:") && key.hasSuffix(":r")
+            if key.hasPrefix("h:") || whole { armStarts[id] = i }
+            guard key.hasPrefix("f:") || whole, let first = armStarts[id] else { continue }
             let head = itemAttributes[first].frame
             let tail = itemAttributes[i].frame
             // 与 VantaReplyRim 的丝结同框：左右 8，上 3，下 4；不设 300 上限。

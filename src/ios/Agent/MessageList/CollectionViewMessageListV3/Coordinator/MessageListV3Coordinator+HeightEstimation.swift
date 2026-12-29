@@ -144,6 +144,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 // that frame after delivery, its 2-line bubble centred in ~20pt
                 // of extra space until the session was reopened.
                 let q = msg(id)?.isQueued == true ? ":q" : ""
+                if msg(id)?.role == .assistant { return "w:\(id.uuidString):\(n):\(a)\(q):r" }
                 return "w:\(id.uuidString):\(n):\(a)\(q)"
             case .assistantHeader(let id):
                 return "h:\(id.uuidString)"
