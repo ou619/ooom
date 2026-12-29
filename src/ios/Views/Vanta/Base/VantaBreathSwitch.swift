@@ -29,7 +29,7 @@ struct VantaBreathSwitch: View {
             Color.clear
                 .frame(width: 71, height: 30)
                 .overlay(artwork.frame(width: 96, height: 48).allowsHitTesting(false))
-                .contentShape(Rectangle())
+                .contentShape(Rectangle().size(width: 96, height: 48).offset(x: -12.5, y: -9))
         }
         .buttonStyle(.plain)
         .onAppear {
