@@ -35,7 +35,7 @@ struct VantaSettingsRowSurface: View {
     var body: some View {
         let top: CGFloat = edges.contains(.top) ? 22 : 0
         let bottom: CGFloat = edges.contains(.bottom) ? 22 : 0
-        VantaPalette.rgb(34, 34, 37)
+        VantaPalette.rgb(20, 21, 22)
             .overlay(alignment: .leading) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay(alignment: .trailing) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay { VantaGroupDust() }
