@@ -62,6 +62,15 @@ struct VantaReplyRim: View {
             }
         }
         .background(VantaCellProbe(spot: spot))
+        .background {
+            // 整条回复只有一格：框与丝结一致（左右 8，上 3，下 4）。
+            if part == .whole {
+                GeometryReader { proxy in
+                    let s = proxy.size
+                    VantaArmSlice(seed: seed, box: CGRect(x: 8, y: 3, width: s.width - 16, height: s.height - 7), size: s)
+                }
+            }
+        }
         .onAppear { visible = true }
         .onDisappear { visible = false }
         .allowsHitTesting(false)
@@ -455,6 +464,71 @@ struct VantaGroupArms: View {
     }
 }
 
+extension VantaGroupArms {
+    struct ReplyArm: Identifiable {
+        let id: Int
+        let points: [SIMD3<Double>]
+        let phase: Double
+        let power: Double
+        let bounds: CGRect
+    }
+
+    /// V6 filmRim 收尾的长须（reply，t=0）：按整条回复的框算，坐标相对框左上角。
+    static func replyArms(seed: Double, size: CGSize) -> [ReplyArm] {
+        let w = Double(size.width), h = Double(size.height)
+        guard w > 40, h > 20 else { return [] }
+        let r: Double = max(1, min(12, w / 3, h / 3))
+        let total: Double = 2 * (w - 2 * r + h - 2 * r + Double.pi * r)
+        let small = h < 64
+        let amp: Double = 0.916 * (small ? 0.93 : 1)
+        let count = small ? 1 : min(5, max(2, Int(ceil(total / 420))))
+        let path = VantaGroupArms(groups: [])
+        var out: [ReplyArm] = []
+        for k in 0..<count {
+            if VantaSilkLattice.noise(k * 771 + Int(seed * 7318)) >= 0.6 { continue }
+            let phase: Double = seed * 9.4 + Double(k) * 8.91
+            let jitter = VantaSilkLattice.noise(Int(phase * 917))
+            let anchor: Double = total * (Double(k) + 0.18 + 0.64 * jitter) / Double(count)
+            let dir: Double = sin(phase) > 0 ? 1 : -1
+            let length: Double = min(total * 0.29, small ? 56 : 95)
+            let curl: Double = (small ? 7 : 12) * (1 + 0.28 * sin(phase))
+            let growth: Double = 0.66 + 0.31 * sin(phase)
+            var points: [SIMD3<Double>] = []
+            var box = CGRect.null
+            for j in 0...11 {
+                let p = Double(j) / 11
+                let a: Double = p * growth
+                let arc: Double = sin(Double.pi * p)
+                let off: Double = sin(a * 6 + phase) * arc * curl + arc * 3
+                let at = path.point(anchor + dir * length * a, off, w, h, r)
+                let z: Double = (0.54 + 0.31 * arc) * (1 - p * p * p)
+                points.append(SIMD3(at.x, at.y, z))
+                box = box.union(CGRect(x: at.x, y: at.y, width: 0, height: 0))
+            }
+            out.append(ReplyArm(id: k, points: points, phase: phase, power: amp * 1.07,
+                                bounds: box.insetBy(dx: -16, dy: -16).integral))
+        }
+        return out
+    }
+}
+
+/// 一根长须一张小位图，只画一次；被几格裁切时共用缓存。
+struct VantaReplyArmStill: View {
+    let arm: VantaGroupArms.ReplyArm
+    let key: String
+
+    var body: some View {
+        VantaStill(key: key, pad: 0, content:
+            Canvas { context, size in
+                var grid = VantaSilkLattice(size: size)
+                let shift = SIMD3<Double>(Double(arm.bounds.minX), Double(arm.bounds.minY), 0)
+                VantaEmbrace(seed: 0).strand(&grid, arm.points.map { $0 - shift }, arm.phase, arm.power, 0.9)
+                grid.paint(in: context, time: 0)
+            }
+            .frame(width: arm.bounds.width, height: arm.bounds.height))
+    }
+}
+
 final class VantaRimAttributes: UICollectionViewLayoutAttributes {
     var seed = 0
     var corner = 0
@@ -487,6 +561,70 @@ private struct VantaStillRim: View {
         }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+}
+
+final class VantaArmAttributes: UICollectionViewLayoutAttributes {
+    var seed: Double = 0
+    /// 整条回复的框，本格裁切层的局部坐标。
+    var box: CGRect = .zero
+    override func copy(with zone: NSZone? = nil) -> Any {
+        let c = super.copy(with: zone) as! VantaArmAttributes
+        c.seed = seed
+        c.box = box
+        return c
+    }
+    override func isEqual(_ object: Any?) -> Bool {
+        guard let o = object as? VantaArmAttributes else { return false }
+        return o.seed == seed && o.box == box && super.isEqual(object)
+    }
+}
+
+/// 按整条回复算长须，只摆出落在本格的那些，超出部分由装饰层裁掉。
+struct VantaArmSlice: View {
+    let seed: Double
+    let box: CGRect
+    let size: CGSize
+
+    var body: some View {
+        let slice = CGRect(origin: .zero, size: size)
+        let arms = VantaGroupArms.replyArms(seed: seed, size: box.size)
+            .filter { $0.bounds.offsetBy(dx: box.minX, dy: box.minY).intersects(slice) }
+        Color.clear
+            .overlay(alignment: .topLeading) {
+                ZStack(alignment: .topLeading) {
+                    ForEach(arms) { arm in
+                        VantaReplyArmStill(arm: arm, key: "arm-\(seed)-\(arm.id)-\(box.width)x\(box.height)")
+                            .frame(width: arm.bounds.width, height: arm.bounds.height)
+                            .offset(x: box.minX + arm.bounds.minX, y: box.minY + arm.bounds.minY)
+                    }
+                }
+            }
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+}
+
+final class VantaArmDecoration: UICollectionReusableView {
+    static let kind = "vanta.reply.arms"
+    private let host = UIHostingController(rootView: VantaArmSlice(seed: 0, box: .zero, size: .zero))
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        isUserInteractionEnabled = false
+        clipsToBounds = true
+        host.view.backgroundColor = .clear
+        host.view.frame = bounds
+        host.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        addSubview(host.view)
+    }
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    override func apply(_ attributes: UICollectionViewLayoutAttributes) {
+        super.apply(attributes)
+        guard let a = attributes as? VantaArmAttributes else { return }
+        host.rootView = VantaArmSlice(seed: a.seed, box: a.box, size: a.size)
     }
 }
 

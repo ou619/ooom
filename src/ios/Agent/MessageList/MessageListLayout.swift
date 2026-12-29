@@ -226,9 +226,16 @@ final class MessageListLayout: UICollectionViewLayout {
     }
 
     private var vantaRims: [VantaRimAttributes] = []
+    private var vantaArms: [VantaArmAttributes] = []
     private var vantaRegistered = false
 
     override func layoutAttributesForDecorationView(ofKind elementKind: String, at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
+        if elementKind == VantaArmDecoration.kind {
+            if let hit = vantaArms.first(where: { $0.indexPath == indexPath }) { return hit }
+            let none = VantaArmAttributes(forDecorationViewOfKind: elementKind, with: indexPath)
+            none.isHidden = true
+            return none
+        }
         if let hit = vantaRims.first(where: { $0.representedElementKind == elementKind && $0.indexPath == indexPath }) { return hit }
         // UIKit may still ask for a rim this pass dropped; returning nil can crash.
         let empty = VantaRimAttributes(forDecorationViewOfKind: elementKind, with: indexPath)
@@ -306,6 +313,7 @@ final class MessageListLayout: UICollectionViewLayout {
         }
         if !vantaRegistered {
             register(VantaRimDecoration.self, forDecorationViewOfKind: VantaRimDecoration.kind)
+            register(VantaArmDecoration.self, forDecorationViewOfKind: VantaArmDecoration.kind)
             vantaRegistered = true
         }
         vantaRims.removeAll(keepingCapacity: true)
@@ -327,6 +335,34 @@ final class MessageListLayout: UICollectionViewLayout {
                 a.seed = Int(UUID(uuidString: id)?.uuid.0 ?? 0)
                 a.corner = corner
                 vantaRims.append(a)
+            }
+        }
+        vantaArms.removeAll(keepingCapacity: true)
+        var armStarts: [String: Int] = [:]
+        for i in 0..<itemCount {
+            guard let key = contentKeyByIndex[i] else { continue }
+            let id = String(key.dropFirst(2).prefix(36))
+            if key.hasPrefix("h:") { armStarts[id] = i }
+            guard key.hasPrefix("f:"), let first = armStarts[id] else { continue }
+            let head = itemAttributes[first].frame
+            let tail = itemAttributes[i].frame
+            // 与 VantaReplyRim 的丝结同框：左右 8，上 3，下 4；不设 300 上限。
+            let box = CGRect(x: head.minX + 8, y: head.minY + 3,
+                             width: head.width - 16, height: tail.maxY - head.minY - 7)
+            guard box.height > 20 else { continue }
+            let seed = Double(UUID(uuidString: id)?.uuid.0 ?? 0) / 16.0
+            for n in first...i {
+                // 裁到下一格顶部，行间空隙也有长须，且不重叠。
+                let from = n == first ? head.minY - 40 : itemAttributes[n].frame.minY
+                let to = n == i ? tail.maxY + 40 : itemAttributes[n + 1].frame.minY
+                guard to > from else { continue }
+                let a = VantaArmAttributes(forDecorationViewOfKind: VantaArmDecoration.kind,
+                                           with: IndexPath(item: n, section: 0))
+                a.frame = CGRect(x: 0, y: from, width: width, height: to - from)
+                a.zIndex = -1
+                a.seed = seed
+                a.box = box.offsetBy(dx: 0, dy: -from)
+                vantaArms.append(a)
             }
         }
         totalHeight = y
@@ -391,6 +427,7 @@ final class MessageListLayout: UICollectionViewLayout {
         }
 
         result.append(contentsOf: vantaRims.filter { $0.frame.intersects(expandedRect) })
+        result.append(contentsOf: vantaArms.filter { $0.frame.intersects(expandedRect) })
         return result
     }
     private static var lafeCallCount = 0
