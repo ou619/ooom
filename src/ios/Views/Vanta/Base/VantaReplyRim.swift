@@ -307,7 +307,7 @@ struct VantaEmbrace: View {
         }
     }
 
-    fileprivate func strand(_ grid: inout VantaSilkLattice, _ points: [SIMD3<Double>],
+    func strand(_ grid: inout VantaSilkLattice, _ points: [SIMD3<Double>],
                         _ seed: Double, _ power: Double, _ size: Double) {
         var first = true
         for i in 0..<(points.count - 1) {
@@ -428,7 +428,7 @@ struct VantaGroupArms: View {
         }
     }
 
-    private func point(_ s: Double, _ off: Double, _ w: Double, _ h: Double, _ r: Double) -> (x: Double, y: Double) {
+    func point(_ s: Double, _ off: Double, _ w: Double, _ h: Double, _ r: Double) -> (x: Double, y: Double) {
         let a = w - 2 * r, d = h - 2 * r, z = Double.pi * r / 2
         let half = a + d + 2 * z
         var s = s.truncatingRemainder(dividingBy: 2 * half)

@@ -78,5 +78,6 @@ extension View {
     func vantaPageBackdrop() -> some View {
         scrollContentBackground(.hidden)
             .background(VantaChatBackdrop())
+            .background(VantaNavRimInstaller())
     }
 }

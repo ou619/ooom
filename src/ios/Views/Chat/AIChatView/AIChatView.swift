@@ -977,6 +977,7 @@ struct AIChatView: View {
             kernelBootOverlay
         })
         .background(VantaChatBackdrop())
+        .background(VantaNavRimInstaller())
         .onDrop(of: [.image, .movie, .fileURL, .data], isTargeted: $isDropTargeted) { providers in
             handleDropProviders(providers)
             return true

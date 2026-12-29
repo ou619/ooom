@@ -525,6 +525,7 @@ extension ContentView {
         // VANTA: the shared field replaces the opaque split-column fill.
         .scrollContentBackground(.hidden)
         .background(VantaChatBackdrop())
+        .background(VantaNavRimInstaller(film: isSelecting ? 1.02 : 0.77))
         .background(UnreadListProbe().allowsHitTesting(false))
         // [UI-261025-04] The width the user dragged the boundary to (stored),
         // or the drag's live width; was min 340 / ideal 380 / max 500.
