@@ -69,9 +69,10 @@ private struct VantaPanelStrip: View, Equatable {
     let width: CGFloat
 
     var body: some View {
-        VantaPanelEnds(rows: [VantaPanelRow(edges: top ? .top : .bottom, seed: seed, key: "",
-                                            rect: CGRect(x: 0, y: top ? 26.5 : 13.5, width: 0, height: 0))])
-            .frame(width: width, height: 40)
+        VantaStill(key: "strip-\(top)-\(seed)-\(width)", pad: 0, content:
+            VantaPanelEnds(rows: [VantaPanelRow(edges: top ? .top : .bottom, seed: seed, key: "",
+                                                rect: CGRect(x: 0, y: top ? 26.5 : 13.5, width: 0, height: 0))])
+                .frame(width: width, height: 40))
     }
 }
 
@@ -82,19 +83,61 @@ private struct VantaPanelSkin: View, Equatable {
 
     var body: some View {
         let hole = CGRect(origin: .zero, size: size).insetBy(dx: min(14, size.width * 0.1), dy: 9)
-        Color.clear
-            .frame(width: size.width, height: size.height)
-            .overlay(alignment: .topLeading) {
-                VantaGroupArms(groups: [VantaPanelGroup(seed: seed, rect: CGRect(origin: CGPoint(x: 24, y: 24), size: size))],
-                               holes: [hole.offsetBy(dx: 24, dy: 24)])
-                    .frame(width: size.width + 48, height: size.height + 48)
-                    .offset(x: -24, y: -24)
+        // The 24pt pad keeps the outer strands inside the bitmap.
+        VantaStill(key: "skin-\(seed)-\(size.width)x\(size.height)", pad: 24, content:
+            Color.clear
+                .frame(width: size.width, height: size.height)
+                .overlay(alignment: .topLeading) {
+                    VantaGroupArms(groups: [VantaPanelGroup(seed: seed, rect: CGRect(origin: CGPoint(x: 24, y: 24), size: size))],
+                                   holes: [hole.offsetBy(dx: 24, dy: 24)])
+                        .frame(width: size.width + 48, height: size.height + 48)
+                        .offset(x: -24, y: -24)
+                }
+                .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], margin: 20) })
+    }
+}
+
+/// Shows the live drawing once, then a cached bitmap at screen scale.
+private struct VantaStill<Content: View>: View {
+    let key: String
+    let pad: CGFloat
+    let content: Content
+    @Environment(\.displayScale) private var scale
+    @State private var shot: (key: String, image: UIImage)?
+
+    var body: some View {
+        let full = "\(key)@\(scale)"
+        Group {
+            if let shot, shot.key == full {
+                Image(uiImage: shot.image).padding(-pad)
+            } else {
+                content
             }
-            .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], margin: 20) }
-            // Flatten into one layer; the padding keeps the outer strands unclipped.
-            .padding(24)
-            .drawingGroup()
-            .padding(-24)
+        }
+        .task(id: full) {
+            if let image = VantaStillCache.image(full, scale: scale,
+                                                 content: content.padding(pad).environment(\.colorScheme, .dark)) {
+                shot = (full, image)
+            }
+        }
+    }
+}
+
+@MainActor private enum VantaStillCache {
+    static let store: NSCache<NSString, UIImage> = {
+        let cache = NSCache<NSString, UIImage>()
+        cache.totalCostLimit = 96 << 20
+        return cache
+    }()
+
+    static func image<V: View>(_ key: String, scale: CGFloat, content: V) -> UIImage? {
+        if let hit = store.object(forKey: key as NSString) { return hit }
+        let renderer = ImageRenderer(content: content)
+        renderer.scale = scale
+        guard let image = renderer.uiImage else { return nil }
+        let cost = Int(image.size.width * image.size.height * scale * scale) * 4
+        store.setObject(image, forKey: key as NSString, cost: cost)
+        return image
     }
 }
 
