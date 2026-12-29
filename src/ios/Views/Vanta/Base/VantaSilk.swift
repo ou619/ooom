@@ -27,6 +27,8 @@ struct VantaSilkLattice {
     private var cells: [Double]
     private var veins: [[SIMD3<Double>?]] = []
     private var shade: [Double] = []
+    /// 细丝用的避让值，不含框外文字。
+    private var silkShade: [Double] = []
 
     init(size: CGSize) {
         width = max(1, Double(size.width))
@@ -37,8 +39,15 @@ struct VantaSilkLattice {
     }
 
     /// V6 guard(): dims glyphs and silk near text and controls.
-    mutating func protect(_ rects: [CGRect]) {
+    /// `ink` 是框外文字：只淡字符，连续细丝不因它断开。
+    mutating func protect(_ rects: [CGRect], ink: [CGRect] = []) {
         shade = Array(repeating: 1, count: cells.count)
+        soften(rects)
+        silkShade = shade
+        soften(ink)
+    }
+
+    private mutating func soften(_ rects: [CGRect]) {
         for b in rects {
             let j0 = max(0, Int(floor((Double(b.minY) - 15) / Self.dy)))
             let j1 = min(rows, Int(ceil((Double(b.maxY) + 15) / Self.dy)))
@@ -77,7 +86,7 @@ struct VantaSilkLattice {
         if begin { veins.append([]) }
         guard !veins.isEmpty else { return }
         let keep = x >= 0 && x < width && y >= 0 && y < height && r > 0.08
-        let dim = shade.isEmpty || !keep ? 1 : shade[Int(y / Self.dy) * cols + Int(x / Self.dx)]
+        let dim = silkShade.isEmpty || !keep ? 1 : silkShade[Int(y / Self.dy) * cols + Int(x / Self.dx)]
         veins[veins.count - 1].append(keep && dim * r > 0.08 ? SIMD3(x, y, dim * r) : nil)
     }
 

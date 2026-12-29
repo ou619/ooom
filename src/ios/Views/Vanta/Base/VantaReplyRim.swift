@@ -112,6 +112,8 @@ struct VantaEmbrace: View {
     let seed: Int
     var small = false
     var holes: [CGRect] = []
+    /// 框外文字：只淡字符。
+    var ink: [CGRect] = []
     var corners = [0, 3]
     var margin: Double? = nil
     var marginY: Double? = nil
@@ -122,7 +124,8 @@ struct VantaEmbrace: View {
             let global = margin == nil ? proxy.frame(in: .global) : CGRect(origin: .zero, size: proxy.size)
             Canvas { context, size in
                 var grid = VantaSilkLattice(size: size)
-                grid.protect(holes.map { $0.offsetBy(dx: Self.pad, dy: Self.pad) })
+                grid.protect(holes.map { $0.offsetBy(dx: Self.pad, dy: Self.pad) },
+                             ink: ink.map { $0.offsetBy(dx: Self.pad, dy: Self.pad) })
                 if !VantaBench.off("embrace") { draw(&grid, global: global) }
                 grid.paint(in: context, time: 0)
             }
@@ -279,11 +282,13 @@ struct VantaPanelGroup {
 struct VantaGroupArms: View {
     let groups: [VantaPanelGroup]
     var holes: [CGRect] = []
+    /// 框外文字：只淡字符。
+    var ink: [CGRect] = []
 
     var body: some View {
         Canvas { context, size in
             var grid = VantaSilkLattice(size: size)
-            grid.protect(holes)
+            grid.protect(holes, ink: ink)
             for group in groups { draw(&grid, group) }
             grid.paint(in: context, time: 0)
         }

@@ -94,7 +94,6 @@ private struct VantaPanelSkin: View, Equatable {
 
     var body: some View {
         let hole = CGRect(origin: .zero, size: size).insetBy(dx: min(14, size.width * 0.1), dy: 9)
-        let holes = [hole] + ink
         let inkKey = ink.map { "\($0.minX),\($0.minY),\($0.width),\($0.height)" }.joined(separator: ";")
         // The 24pt pad keeps the outer strands inside the bitmap.
         VantaStill(key: "skin-\(seed)-\(size.width)x\(size.height)-\(inkKey)", pad: 24, content:
@@ -102,11 +101,12 @@ private struct VantaPanelSkin: View, Equatable {
                 .frame(width: size.width, height: size.height)
                 .overlay(alignment: .topLeading) {
                     VantaGroupArms(groups: [VantaPanelGroup(seed: seed, rect: CGRect(origin: CGPoint(x: 24, y: 24), size: size))],
-                                   holes: holes.map { $0.offsetBy(dx: 24, dy: 24) })
+                                   holes: [hole.offsetBy(dx: 24, dy: 24)],
+                                   ink: ink.map { $0.offsetBy(dx: 24, dy: 24) })
                         .frame(width: size.width + 48, height: size.height + 48)
                         .offset(x: -24, y: -24)
                 }
-                .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: holes, margin: 20, marginY: 200) })
+                .overlay { VantaEmbrace(seed: seed, small: size.height < 64, holes: [hole], ink: ink, margin: 20, marginY: 200) })
     }
 }
 
