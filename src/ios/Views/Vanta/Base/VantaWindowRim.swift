@@ -204,8 +204,11 @@ struct VantaWindowRim: View {
         }
     }
 
-    private static func edge(_ grid: inout VantaSilkLattice, _ w: Double, _ h: Double) {
-        let r: Double = min(8, w / 3, h / 3)
+    /// side -1：丝在矩形内侧（整屏外圈）；1：丝在矩形外侧（弹页边，配合 inset）。
+    fileprivate static func edge(_ grid: inout VantaSilkLattice, _ w: Double, _ h: Double,
+                                 radius: Double = 8, side: Double = -1, inset: Double = 0,
+                                 top: Double = 0) {
+        let r: Double = min(radius, w / 3, h / 3)
         let a: Double = w - 2 * r
         let d: Double = h - 2 * r
         let z: Double = Double.pi * r / 2
@@ -232,7 +235,7 @@ struct VantaWindowRim: View {
                 x = w - r + cos(u) * (r + offset)
                 y = h - r + sin(u) * (r + offset)
             }
-            return flip ? (w - x, h - y) : (x, y)
+            return flip ? (inset + w - x, top + h - y) : (inset + x, top + y)
         }
         let count = Int(ceil(total / 3.8 * 0.60))
         for i in 0..<count {
@@ -241,11 +244,80 @@ struct VantaWindowRim: View {
             let tide: Double = sin(turn * 7) + cos(turn * 13)
             if tide < 0.06 || VantaSilkLattice.noise(i * 31 + 9) < 0.29 { continue }
             let light: Double = (0.31 + 0.1 * tide) * (0.28 + VantaSilkLattice.noise(i * 29 + 43))
-            let near = point(s, -2.8)
+            let near = point(s, side * 2.8)
             grid.stamp(near.0, near.1, 0.91, light)
             if tide < 0.96 { continue }
-            let far = point(s, -(6 + 2.7 * tide + sin(s * 0.09) * 3))
+            let far = point(s, side * (6 + 2.7 * tide + sin(s * 0.09) * 3))
             grid.stamp(far.0, far.1, 1.12, light * 0.65)
         }
+    }
+}
+
+/// 首页、聊天页和全屏页画整屏外圈；弹页（含内推页）只画自己的边。
+struct VantaBackdropRim: View {
+    @State private var inSheet: Bool?
+
+    var body: some View {
+        ZStack {
+            if inSheet == true {
+                VantaSheetRim()
+            } else if inSheet == false {
+                VantaWindowRim()
+            }
+            VantaSheetProbe { inSheet = $0 }
+                .allowsHitTesting(false)
+        }
+    }
+}
+
+/// 样板弹页的 panel 项：内收 3 的描边加环抱丝，静止画。
+private struct VantaSheetRim: View {
+    var body: some View {
+        ZStack {
+            Canvas { context, size in
+                guard size.width > 80, size.height > 80 else { return }
+                var grid = VantaSilkLattice(size: size)
+                VantaWindowRim.edge(&grid, Double(size.width) - 6, Double(size.height) - 19,
+                                    radius: 18, side: 1, inset: 3, top: 16)
+                grid.paint(in: context, time: 0)
+            }
+            // 两角分开给外侧余量：顶上 16，底下 3。
+            ForEach([0, 3], id: \.self) { corner in
+                VantaEmbrace(seed: 11, corners: [corner], margin: 3, marginY: corner == 0 ? 16 : 3)
+            }
+            .padding(EdgeInsets(top: 16, leading: 3, bottom: 3, trailing: 3))
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+private struct VantaSheetProbe: UIViewRepresentable {
+    let report: (Bool) -> Void
+
+    func makeUIView(context: Context) -> VantaSheetProbeView { VantaSheetProbeView() }
+    func updateUIView(_ view: VantaSheetProbeView, context: Context) { view.report = report }
+}
+
+private final class VantaSheetProbeView: UIView {
+    var report: ((Bool) -> Void)?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil else { return }
+        DispatchQueue.main.async { [weak self] in self?.resolve() }
+    }
+
+    private func resolve() {
+        guard window != nil else { return }
+        var next: UIResponder? = self
+        while let responder = next, !(responder is UIViewController) { next = responder.next }
+        guard var top = next as? UIViewController else {
+            report?(false)
+            return
+        }
+        while let parent = top.parent { top = parent }
+        let style = top.modalPresentationStyle
+        report?(top.presentingViewController != nil && style != .fullScreen && style != .overFullScreen)
     }
 }
