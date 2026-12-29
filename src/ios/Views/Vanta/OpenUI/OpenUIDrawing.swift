@@ -112,7 +112,7 @@ struct OpenUIStrands: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30,
                                 paused: reduceMotion || !visible || scenePhase != .active || VantaBench.off("cards"))) { timeline in
-            Canvas { context, size in
+            Canvas(rendersAsynchronously: true) { context, size in
                 let r = CGRect(x: 96, y: 16, width: size.width - 192, height: size.height - 64)
                 guard r.width > 0, r.height > 0 else { return }
                 var frame = self

@@ -19,7 +19,7 @@ struct VantaReplyRim: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 20,
                                 paused: reduceMotion || !visible || scenePhase != .active || VantaBench.off("reply"))) { timeline in
-            Canvas { context, size in
+            Canvas(rendersAsynchronously: true) { context, size in
                 let time: Double = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate * 0.66
                 let field = VantaGlyphField(size: size)
                 draw(field, size: size, time: time)
