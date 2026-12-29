@@ -202,8 +202,12 @@ private struct UserBubbleSurface: ViewModifier {
                         if !snapshotRendering {
                             shape.fill(.ultraThinMaterial)
                         }
-                        shape.fill(Color(red: 43.0 / 255, green: 43.0 / 255, blue: 46.0 / 255).opacity(0.64))
-                            .shadow(color: Color.black.opacity(0.13), radius: 5, x: 0, y: 3)
+                        if VantaBench.off("shadow") {
+                            shape.fill(Color(red: 43.0 / 255, green: 43.0 / 255, blue: 46.0 / 255).opacity(0.64))
+                        } else {
+                            shape.fill(Color(red: 43.0 / 255, green: 43.0 / 255, blue: 46.0 / 255).opacity(0.64))
+                                .shadow(color: Color.black.opacity(0.13), radius: 5, x: 0, y: 3)
+                        }
                         shape.fill(LinearGradient(stops: [.init(color: Color.white.opacity(0.047), location: 0),
                                                           .init(color: Color.clear, location: 0.54)],
                                                   startPoint: .topLeading, endPoint: .bottomTrailing))

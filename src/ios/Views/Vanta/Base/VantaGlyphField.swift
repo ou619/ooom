@@ -77,6 +77,13 @@ final class VantaGlyphField {
     }
 }
 
+extension View {
+    /// Drops the mask entirely when a frame-rate run switches it off.
+    @ViewBuilder func vantaBenchMask<M: View>(@ViewBuilder _ mask: () -> M) -> some View {
+        if VantaBench.off("mask") { self } else { self.mask { mask() } }
+    }
+}
+
 /// Test-only switches for frame-rate runs. Release builds always return false.
 enum VantaBench {
     static func off(_ layer: String) -> Bool {

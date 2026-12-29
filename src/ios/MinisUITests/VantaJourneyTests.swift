@@ -107,7 +107,7 @@ final class VantaJourneyTests: XCTestCase {
     /// Log only: scroll the card chat once per switched-off layer.
     @MainActor private func sampleChatScroll(_ app: XCUIApplication) {
         let base = app.launchArguments
-        for name in ["none", "cards", "reply", "composer", "embrace", "all"] {
+        for name in ["none", "cards", "reply", "composer", "embrace", "material", "shadow", "shimmer", "mask", "all"] {
             app.terminate()
             app.launchArguments = base + ["--vanta-off-\(name)"]
             app.launch()

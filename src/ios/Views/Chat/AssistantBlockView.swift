@@ -501,7 +501,7 @@ struct ToolCapsuleView: View {
             .clipShape(Capsule())
             .overlay(
                 Group {
-                    if isActive {
+                    if isActive && !VantaBench.off("shimmer") {
                         ShimmerOverlay()
                             .clipShape(Capsule())
                             .allowsHitTesting(false)

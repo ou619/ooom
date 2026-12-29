@@ -108,7 +108,7 @@ extension AIChatView {
                 messageListGlobalMinX = minX
             }
             // VANTA: transcript text stops at the top of the tool bar; the backdrop stays visible.
-            .mask {
+            .vantaBenchMask {
                 VStack(spacing: 0) {
                     Rectangle()
                     Color.clear.frame(height: isChatSearchActive ? 0 : max(0, inputBarHeight + min(floatingBarHeight, toolStatusHeight) - verticalBarComposerOffset))
