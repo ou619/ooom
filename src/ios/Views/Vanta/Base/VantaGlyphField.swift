@@ -1,4 +1,6 @@
+import CoreText
 import SwiftUI
+import UIKit
 
 /// V6 亮字场：字钉在 5×7 格上，丝线扫过的格子才亮。
 final class VantaGlyphField {
@@ -34,15 +36,28 @@ final class VantaGlyphField {
         }
     }
 
+    /// Glyph outlines centred on the origin, built once.
+    private static let outlines: [Path] = {
+        let font = UIFont.monospacedSystemFont(ofSize: 7.9, weight: .semibold) as CTFont
+        let lift = (CTFontGetAscent(font) - CTFontGetDescent(font)) / 2
+        return VantaSilkLattice.alphabet.map { mark -> Path in
+            var chars = Array(String(mark).utf16)
+            var glyphs = [CGGlyph](repeating: 0, count: chars.count)
+            CTFontGetGlyphsForCharacters(font, &chars, &glyphs, chars.count)
+            let width = CTFontGetAdvancesForGlyphs(font, .horizontal, &glyphs, nil, 1)
+            var flip = CGAffineTransform(a: 1, b: 0, c: 0, d: -1, tx: CGFloat(-width / 2), ty: lift)
+            guard let shape = CTFontCreatePathForGlyph(font, glyphs[0], &flip) else { return Path() }
+            return Path(shape)
+        }
+    }()
+
     func paint(_ g: GraphicsContext, time: Double) {
         let ink = Color(red: 242.0 / 255, green: 244.0 / 255, blue: 246.0 / 255)
-        let glyphs = VantaSilkLattice.alphabet.map { mark in
-            g.resolve(Text(verbatim: String(mark))
-                .font(.system(size: 7.9, weight: .semibold, design: .monospaced))
-                .foregroundColor(ink))
-        }
+        let glyphs = Self.outlines
         guard !glyphs.isEmpty else { return }
-        var pen = g
+        // One path per opacity step, so a frame costs at most 24 fills.
+        let steps = 24
+        var batches = [Path](repeating: Path(), count: steps)
         for i in cells.indices where cells[i] > 0 {
             let x: Double = Double(i % cols) * VantaSilkLattice.dx
             let y: Double = Double(i / cols) * VantaSilkLattice.dy
@@ -51,8 +66,13 @@ final class VantaGlyphField {
             let alpha: Double = cells[i] * (0.34 + 0.74 * n) * wave
             if alpha <= 0.047 { continue }
             let pick = min(glyphs.count - 1, Int(VantaSilkLattice.noise(i + 93618) * Double(glyphs.count)))
-            pen.opacity = min(0.94, alpha * 0.9)
-            pen.draw(glyphs[pick], at: CGPoint(x: x + 2.5, y: y + 3.5), anchor: .center)
+            let level: Double = min(0.94, alpha * 0.9)
+            let bin = min(steps - 1, max(0, Int(level / 0.94 * Double(steps))))
+            batches[bin].addPath(glyphs[pick], transform: CGAffineTransform(translationX: CGFloat(x + 2.5), y: CGFloat(y + 3.5)))
+        }
+        for (bin, path) in batches.enumerated() where !path.isEmpty {
+            let level: Double = (Double(bin) + 0.5) / Double(steps) * 0.94
+            g.fill(path, with: .color(ink.opacity(level)))
         }
     }
 }
