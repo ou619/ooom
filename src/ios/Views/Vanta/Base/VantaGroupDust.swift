@@ -105,6 +105,13 @@ private struct VantaStill<Content: View>: View {
     @Environment(\.displayScale) private var scale
     @State private var shot: (key: String, image: UIImage)?
 
+    // Private state would otherwise make the memberwise init private.
+    init(key: String, pad: CGFloat, content: Content) {
+        self.key = key
+        self.pad = pad
+        self.content = content
+    }
+
     var body: some View {
         let full = "\(key)@\(scale)"
         Group {
