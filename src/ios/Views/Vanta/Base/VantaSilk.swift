@@ -95,6 +95,8 @@ struct VantaSilkLattice {
         let marks = Self.alphabet.map {
             context.resolve(Text(verbatim: String($0)).font(font).foregroundColor(ink))
         }
+        // One context copy for all glyphs; opacity is set per glyph.
+        var pen = context
         for i in cells.indices where cells[i] > 0 {
             let x = Double(i % cols) * Self.dx
             let y = Double(i / cols) * Self.dy
@@ -103,9 +105,8 @@ struct VantaSilkLattice {
             let alpha = cells[i] * level * (0.34 + 0.74 * grain) * wave * (shade.isEmpty ? 1 : shade[i])
             if alpha <= 0.047 { continue }
             let pick = Int(Self.noise(i + 93618) * Double(marks.count))
-            var g = context
-            g.opacity = min(0.94, alpha * 0.90)
-            g.draw(marks[pick], at: CGPoint(x: x + 2.4, y: y + 3.4), anchor: .center)
+            pen.opacity = min(0.94, alpha * 0.90)
+            pen.draw(marks[pick], at: CGPoint(x: x + 2.4, y: y + 3.4), anchor: .center)
         }
         for vein in veins {
             for side in 0..<2 {
