@@ -505,7 +505,7 @@ struct SettingsSheet: View {
     private func valueRow(_ title: Text, symbol: String, value: String?) -> some View {
         Label {
             HStack(spacing: 0) {
-                title
+                title.layoutPriority(1)
                 Spacer(minLength: 10)
                 if let value {
                     // 样板最宽占整行 39%；32 是列表左右边距的估值。
