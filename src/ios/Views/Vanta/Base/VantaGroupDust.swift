@@ -195,7 +195,9 @@ final class VantaPanelMemory {
     func ink(for key: String, box: CGRect, marks: [CGRect]) -> [CGRect] {
         // 24pt 出血加 15pt 避让半径之外的文字碰不到这个框的丝。
         let reach = CGRect(origin: .zero, size: box.size).insetBy(dx: -39, dy: -39)
-        var kept = seen[key] ?? []
+        // A new box height moves the footer, so start over.
+        let slot = "\(key)|\(Int(box.height.rounded()))"
+        var kept = seen[slot] ?? []
         for mark in marks {
             let local = mark.offsetBy(dx: -box.minX, dy: -box.minY).integral
             guard local.intersects(reach) else { continue }
@@ -208,7 +210,7 @@ final class VantaPanelMemory {
             kept.append(local)
         }
         kept.sort { ($0.minY, $0.minX) < ($1.minY, $1.minX) }
-        seen[key] = kept
+        seen[slot] = kept
         return kept
     }
 }
