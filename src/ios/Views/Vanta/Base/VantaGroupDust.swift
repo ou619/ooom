@@ -115,8 +115,10 @@ private struct VantaStill<Content: View>: View {
     var body: some View {
         let full = "\(key)@\(scale)"
         Group {
-            if let shot, shot.key == full {
-                Image(uiImage: shot.image).padding(-pad)
+            // A cache hit shows the bitmap at once, even if this view was re-identified.
+            if let image = VantaStillCache.store.object(forKey: full as NSString)
+                ?? (shot?.key == full ? shot?.image : nil) {
+                Image(uiImage: image).padding(-pad)
             } else {
                 content
             }
