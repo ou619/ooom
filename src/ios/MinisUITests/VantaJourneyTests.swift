@@ -155,7 +155,9 @@ final class VantaJourneyTests: XCTestCase {
         tree.lifetime = .keepAlways
         add(tree)
         XCTAssertEqual(candidates.count, 1, "ambiguous navigation back button")
-        tap(barBack)
+        // Real touch at the center: AX can fail to resolve an activation
+        // point here. Callers still check that the page changed.
+        barBack.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
     }
     @MainActor private func capture(_ name: String) {
         let item = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
