@@ -4,10 +4,8 @@ extension View {
     /// Report only the first and last content rows. The strips are drawn once,
     /// above the whole list, by `vantaPanelOverlay()`, so cells can't clip them.
     func vantaPanelEnds(_ edges: Edge.Set, seed: Int, group: String? = nil) -> some View {
-        anchorPreference(key: VantaPanelEndsKey.self, value: .bounds) { anchor in
-            edges.isEmpty ? [] : [VantaPanelEnd(edges: edges, seed: seed, key: group ?? "\(seed)", bounds: anchor)]
-        }
-        .listRowBackground(VantaSettingsRowSurface(edges: edges))
+        modifier(VantaPanelEndsReport(edges: edges, seed: seed, group: group))
+            .listRowBackground(VantaSettingsRowSurface(edges: edges))
     }
 
     /// Apply once on each List or Form that uses `vantaPanelEnds`.
@@ -29,7 +27,7 @@ extension View {
             VantaPanelRecall { memory in
             GeometryReader { proxy in
                 let rows = ends.map {
-                    VantaPanelRow(edges: $0.edges, seed: $0.seed, key: $0.key, rect: proxy[$0.bounds])
+                    VantaPanelRow(edges: $0.edges, seed: $0.seed, key: $0.key, rect: proxy[$0.bounds], gap: $0.gap)
                 }
                 let groups = vantaPanelGroups(rows, width: proxy.size.width, memory: memory)
                 ZStack(alignment: .topLeading) {
@@ -37,12 +35,12 @@ extension View {
                         if row.edges.contains(.top) {
                             VantaPanelStrip(top: true, seed: row.seed, width: proxy.size.width)
                                 .equatable()
-                                .offset(y: row.rect.minY - 26.5)
+                                .offset(y: row.topEdge - 20)
                         }
                         if row.edges.contains(.bottom) {
                             VantaPanelStrip(top: false, seed: row.seed, width: proxy.size.width)
                                 .equatable()
-                                .offset(y: row.rect.maxY - 13.5)
+                                .offset(y: row.bottomEdge - 20)
                         }
                     }
                     ForEach(groups.indices, id: \.self) { i in
@@ -195,9 +193,9 @@ private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat, memory: V
     for row in rows.sorted(by: { $0.rect.minY < $1.rect.minY }) {
         if row.edges.contains(.top) { tops[row.key] = row }
         if row.edges.contains(.bottom) {
-            let end = row.rect.maxY + 6.5
+            let end = row.bottomEdge
             if let top = tops.removeValue(forKey: row.key) {
-                let y = top.rect.minY - 6.5
+                let y = top.topEdge
                 memory.heights[row.key] = end - y
                 add(row.seed, y, end - y)
             } else if let h = memory.heights[row.key] {
@@ -206,7 +204,7 @@ private func vantaPanelGroups(_ rows: [VantaPanelRow], width: CGFloat, memory: V
         }
     }
     for (key, top) in tops.sorted(by: { $0.key < $1.key }) {
-        if let h = memory.heights[key] { add(top.seed, top.rect.minY - 6.5, h) }
+        if let h = memory.heights[key] { add(top.seed, top.topEdge, h) }
     }
     return out
 }
@@ -216,6 +214,74 @@ private struct VantaPanelEnd {
     let seed: Int
     let key: String
     let bounds: Anchor<CGRect>
+    let gap: VantaCellGap
+}
+
+/// 行内容到格子上下真实边的距离；量到之前沿用原来的 6.5。
+private struct VantaCellGap: Equatable {
+    var top: CGFloat = 6.5
+    var bottom: CGFloat = 6.5
+}
+
+/// 只在排版时量一次边距，滚动不改变它。
+private struct VantaPanelEndsReport: ViewModifier {
+    let edges: Edge.Set
+    let seed: Int
+    let group: String?
+    // 不能标 private，否则成员初始化器在结构体外不可用。
+    @State var gap = VantaCellGap()
+
+    func body(content: Content) -> some View {
+        content
+            .background(VantaCellProbe { if $0 != gap { gap = $0 } })
+            .anchorPreference(key: VantaPanelEndsKey.self, value: .bounds) { anchor in
+                edges.isEmpty ? [] : [VantaPanelEnd(edges: edges, seed: seed, key: group ?? "\(seed)",
+                                                    bounds: anchor, gap: gap)]
+            }
+    }
+}
+
+private struct VantaCellProbe: UIViewRepresentable {
+    let report: (VantaCellGap) -> Void
+
+    func makeUIView(context: Context) -> VantaCellProbeView {
+        let view = VantaCellProbeView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: VantaCellProbeView, context: Context) {
+        view.report = report
+        view.setNeedsLayout()
+    }
+}
+
+private final class VantaCellProbeView: UIView {
+    var report: ((VantaCellGap) -> Void)?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        DispatchQueue.main.async { [weak self] in self?.measure() }
+    }
+
+    private func measure() {
+        guard window != nil else { return }
+        var next = superview
+        while let view = next, !(view is UICollectionViewCell || view is UITableViewCell) {
+            next = view.superview
+        }
+        guard let cell = next else { return }
+        let frame = convert(bounds, to: cell)
+        let top = (frame.minY * 2).rounded() / 2
+        let bottom = ((cell.bounds.height - frame.maxY) * 2).rounded() / 2
+        guard top >= 0, bottom >= 0 else { return }
+        report?(VantaCellGap(top: top, bottom: bottom))
+    }
 }
 
 private struct VantaPanelEndsKey: PreferenceKey {
@@ -231,6 +297,10 @@ private struct VantaPanelRow {
     let seed: Int
     let key: String
     let rect: CGRect
+    var gap = VantaCellGap()
+
+    var topEdge: CGFloat { rect.minY - gap.top }
+    var bottomEdge: CGFloat { rect.maxY + gap.bottom }
 }
 
 private struct VantaPanelEnds: View {
