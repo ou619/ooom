@@ -141,7 +141,7 @@ struct VantaSilkLattice {
             }
         }
         // 只有框外文字会让 shade 低于 silkShade。
-        let faded = shade.indices.filter { shade[$0] < silkShade[$0] }
+        let faded = shade == silkShade ? [] : shade.indices.filter { shade[$0] < silkShade[$0] }
         if veins.isEmpty || faded.isEmpty {
             fillVeins(context)
             return
