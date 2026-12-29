@@ -39,6 +39,19 @@ final class VantaJourneyTests: XCTestCase {
         tap(tools)
         show(browser)
         capture("tools")
+        // Artwork is 96x48: tap outside the old 71x30 box on all four sides.
+        let row = browser.frame
+        print("VANTA_SWITCH \(row)")
+        let centerX = row.width > 120 ? row.maxX - 35.5 : row.midX
+        let origin = app.coordinate(withNormalizedOffset: .zero)
+        for (dx, dy) in [(-42.0, 0.0), (42.0, 0.0), (0.0, -20.0), (0.0, 20.0)] {
+            let before = browser.value as? String
+            XCTAssertNotNil(before)
+            origin.withOffset(CGVector(dx: centerX + dx, dy: row.midY + dy)).tap()
+            let flipped = XCTNSPredicateExpectation(
+                predicate: NSPredicate(format: "value != %@", before ?? ""), object: browser)
+            XCTAssertEqual(XCTWaiter.wait(for: [flipped], timeout: 4), .completed, "switch edge \(dx),\(dy)")
+        }
         back(app)
         show(providers)
         XCTAssertTrue(browser.waitForNonExistence(timeout: 6))
