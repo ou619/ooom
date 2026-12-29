@@ -98,6 +98,13 @@ struct VantaSilkLattice {
         return Double(h ^ (h >> 16)) / 4294967296
     }
 
+    /// paint 的逐格噪声表：只随格子序号变，与画布尺寸、字体、颜色、倍率无关。超出表长时现算。
+    private static let tableCount = 32_768
+    private static let grains: [Double] = (0..<tableCount).map { VantaSilkLattice.noise($0 + 175) }
+    private static let picks: [UInt8] = (0..<tableCount).map {
+        UInt8(Int(VantaSilkLattice.noise($0 + 93618) * Double(VantaSilkLattice.alphabet.count)))
+    }
+
     func paint(in context: GraphicsContext, time: Double, level: Double = 1) {
         let font = Font.system(size: 7.9, weight: .semibold, design: .monospaced)
         let ink = VantaPalette.rgb(242, 244, 246)
@@ -106,14 +113,15 @@ struct VantaSilkLattice {
         }
         // One context copy for all glyphs; opacity is set per glyph.
         var pen = context
+        let grains = Self.grains, picks = Self.picks
         for i in cells.indices where cells[i] > 0 {
             let x = Double(i % cols) * Self.dx
             let y = Double(i / cols) * Self.dy
-            let grain = Self.noise(i + 175)
+            let grain = i < grains.count ? grains[i] : Self.noise(i + 175)
             let wave = 0.88 + 0.12 * sin(x * 0.038 + y * 0.013 - time)
             let alpha = cells[i] * level * (0.34 + 0.74 * grain) * wave * (shade.isEmpty ? 1 : shade[i])
             if alpha <= 0.047 { continue }
-            let pick = Int(Self.noise(i + 93618) * Double(marks.count))
+            let pick = i < picks.count ? Int(picks[i]) : Int(Self.noise(i + 93618) * Double(marks.count))
             pen.opacity = min(0.94, alpha * 0.90)
             pen.draw(marks[pick], at: CGPoint(x: x + 2.4, y: y + 3.4), anchor: .center)
         }
