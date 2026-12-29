@@ -464,7 +464,7 @@ struct VantaGripStrands: View {
             let global = proxy.frame(in: .global)
             let box = CGRect(x: margin, y: margin, width: proxy.size.width, height: proxy.size.height)
             TimelineView(.animation(minimumInterval: 1.0 / 30,
-                                    paused: reduceMotion || !visible || scenePhase != .active)) { timeline in
+                                    paused: reduceMotion || !visible || scenePhase != .active || VantaBench.off("composer"))) { timeline in
                 Canvas { context, size in
                     engine.holes = holes.map { $0.offsetBy(dx: margin, dy: margin) }
                     engine.render(context, size: size, box: box, global: global,

@@ -18,7 +18,7 @@ struct VantaReplyRim: View {
 
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 20,
-                                paused: reduceMotion || !visible || scenePhase != .active)) { timeline in
+                                paused: reduceMotion || !visible || scenePhase != .active || VantaBench.off("reply"))) { timeline in
             Canvas { context, size in
                 let time: Double = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate * 0.66
                 let field = VantaGlyphField(size: size)
@@ -122,7 +122,7 @@ struct VantaEmbrace: View {
             Canvas { context, size in
                 var grid = VantaSilkLattice(size: size)
                 grid.protect(holes.map { $0.offsetBy(dx: Self.pad, dy: Self.pad) })
-                draw(&grid, global: global)
+                if !VantaBench.off("embrace") { draw(&grid, global: global) }
                 grid.paint(in: context, time: 0)
             }
             .padding(-Self.pad)

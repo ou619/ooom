@@ -56,3 +56,15 @@ final class VantaGlyphField {
         }
     }
 }
+
+/// Test-only switches for frame-rate runs. Release builds always return false.
+enum VantaBench {
+    static func off(_ layer: String) -> Bool {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        return args.contains("--vanta-off-\(layer)") || args.contains("--vanta-off-all")
+        #else
+        return false
+        #endif
+    }
+}

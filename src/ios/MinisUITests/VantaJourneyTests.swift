@@ -104,20 +104,24 @@ final class VantaJourneyTests: XCTestCase {
         sampleChatScroll(app)
     }
 
-    /// Log only: scroll the card chat and print the frame counter.
+    /// Log only: scroll the card chat once per switched-off layer.
     @MainActor private func sampleChatScroll(_ app: XCUIApplication) {
-        app.terminate()
-        app.launch()
-        dismissSystemAlert()
-        tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "V6 Cards")).firstMatch)
-        show(app.textViews["composerTextView"].firstMatch)
-        for _ in 0..<6 {
-            app.swipeDown(velocity: .fast)
-            app.swipeUp(velocity: .fast)
+        let base = app.launchArguments
+        for name in ["none", "cards", "reply", "composer", "embrace", "all"] {
+            app.terminate()
+            app.launchArguments = base + ["--vanta-off-\(name)"]
+            app.launch()
+            dismissSystemAlert()
+            tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "V6 Cards")).firstMatch)
+            show(app.textViews["composerTextView"].firstMatch)
+            for _ in 0..<6 {
+                app.swipeDown(velocity: .fast)
+                app.swipeUp(velocity: .fast)
+            }
+            let probe = app.staticTexts["fpsData"].firstMatch
+            let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
+            print("VANTA_FPS page=chat off=\(name) \(reading)")
         }
-        let probe = app.staticTexts["fpsData"].firstMatch
-        let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
-        print("VANTA_FPS page=chat \(reading)")
     }
 
     /// Log only: settings scroll with the panel layer on and off, two rounds each.
