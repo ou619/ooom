@@ -78,6 +78,8 @@ final class VantaGripEngine {
     private var recent: [CGPoint] = []
     private var lastTap: (limb: VantaLimb, point: CGPoint, time: Double)?
     private var traces: [(limb: VantaLimb, point: CGPoint)] = []
+    /// Called when a tap moves a strand.
+    var boost: (() -> Void)?
     var holes: [CGRect] = []
 
     static func noise(_ n: Int) -> Double {
@@ -115,6 +117,7 @@ final class VantaGripEngine {
         }
         guard let limb = best, reach(limb, touch: point) else { return }
         lastTap = (limb, point, now)
+        boost?()
     }
 
     private func cancel() {
@@ -453,6 +456,8 @@ struct VantaGripStrands: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var engine = VantaGripEngine()
+    @State private var boosts = 0
+    @State private var fast = false
     private let holes: [CGRect]
 
     init(holes: [CGRect] = []) { self.holes = holes }
@@ -463,7 +468,7 @@ struct VantaGripStrands: View {
             let margin = VantaGripEngine.margin
             let global = proxy.frame(in: .global)
             let box = CGRect(x: margin, y: margin, width: proxy.size.width, height: proxy.size.height)
-            TimelineView(.animation(minimumInterval: 1.0 / 30,
+            TimelineView(.animation(minimumInterval: fast ? 1.0 / 30 : 0.055,
                                     paused: reduceMotion || !visible || scenePhase != .active || VantaBench.off("composer"))) { timeline in
                 Canvas { context, size in
                     engine.holes = holes.map { $0.offsetBy(dx: margin, dy: margin) }
@@ -478,6 +483,13 @@ struct VantaGripStrands: View {
         .allowsHitTesting(false)
         .accessibilityHidden(true)
         .onAppear { visible = true }
-        .onDisappear { visible = false }
+        .onDisappear { visible = false; engine.boost = nil }
+        .task(id: boosts) {
+            engine.boost = { boosts += 1 }
+            guard boosts > 0 else { return }
+            fast = true
+            try? await Task.sleep(nanoseconds: 1_600_000_000)
+            if !Task.isCancelled { fast = false }
+        }
     }
 }
