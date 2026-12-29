@@ -45,6 +45,22 @@ private enum SettingsDestination: Hashable {
     case mcpServerDetail(serverId: String)
 }
 
+/// 设置行右侧小字：14pt、等宽数字、#a6a8aa、单行省略。
+private struct SettingsRowValue: View {
+    let text: String
+    let maxWidth: CGFloat
+    @ScaledMetric(relativeTo: .subheadline) private var size: CGFloat = 14
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(.system(size: size).monospacedDigit())
+            .foregroundStyle(VantaPalette.rgb(166, 168, 170))
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .frame(maxWidth: maxWidth, alignment: .trailing)
+    }
+}
+
 struct SettingsSheet: View {
     @Binding var showTerminal: Bool
     @AppStorage("appearanceMode") private var appearanceMode: Int = 0
@@ -52,6 +68,13 @@ struct SettingsSheet: View {
     @ObservedObject private var deepLink = DeepLinkCoordinator.shared
     @State private var navPath = NavigationPath()
     @State private var showFeedbackDialog = false
+    // 设置页右侧小字的数据源（样板 VANTA-chart.html 1805 至 1814 行）。
+    @ObservedObject private var envVars = EnvVarStore.shared
+    @ObservedObject private var skillStore = SkillStore.shared
+    @AppStorage(AgentToolSwitch.browser.key) private var browserEnabled: Bool = AgentToolSwitch.browser.defaultValue
+    @AppStorage(UserAskSettings.enabledKey) private var userAskEnabled: Bool = UserAskSettings.defaultEnabled
+    @State private var soulName = ""
+    @State private var listWidth: CGFloat = 0
 
     var body: some View {
         NavigationStack(path: $navPath) {
@@ -90,11 +113,7 @@ struct SettingsSheet: View {
                     NavigationLink {
                         AppearanceSettingsView()
                     } label: {
-                        Label {
-                            Text("Appearance")
-                        } icon: {
-                            VantaSettingsGlyph(symbol: "paintbrush.fill")
-                        }
+                        valueRow(Text("Appearance"), symbol: "paintbrush.fill", value: "潜流")
                     }
                     .vantaPanelEnds(.vertical, seed: 2)
                 }
@@ -105,11 +124,7 @@ struct SettingsSheet: View {
                     NavigationLink {
                         ToolsSettingsView()
                     } label: {
-                        Label {
-                            Text(AppLocalized("Agent Tools"))
-                        } icon: {
-                            VantaSettingsGlyph(symbol: "wrench.and.screwdriver.fill")
-                        }
+                        valueRow(Text(AppLocalized("Agent Tools")), symbol: "wrench.and.screwdriver.fill", value: toolsValue)
                     }
                     .accessibilityIdentifier("vanta.settings.tools")
                     .vantaPanelEnds(.top, seed: 3)
@@ -128,20 +143,12 @@ struct SettingsSheet: View {
                     NavigationLink {
                         SkillsManagementView()
                     } label: {
-                        Label {
-                            Text("Skills")
-                        } icon: {
-                            VantaSettingsGlyph(symbol: "puzzlepiece.extension")
-                        }
+                        valueRow(Text("Skills"), symbol: "puzzlepiece.extension", value: skillsValue)
                     }
                     NavigationLink {
                         SoulSettingsView()
                     } label: {
-                        Label {
-                            Text("Soul")
-                        } icon: {
-                            VantaSettingsGlyph(symbol: "sparkles")
-                        }
+                        valueRow(Text("Soul"), symbol: "sparkles", value: soulName)
                     }
                     NavigationLink {
                         MemoryManagementView()
@@ -164,11 +171,7 @@ struct SettingsSheet: View {
                     NavigationLink {
                         EnvironmentVariablesView()
                     } label: {
-                        Label {
-                            Text("Environment Variables")
-                        } icon: {
-                            VantaSettingsGlyph(symbol: "terminal")
-                        }
+                        valueRow(Text("Environment Variables"), symbol: "terminal", value: envVarValue)
                     }
                     .vantaPanelEnds(.bottom, seed: 3)
                 }
@@ -455,6 +458,19 @@ struct SettingsSheet: View {
             .onChange(of: deepLink.pendingSettingsTarget) { _ in
                 applyPendingDeepLink()
             }
+            // 右侧小字：Soul 名称随改名、首次解锁刷新；量列表宽度给小字限宽。
+            .onAppear { reloadSoulName() }
+            .onReceive(NotificationCenter.default.publisher(for: .soulMdChanged).receive(on: RunLoop.main)) { _ in
+                reloadSoulName()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: AppLifecycle.protectedDataDidBecomeAvailable).receive(on: RunLoop.main)) { _ in
+                reloadSoulName()
+            }
+            .background(GeometryReader { geo in
+                Color.clear
+                    .onAppear { listWidth = geo.size.width }
+                    .onChange(of: geo.size.width) { listWidth = $0 }
+            })
         }
         // V6 呼吸开关：挂在 NavigationStack 外层，子页面一起生效。
         .toggleStyle(VantaBreathToggleStyle())
@@ -463,6 +479,42 @@ struct SettingsSheet: View {
         .settingsLayoutDirection()
         .preferredColorScheme(.dark)
         .appFontScale()
+    }
+
+    private func reloadSoulName() {
+        let name = (SoulStore.load()?.metadata.name ?? "")
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        soulName = name.isEmpty ? SoulMetadata.default.name : name
+    }
+
+    /// nil = 受保护数据还没读到，不显示（避免误报 0）。
+    private var envVarValue: String? {
+        envVars.waitingForProtectedData ? nil : "\(envVars.entries.count)"
+    }
+
+    private var skillsValue: String? {
+        let skills = skillStore.skills
+        if skills.isEmpty && !ProtectedDataGate.isAvailable { return nil }
+        return "\(skills.filter(\.isEnabled).count) / \(skills.count)"
+    }
+
+    private var toolsValue: String {
+        "\([browserEnabled, userAskEnabled].filter { $0 }.count) / 2"
+    }
+
+    private func valueRow(_ title: Text, symbol: String, value: String?) -> some View {
+        Label {
+            HStack(spacing: 0) {
+                title
+                Spacer(minLength: 10)
+                if let value {
+                    // 样板最宽占整行 39%；32 是列表左右边距的估值。
+                    SettingsRowValue(text: value, maxWidth: max(0, listWidth - 32) * 0.39)
+                }
+            }
+        } icon: {
+            VantaSettingsGlyph(symbol: symbol)
+        }
     }
 
     private func settingsRow(_ title: LocalizedStringKey, symbol: String) -> some View {

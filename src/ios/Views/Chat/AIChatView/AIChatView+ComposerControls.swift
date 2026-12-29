@@ -36,7 +36,8 @@ extension AIChatView {
             .frame(width: 34, height: 34)
             .accessibilityLabel(Text("Add attachment", comment: "VoiceOver label for the attachment button"))
             .background(VantaControlDisc())
-            .contentShape(Circle())
+            // 34pt 外观不变，热区每边外扩 5pt 到 44pt（行内间距 12pt，不重叠）。
+            .contentShape(Circle().inset(by: -5))
 
         if #available(iOS 17, *) {
             Menu {
@@ -259,7 +260,7 @@ extension AIChatView {
                 .foregroundStyle(Color(white: 0.933))
                 .frame(width: 34, height: 34)
                 .background(VantaControlDisc())
-                .contentShape(Circle())
+                .contentShape(Circle().inset(by: -5))
         }
     }
 

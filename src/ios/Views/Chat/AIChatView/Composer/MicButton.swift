@@ -55,7 +55,7 @@ struct MicButton: View {
             .background(VantaControlDisc())
             .clipShape(Circle())
             .scaleEffect(micPressed ? 0.9 : 1.0)
-            .contentShape(Circle())
+            .contentShape(Circle().inset(by: -5))
             .gesture(
                 DragGesture(minimumDistance: 0)
                     .onChanged { value in
@@ -81,10 +81,11 @@ struct MicButton: View {
                 : Text("Voice input", comment: "Mic button opens voice panel"))
     }
 
-    /// Whether a point (in the button's local space) is within the visible circle.
+    /// Whether a point (in the button's local space) is within the 44pt hit circle.
     private static func isInside(_ p: CGPoint) -> Bool {
-        let r = diameter / 2
-        let dx = p.x - r, dy = p.y - r
+        let center = diameter / 2
+        let r = center + 5
+        let dx = p.x - center, dy = p.y - center
         return (dx * dx + dy * dy) <= r * r
     }
 }

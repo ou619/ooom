@@ -12,6 +12,7 @@ struct VantaSendGlyph: View {
             .fill(LinearGradient(stops: stops, startPoint: .topLeading, endPoint: .bottomTrailing))
             .frame(width: 34, height: 34)
             .overlay { mark }
+            .contentShape(Circle().inset(by: -5))
             .shadow(color: Color.white.opacity(enabled && !halt ? 0.13 : 0), radius: 8, x: 0, y: 1)
     }
 
