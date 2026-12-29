@@ -278,7 +278,7 @@ private struct VantaSheetRim: View {
                 guard size.width > 80, size.height > 80 else { return }
                 var grid = VantaSilkLattice(size: size)
                 VantaWindowRim.edge(&grid, Double(size.width) - 6, Double(size.height) - 19,
-                                    radius: 18, side: 1, inset: 3, top: 16)
+                                    radius: 34, side: 1, inset: 3, top: 16)
                 grid.paint(in: context, time: 0)
             }
             // 两角分开给外侧余量：顶上 16，底下 3。

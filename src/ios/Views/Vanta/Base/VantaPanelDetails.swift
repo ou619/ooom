@@ -36,13 +36,90 @@ struct VantaSettingsRowSurface: View {
         let top: CGFloat = edges.contains(.top) ? 22 : 0
         let bottom: CGFloat = edges.contains(.bottom) ? 22 : 0
         VantaPalette.rgb(20, 21, 22)
+            .overlay { VantaGroupSheen() }
             .overlay(alignment: .leading) { Color.white.opacity(0.07).frame(width: 1) }
             .overlay(alignment: .trailing) { Color.white.opacity(0.07).frame(width: 1) }
+            .overlay(alignment: .top) {
+                // 样板 1040 行：inset 0 1px 0 #ffffff0a，只在整组框首行。
+                if top > 0 { Color.white.opacity(10.0 / 255).frame(height: 1) }
+            }
             .overlay { VantaGroupDust() }
             .clipShape(UnevenRoundedRectangle(cornerRadii: RectangleCornerRadii(
                 topLeading: top, bottomLeading: bottom, bottomTrailing: bottom, topTrailing: top)))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
+    }
+}
+
+/// 样板 1040 行的 125 度淡渐变。按整组框铺，各行只画落在自己身上的那一段。
+private struct VantaGroupSheen: View {
+    /// 整组框，本行局部坐标。
+    @State private var group: CGRect?
+
+    var body: some View {
+        GeometryReader { proxy in
+            if let box = group, proxy.size.width > 0, proxy.size.height > 0 {
+                // CSS 125deg：方向 (0.8192, 0.5736)。
+                let x: CGFloat = 0.8192
+                let y: CGFloat = 0.5736
+                let half = (box.width * x + box.height * y) / 2
+                LinearGradient(
+                    stops: [.init(color: .white.opacity(7.0 / 255), location: 0),
+                            .init(color: .white.opacity(0), location: 0.54)],
+                    startPoint: UnitPoint(x: (box.midX - x * half) / proxy.size.width,
+                                          y: (box.midY - y * half) / proxy.size.height),
+                    endPoint: UnitPoint(x: (box.midX + x * half) / proxy.size.width,
+                                        y: (box.midY + y * half) / proxy.size.height))
+            }
+        }
+        .background(VantaSectionProbe { if $0 != group { group = $0 } })
+    }
+}
+
+private struct VantaSectionProbe: UIViewRepresentable {
+    let report: (CGRect) -> Void
+
+    func makeUIView(context: Context) -> VantaSectionProbeView {
+        let view = VantaSectionProbeView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ view: VantaSectionProbeView, context: Context) {
+        view.report = report
+        view.setNeedsLayout()
+    }
+}
+
+private final class VantaSectionProbeView: UIView {
+    var report: ((CGRect) -> Void)?
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        setNeedsLayout()
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        DispatchQueue.main.async { [weak self] in self?.measure() }
+    }
+
+    private func measure() {
+        guard window != nil else { return }
+        var cell: UICollectionViewCell?
+        var next = superview
+        while let view = next, !(view is UICollectionView) {
+            if let found = view as? UICollectionViewCell { cell = found }
+            next = view.superview
+        }
+        guard let list = next as? UICollectionView, let cell,
+              let path = list.indexPath(for: cell) else { return }
+        let count = list.numberOfItems(inSection: path.section)
+        guard count > 0,
+              let first = list.layoutAttributesForItem(at: IndexPath(item: 0, section: path.section)),
+              let last = list.layoutAttributesForItem(at: IndexPath(item: count - 1, section: path.section))
+        else { return }
+        report?(convert(first.frame.union(last.frame), from: list))
     }
 }
 
