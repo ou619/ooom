@@ -1,5 +1,32 @@
 import SwiftUI
 
+/// 读这格在窗口里的实时位置；UIKit 滚动时 SwiftUI 的 frame(in: .global) 不保证刷新。
+private final class VantaCellSpot {
+    weak var view: UIView?
+
+    /// 本格坐标里要画的纵向范围（可见区上下各多一屏）；拿不到位置时为 nil，整格照画。
+    @MainActor func band() -> ClosedRange<Double>? {
+        guard let view, let window = view.window else { return nil }
+        let top = Double(view.convert(view.bounds, to: nil).minY)
+        let screen = Double(window.bounds.height)
+        return (-top - screen)...(-top + 2 * screen)
+    }
+}
+
+private struct VantaCellProbe: UIViewRepresentable {
+    let spot: VantaCellSpot
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        view.isUserInteractionEnabled = false
+        view.isAccessibilityElement = false
+        spot.view = view
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) { spot.view = view }
+}
+
 /// V6 filmRim 的分格版：一条回复由多个单元格拼成，每格只画自己那段边。
 struct VantaReplyRim: View {
     enum Part { case top, middle, bottom, whole }
@@ -16,16 +43,21 @@ struct VantaReplyRim: View {
         self.seed = Double(id.uuid.0) / 16.0
     }
 
+    @State private var spot = VantaCellSpot()
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 20,
-                                paused: reduceMotion || !visible || scenePhase != .active || VantaBench.off("reply"))) { timeline in
+        let paused = reduceMotion || !visible || scenePhase != .active || VantaBench.off("reply")
+        TimelineView(.animation(minimumInterval: 1.0 / 20, paused: paused)) { timeline in
+            // 暂停时不会重画，只画一部分会在滚动后缺丝。
+            let band = paused ? nil : spot.band()
             Canvas(rendersAsynchronously: true) { context, size in
                 let time: Double = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate * 0.66
                 let field = VantaGlyphField(size: size)
-                draw(field, size: size, time: time)
+                draw(field, size: size, time: time, band: band)
                 field.paint(context, time: time)
             }
         }
+        .background(VantaCellProbe(spot: spot))
         .onAppear { visible = true }
         .onDisappear { visible = false }
         .allowsHitTesting(false)
@@ -76,10 +108,11 @@ struct VantaReplyRim: View {
         VantaSilkLattice.noise(n)
     }
 
-    private func draw(_ field: VantaGlyphField, size: CGSize, time: Double) {
+    private func draw(_ field: VantaGlyphField, size: CGSize, time: Double, band: ClosedRange<Double>?) {
         guard size.width > 40, size.height > 0 else { return }
         let phi: Double = seed * 9.4
         for (i, p) in knots(size).enumerated() {
+            if let band, !band.contains(p.y) { continue }
             let s: Double = Double(i) * 6.1
             let phase: Double = phi + s * 0.043
             let inner: Double = 0.81 * sin(0.092 * s + seed) + 0.27 * sin(time * 0.67 + phase)
