@@ -160,21 +160,24 @@ struct VantaSilkLattice {
 
     private func addRibbon(_ path: inout Path, _ vein: [SIMD3<Double>?],
                            _ start: Int, _ end: Int, _ side: Int) {
-        for s in 0..<2 {
-            for j in start..<end {
-                let k = s == 1 ? end - 1 - j + start : j
-                guard let p = vein[k],
-                      let a = vein[max(start, k - 1)],
-                      let b = vein[min(end - 1, k + 1)] else { continue }
-                let u = b.x - a.x, v = b.y - a.y
-                let edge = min(1, Double(k - start) / 4, Double(end - k - 1) / 4)
-                let offset = side == 1 ? 3.7 * sin(Double(k) * 0.09) * p.z : 0
-                let half = (s == 1 ? -1.0 : 1.0) * p.z * edge * (side == 1 ? 0.42 : 1.12)
-                let d = (offset + half) / max(0.1, hypot(u, v))
-                let point = CGPoint(x: p.x - v * d, y: p.y + u * d)
-                if j == start && s == 0 { path.move(to: point) } else { path.addLine(to: point) }
-            }
+        // 去程和回程共用同一组 sin、hypot，每个节点只算一次。
+        var back: [CGPoint] = []
+        back.reserveCapacity(end - start)
+        for k in start..<end {
+            guard let p = vein[k],
+                  let a = vein[max(start, k - 1)],
+                  let b = vein[min(end - 1, k + 1)] else { continue }
+            let u = b.x - a.x, v = b.y - a.y
+            let edge = min(1, Double(k - start) / 4, Double(end - k - 1) / 4)
+            let offset = side == 1 ? 3.7 * sin(Double(k) * 0.09) * p.z : 0
+            let half = p.z * edge * (side == 1 ? 0.42 : 1.12)
+            let length = max(0.1, hypot(u, v))
+            let d = (offset + half) / length, e = (offset - half) / length
+            let point = CGPoint(x: p.x - v * d, y: p.y + u * d)
+            if k == start { path.move(to: point) } else { path.addLine(to: point) }
+            back.append(CGPoint(x: p.x - v * e, y: p.y + u * e))
         }
+        for point in back.reversed() { path.addLine(to: point) }
         path.closeSubpath()
     }
 }
