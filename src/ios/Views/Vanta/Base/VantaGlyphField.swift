@@ -6,23 +6,30 @@ import UIKit
 final class VantaGlyphField {
     private let cols: Int
     private let rows: Int
+    /// 只画整格里的一条竖带时：本画布第一列在整格里的列号，以及整格总列数。
+    private let firstCol: Int
+    private let fullCols: Int
     private var cells: [Double]
     var spines: [[SIMD3<Double>]] = []
 
-    init(size: CGSize) {
-        cols = max(0, Int(ceil(Double(size.width) / VantaSilkLattice.dx)))
+    init(size: CGSize, firstCol: Int = 0, fullCols: Int? = nil) {
+        let width = max(0, Int(ceil(Double(size.width) / VantaSilkLattice.dx)))
+        cols = width
         rows = max(0, Int(ceil(Double(size.height) / VantaSilkLattice.dy)))
+        self.firstCol = firstCol
+        self.fullCols = fullCols ?? width
         cells = Array(repeating: 0, count: cols * rows)
     }
 
+    /// x、y 一律用整格坐标。
     func stamp(x: Double, y: Double, radius: Double, light: Double) {
         guard radius > 0 else { return }
         let u: Double = x / VantaSilkLattice.dx - 0.5
         let v: Double = y / VantaSilkLattice.dy - 0.5
         let top = max(0, Int(ceil(v - radius)))
         let bottom = min(rows - 1, Int(floor(v + radius)))
-        let left = max(0, Int(ceil(u - radius)))
-        let right = min(cols - 1, Int(floor(u + radius)))
+        let left = max(firstCol, Int(ceil(u - radius)))
+        let right = min(firstCol + cols - 1, Int(floor(u + radius)))
         guard top <= bottom, left <= right else { return }
         for j in top...bottom {
             for k in left...right {
@@ -30,7 +37,7 @@ final class VantaGlyphField {
                 let dv: Double = v - Double(j)
                 let d: Double = (du * du + dv * dv) / (radius * radius)
                 let value: Double = (1 - d) * light
-                let i = j * cols + k
+                let i = j * cols + k - firstCol
                 if d < 1 && value > cells[i] { cells[i] = value }
             }
         }
@@ -58,17 +65,22 @@ final class VantaGlyphField {
         // One path per opacity step, so a frame costs at most 24 fills.
         let steps = 24
         var batches = [Path](repeating: Path(), count: steps)
+        let originX: Double = Double(firstCol) * VantaSilkLattice.dx
         for i in cells.indices where cells[i] > 0 {
-            let x: Double = Double(i % cols) * VantaSilkLattice.dx
-            let y: Double = Double(i / cols) * VantaSilkLattice.dy
-            let n: Double = VantaSilkLattice.noise(i + 175)
+            let row = i / cols
+            let col = i % cols + firstCol
+            // 整格序号和坐标：窄画布与整格画布选字、浓淡、波动一致。
+            let full = row * fullCols + col
+            let x: Double = Double(col) * VantaSilkLattice.dx
+            let y: Double = Double(row) * VantaSilkLattice.dy
+            let n: Double = VantaSilkLattice.noise(full + 175)
             let wave: Double = 0.88 + 0.12 * sin(x * 0.038 + y * 0.013 - time)
             let alpha: Double = cells[i] * (0.34 + 0.74 * n) * wave
             if alpha <= 0.047 { continue }
-            let pick = min(glyphs.count - 1, Int(VantaSilkLattice.noise(i + 93618) * Double(glyphs.count)))
+            let pick = min(glyphs.count - 1, Int(VantaSilkLattice.noise(full + 93618) * Double(glyphs.count)))
             let level: Double = min(0.94, alpha * 0.9)
             let bin = min(steps - 1, max(0, Int(level / 0.94 * Double(steps))))
-            batches[bin].addPath(glyphs[pick], transform: CGAffineTransform(translationX: CGFloat(x + 2.5), y: CGFloat(y + 3.5)))
+            batches[bin].addPath(glyphs[pick], transform: CGAffineTransform(translationX: CGFloat(x - originX + 2.5), y: CGFloat(y + 3.5)))
         }
         for (bin, path) in batches.enumerated() where !path.isEmpty {
             let level: Double = (Double(bin) + 0.5) / Double(steps) * 0.94

@@ -50,11 +50,15 @@ struct VantaReplyRim: View {
         TimelineView(.animation(minimumInterval: 1.0 / 20, paused: paused)) { timeline in
             // 暂停时不会重画，只画一部分会在滚动后缺丝。
             let band = paused ? nil : spot.band()
-            Canvas(rendersAsynchronously: true) { context, size in
-                let time: Double = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate * 0.66
-                let field = VantaGlyphField(size: size)
-                draw(field, size: size, time: time, band: band)
-                field.paint(context, time: time)
+            let time: Double = reduceMotion ? 0 : timeline.date.timeIntervalSinceReferenceDate * 0.66
+            if part == .middle {
+                middleStrips(time: time, band: band)
+            } else {
+                Canvas(rendersAsynchronously: true) { context, size in
+                    let field = VantaGlyphField(size: size)
+                    draw(field, size: size, time: time, band: band)
+                    field.paint(context, time: time)
+                }
             }
         }
         .background(VantaCellProbe(spot: spot))
@@ -62,6 +66,35 @@ struct VantaReplyRim: View {
         .onDisappear { visible = false }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+    }
+
+    /// 中段格子只有左右两道边：画两条窄画布，节点、选字和浓淡仍按整格算。
+    private func middleStrips(time: Double, band: ClosedRange<Double>?) -> some View {
+        GeometryReader { proxy in
+            let full = proxy.size
+            let dx: Double = VantaSilkLattice.dx
+            let fullCols = max(0, Int(ceil(Double(full.width) / dx)))
+            // 右条起点对齐整格字格。
+            let rightCol = max(0, Int(floor((Double(full.width) - 48) / dx)))
+            let rightX = CGFloat(Double(rightCol) * dx)
+            ZStack(alignment: .topLeading) {
+                strip(full: full, width: min(50, full.width), firstCol: 0, fullCols: fullCols,
+                      side: -1, time: time, band: band)
+                strip(full: full, width: max(0, full.width - rightX), firstCol: rightCol, fullCols: fullCols,
+                      side: 1, time: time, band: band)
+                    .offset(x: rightX)
+            }
+        }
+    }
+
+    private func strip(full: CGSize, width: CGFloat, firstCol: Int, fullCols: Int, side: Double,
+                       time: Double, band: ClosedRange<Double>?) -> some View {
+        Canvas(rendersAsynchronously: true) { context, size in
+            let field = VantaGlyphField(size: size, firstCol: firstCol, fullCols: fullCols)
+            draw(field, size: full, time: time, band: band, side: side)
+            field.paint(context, time: time)
+        }
+        .frame(width: width, height: full.height)
     }
 
     private func knots(_ size: CGSize) -> [Knot] {
@@ -108,11 +141,14 @@ struct VantaReplyRim: View {
         VantaSilkLattice.noise(n)
     }
 
-    private func draw(_ field: VantaGlyphField, size: CGSize, time: Double, band: ClosedRange<Double>?) {
+    private func draw(_ field: VantaGlyphField, size: CGSize, time: Double, band: ClosedRange<Double>?,
+                      side: Double? = nil) {
         guard size.width > 40, size.height > 0 else { return }
         let phi: Double = seed * 9.4
         for (i, p) in knots(size).enumerated() {
             if let band, !band.contains(p.y) { continue }
+            // 中段格子左右分画：只跳过另一侧，序号 i 不变，噪声与原来一致。
+            if let side, p.nx != side { continue }
             let s: Double = Double(i) * 6.1
             let phase: Double = phi + s * 0.043
             let inner: Double = 0.81 * sin(0.092 * s + seed) + 0.27 * sin(time * 0.67 + phase)
