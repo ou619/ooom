@@ -125,17 +125,35 @@ struct VantaSilkLattice {
             pen.opacity = min(0.94, alpha * 0.90)
             pen.draw(marks[pick], at: CGPoint(x: x + 2.4, y: y + 3.4), anchor: .center)
         }
-        for vein in veins {
-            for side in 0..<2 {
-                var path = Path()
-                var start = 0
-                for i in 0...vein.count {
-                    if i < vein.count && vein[i] != nil { continue }
-                    if i - start > 3 { addRibbon(&path, vein, start, i, side) }
-                    start = i + 1
+        func fillVeins(_ target: GraphicsContext) {
+            for vein in veins {
+                for side in 0..<2 {
+                    var path = Path()
+                    var start = 0
+                    for i in 0...vein.count {
+                        if i < vein.count && vein[i] != nil { continue }
+                        if i - start > 3 { addRibbon(&path, vein, start, i, side) }
+                        start = i + 1
+                    }
+                    let alpha = (side == 1 ? 0.42 : 0.61) * level
+                    target.fill(path, with: .color(VantaPalette.rgb(235, 237, 242, alpha)))
                 }
-                let alpha = (side == 1 ? 0.42 : 0.61) * level
-                context.fill(path, with: .color(VantaPalette.rgb(235, 237, 242, alpha)))
+            }
+        }
+        // 只有框外文字会让 shade 低于 silkShade。
+        let faded = shade.indices.filter { shade[$0] < silkShade[$0] }
+        if veins.isEmpty || faded.isEmpty {
+            fillVeins(context)
+            return
+        }
+        // 单独一层：擦淡只作用于细丝，不碰字符和底下内容。
+        context.drawLayer { layer in
+            fillVeins(layer)
+            layer.blendMode = .destinationOut
+            for i in faded {
+                let cell = CGRect(x: Double(i % cols) * Self.dx, y: Double(i / cols) * Self.dy,
+                                  width: Self.dx, height: Self.dy)
+                layer.fill(Path(cell), with: .color(.black.opacity(1 - shade[i] / silkShade[i])))
             }
         }
     }
