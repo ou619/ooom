@@ -51,7 +51,7 @@ extension CollectionViewMessageListV3.Coordinator {
                 if ms >= 2, ScrollMetricsRecorder.shared.isEnabled {
                     ScrollMetricsRecorder.shared.record(kind: "cfg", idx: indexPath.item, a: ms,
                         b: Double(cell.bounds.height), src: scrollMode == .autoScrolling ? "auto" : "browse",
-                        note: String(String(describing: item).prefix(80)))
+                        note: Self.cellNote(for: item))
                 }
             }
             #endif

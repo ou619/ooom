@@ -119,10 +119,38 @@ extension CollectionViewMessageListV3.Coordinator {
             case .assistantBlock(let mid, let bid):
                 guard let b = msg(mid)?.blocks.first(where: { $0.id == bid }) else { return "b#?" }
                 let c = b.content
-                return "b#\(digest(c))#\(c.count)#\(b.kind)"
+                return "b#\(digest(c))#\(c.count)#\(Self.kindCode(b.kind))"
             case .toolGroup(let mid, let first):
                 let c = msg(mid)?.blocks.first(where: { $0.id == first })?.content ?? ""
                 return "g#\(digest(c))"
+            }
+        }
+
+        static func cellNote(for item: MessageListItem) -> String {
+            let m = String(item.messageId.uuidString.prefix(8))
+            switch item {
+            case .wholeMessage: return "w:\(m)"
+            case .assistantHeader: return "h:\(m)"
+            case .assistantBlock(_, let b): return "b:\(m):\(b.uuidString.prefix(8))"
+            case .assistantFooter: return "f:\(m)"
+            case .toolGroup(_, let b): return "g:\(m):\(b.uuidString.prefix(8))"
+            }
+        }
+
+        static func kindCode(_ kind: AssistantBlockKind) -> String {
+            switch kind {
+            case .text: return "text"
+            case .thinking: return "think"
+            case .shellTool: return "shell"
+            case .fileReadTool: return "read"
+            case .fileWriteTool: return "write"
+            case .fileEditTool: return "edit"
+            case .browserTool: return "browser"
+            case .readImageTool: return "image"
+            case .memoryTool: return "memory"
+            case .delegateTool: return "delegate"
+            case .userAskTool: return "ask"
+            case .info: return "info"
             }
         }
         #endif
