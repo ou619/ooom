@@ -16,6 +16,8 @@ id=$(xcrun simctl create "Vanta-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$device
 echo "$id $runtime $device $GITHUB_SHA" | tee evidence/build.txt
 apps="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Containers/Data/Application"
 collect() {
+    [ -z "${sampler_pid:-}" ] || kill "$sampler_pid" 2>/dev/null || true
+    [ -s evidence/sample-long.txt ] || echo "::warning::VANTA sample missing"
     if [[ -d Vanta.xcresult ]]; then
         xcrun xcresulttool get test-results tests --path Vanta.xcresult > evidence/tests.json || touch evidence/export-failed
         xcrun xcresulttool export attachments --path Vanta.xcresult --output-path evidence/images || touch evidence/export-failed
@@ -41,6 +43,20 @@ collect() {
 trap collect EXIT
 xcrun simctl boot "$id"
 xcrun simctl bootstatus "$id" -b
+sample_long() {
+    for _ in $(seq 1 2400); do
+        if grep -qE 'VANTA_LONG begin [0-9]{4}-' evidence/test.log 2>/dev/null; then
+            sleep 5
+            pid=$(pgrep -n -x Minis || true)
+            echo "sample pid=$pid"
+            [ -z "$pid" ] || sample "$pid" 10 -file evidence/sample-long.txt || true
+            return 0
+        fi
+        sleep 2
+    done
+}
+sample_long > evidence/sampler.log 2>&1 &
+sampler_pid=$!
 # -only-testing filters test cases but still compiles all scheme test bundles.
 xcodebuild test -scheme VantaUI -project src/ios/Minis.xcodeproj -configuration Debug SWIFT_OPTIMIZATION_LEVEL=-O \
     -destination "platform=iOS Simulator,id=$id" -derivedDataPath build-ui \
