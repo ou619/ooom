@@ -14,13 +14,13 @@ fi
 read -r runtime device < "$RUNNER_TEMP/selection"
 id=$(xcrun simctl create "Vanta-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$device" "$runtime")
 echo "$id $runtime $device $GITHUB_SHA" | tee evidence/build.txt
+apps="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Containers/Data/Application"
 collect() {
     if [[ -d Vanta.xcresult ]]; then
         xcrun xcresulttool get test-results tests --path Vanta.xcresult > evidence/tests.json || touch evidence/export-failed
         xcrun xcresulttool export attachments --path Vanta.xcresult --output-path evidence/images || touch evidence/export-failed
     fi
-    c=$(xcrun simctl get_app_container "$id" com.openminis.app data 2>/dev/null || true)
-    [ -z "$c" ] || cp "$c"/Documents/scroll-*.json evidence/ 2>/dev/null || true
+    cp "$apps"/*/Documents/scroll-*.json evidence/ 2>/dev/null || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "VANTA_NAVRIM"' > evidence/navrim.log 2>&1 || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'process == "Minis"' 2>&1 | tail -n 4000 > evidence/app.log || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "[ScrollStall]" OR eventMessage CONTAINS "[ScrollDecel]" OR eventMessage CONTAINS "VANTA_LONG"' > evidence/scroll.log 2>&1 || true
@@ -56,7 +56,8 @@ log=Path('evidence/test.log').read_text(errors='replace')
 if not re.search(r"Test [Cc]ase .*testHomeSettingsChat.*passed",log):
     raise RuntimeError('VantaJourney did not pass or was not selected')
 PY
-container=$(xcrun simctl get_app_container "$id" com.openminis.app data)
+db=$(ls "$apps"/*/Library/MinisChat/minis.db)
+container=${db%/Library/MinisChat/minis.db}
 python3 - "$container" <<'PY'
 from pathlib import Path
 import sqlite3, sys
