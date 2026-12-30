@@ -54,7 +54,7 @@ struct VantaReplyRim: View {
             if part == .middle {
                 middleStrips(time: time, band: band)
             } else {
-                Canvas(rendersAsynchronously: true) { context, size in
+                Canvas(rendersAsynchronously: !VantaBench.syncCanvas) { context, size in
                     let field = VantaGlyphField(size: size)
                     draw(field, size: size, time: time, band: band)
                     field.paint(context, time: time)
@@ -89,7 +89,7 @@ struct VantaReplyRim: View {
 
     private func strip(full: CGSize, width: CGFloat, firstCol: Int, fullCols: Int, side: Double,
                        time: Double, band: ClosedRange<Double>?) -> some View {
-        Canvas(rendersAsynchronously: true) { context, size in
+        Canvas(rendersAsynchronously: !VantaBench.syncCanvas) { context, size in
             let field = VantaGlyphField(size: size, firstCol: firstCol, fullCols: fullCols)
             draw(field, size: full, time: time, band: band, side: side)
             field.paint(context, time: time)

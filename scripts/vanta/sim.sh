@@ -15,9 +15,18 @@ read -r runtime device < "$RUNNER_TEMP/selection"
 id=$(xcrun simctl create "Vanta-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$device" "$runtime")
 echo "$id $runtime $device $GITHUB_SHA" | tee evidence/build.txt
 apps="$HOME/Library/Developer/CoreSimulator/Devices/$id/data/Containers/Data/Application"
+tags=(a1 b1 b2 a2)
+wait_sampler() {
+    if [ -n "${sampler_pid:-}" ] && kill -0 "$sampler_pid" 2>/dev/null; then
+        for _ in $(seq 1 60); do kill -0 "$sampler_pid" 2>/dev/null || break; sleep 1; done
+        kill "$sampler_pid" 2>/dev/null || true
+    fi
+}
 collect() {
-    [ -z "${sampler_pid:-}" ] || kill "$sampler_pid" 2>/dev/null || true
-    [ -s evidence/sample-long.txt ] || echo "::warning::VANTA sample missing"
+    wait_sampler
+    for t in "${tags[@]}"; do
+        [ -s "evidence/sample-$t.txt" ] || echo "::warning::VANTA sample $t missing"
+    done
     if [[ -d Vanta.xcresult ]]; then
         xcrun xcresulttool get test-results tests --path Vanta.xcresult > evidence/tests.json || touch evidence/export-failed
         xcrun xcresulttool export attachments --path Vanta.xcresult --output-path evidence/images || touch evidence/export-failed
@@ -25,17 +34,13 @@ collect() {
     cp "$apps"/*/Documents/scroll-*.json evidence/ 2>/dev/null || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "VANTA_NAVRIM"' > evidence/navrim.log 2>&1 || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'process == "Minis"' 2>&1 | tail -n 4000 > evidence/app.log || true
-    xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "[ScrollStall]" OR eventMessage CONTAINS "[ScrollDecel]" OR eventMessage CONTAINS "VANTA_LONG"' > evidence/scroll.log 2>&1 || true
+    xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "[ScrollStall]" OR eventMessage CONTAINS "[ScrollDecel]" OR eventMessage CONTAINS "VANTA_AB_"' > evidence/scroll.log 2>&1 || true
     n=$(grep -cE '\[Scroll(Stall|Decel)\] \[(DEBUG|INFO|WARN)\]' evidence/scroll.log || true)
     echo "scroll log lines: $n"
     if [[ "$n" == 0 ]]; then echo '::warning::VANTA scroll log is empty'; fi
-    stamp='[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]{8}\.[0-9]{3}'
-    b=$(grep -m1 -oE "VANTA_LONG begin $stamp" evidence/test.log 2>/dev/null | cut -d' ' -f3,4 || true)
-    e=$(grep -m1 -oE "VANTA_LONG end $stamp" evidence/test.log 2>/dev/null | cut -d' ' -f3,4 || true)
-    m=$(awk -v b="$b" -v e="$e" 'b != "" && e != "" && /\[Scroll(Stall|Decel)\] \[/ { t = $1 " " $2; if (t >= b && t <= e) c++ } END { print c + 0 }' evidence/scroll.log || true)
-    echo "long chat scroll log lines: $m"
-    if [[ "$m" == 0 ]]; then echo '::warning::VANTA long chat scroll log is empty'; fi
-    if ! grep -qE 'VANTA_FPS page=long off=none FPS:[1-9]' evidence/test.log 2>/dev/null; then echo '::warning::VANTA long chat FPS missing'; fi
+    for t in "${tags[@]}"; do
+        grep -qE "VANTA_FPS page=$t off=none FPS:[1-9]" evidence/test.log 2>/dev/null || echo "::warning::VANTA FPS $t missing"
+    done
     xcrun simctl io "$id" screenshot evidence/end.png || true
     xcrun simctl shutdown "$id" || true
     xcrun simctl delete "$id" || true
@@ -43,17 +48,30 @@ collect() {
 trap collect EXIT
 xcrun simctl boot "$id"
 xcrun simctl bootstatus "$id" -b
-sample_long() {
-    for _ in $(seq 1 2400); do
-        if grep -qE 'VANTA_LONG begin [0-9]{4}-' evidence/test.log 2>/dev/null; then
-            sleep 5
+sample_pass() {
+    for _ in $(seq 1 6000); do
+        if grep -qE "$1 (skip|begin [0-9]{4}-)" evidence/test.log 2>/dev/null; then
+            if grep -qE "$1 skip" evidence/test.log; then echo "$2 skipped"; return 0; fi
+            sleep 3
+            if grep -qE "$1 end [0-9]{4}-" evidence/test.log; then echo "$2 ended before sample"; return 0; fi
             pid=$(pgrep -n -x Minis || true)
-            echo "sample pid=$pid"
-            [ -z "$pid" ] || sample "$pid" 10 -file evidence/sample-long.txt || true
+            s=$(date +%s)
+            echo "sample $2 pid=$pid start=$s"
+            [ -z "$pid" ] || sample "$pid" 10 -file "evidence/sample-$2.txt" || true
+            e=$(date +%s)
+            echo "$2 $s $e" >> evidence/sample-window.txt
+            echo "sample $2 done=$e"
             return 0
         fi
-        sleep 2
+        if grep -qE "Test [Cc]ase '.*testHomeSettingsChat.*' (passed|failed)" evidence/test.log 2>/dev/null; then
+            echo "$2 after tests ended"; return 0
+        fi
+        sleep 1
     done
+    echo "$1 begin not seen"
+}
+sample_long() {
+    for t in "${tags[@]}"; do sample_pass "VANTA_AB_$t" "$t"; done
 }
 sample_long > evidence/sampler.log 2>&1 &
 sampler_pid=$!
@@ -88,9 +106,33 @@ collect
 trap - EXIT
 test ! -e evidence/export-failed
 python3 scripts/vanta/images.py evidence/images
+
+python3 - <<'PY'
+from datetime import datetime
+from pathlib import Path
+import re, sys
+log=Path('evidence/test.log').read_text(errors='replace')
+win=Path('evidence/sample-window.txt')
+win={l.split()[0]:(int(l.split()[1]),int(l.split()[2])) for l in win.read_text().splitlines()} if win.exists() else {}
+def ts(t,kind):
+    m=re.search(rf'VANTA_AB_{t} {kind} (\d{{4}}-\d\d-\d\d \d\d:\d\d:\d\d\.\d+ [+-]\d{{4}})',log)
+    if not m:
+        sys.exit(f'::error::VANTA {t} no {kind} stamp')
+    return datetime.strptime(m.group(1),'%Y-%m-%d %H:%M:%S.%f %z').timestamp()
+for t in ('a1','b1','b2','a2'):
+    f=Path(f'evidence/sample-{t}.txt')
+    if not f.is_file() or f.stat().st_size==0:
+        sys.exit(f'::error::VANTA sample {t} missing')
+    if t not in win:
+        sys.exit(f'::error::VANTA sample {t} not taken')
+    s,e=win[t]; b,en=ts(t,'begin'),ts(t,'end')
+    if not (s>=b and e-s>=9 and s+10<=en):
+        sys.exit(f'::error::VANTA sample {t} outside scroll: +{s-b:.1f}..+{e-b:.1f} of {en-b:.1f}s')
+    print(f'sample {t} ok +{s-b:.1f}..+{e-b:.1f} in {en-b:.1f}s')
+PY
 python3 - <<'PY'
 import json,sys
-for n in ('none','all','long'):
+for n in ('a1','b1','b2','a2'):
     name=f'scroll-{n}.json'
     try:
         d=json.load(open('evidence/'+name))
@@ -104,9 +146,7 @@ for n in ('none','all','long'):
     if 'lafe' not in kinds:
         sys.exit(f'::error::VANTA {name} has no lafe while scrolling')
     if 'silkpaint' not in kinds:
-        if n!='all':
-            sys.exit(f'::error::VANTA {name} has no silkpaint while scrolling')
-        print(f'::warning::VANTA {name} has no silkpaint')
+        sys.exit(f'::error::VANTA {name} has no silkpaint while scrolling')
     if d['total']>d['count']:
         print(f'::warning::VANTA {name} ring overflow {d["total"]-d["count"]}')
 PY

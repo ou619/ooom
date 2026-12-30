@@ -102,6 +102,14 @@ extension View {
 
 /// Test-only switches for frame-rate runs. Release builds always return false.
 enum VantaBench {
+    static let syncCanvas: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("--vanta-sync-canvas")
+        #else
+        return false
+        #endif
+    }()
+
     static func off(_ layer: String) -> Bool {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
