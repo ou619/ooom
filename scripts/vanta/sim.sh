@@ -19,8 +19,9 @@ collect() {
         xcrun xcresulttool get test-results tests --path Vanta.xcresult > evidence/tests.json || touch evidence/export-failed
         xcrun xcresulttool export attachments --path Vanta.xcresult --output-path evidence/images || touch evidence/export-failed
     fi
-    xcrun simctl spawn "$id" log show --last 1h --style compact --predicate 'eventMessage CONTAINS "VANTA_NAVRIM"' > evidence/navrim.log 2>&1 || true
-    xcrun simctl spawn "$id" log show --last 1h --style compact --predicate 'eventMessage CONTAINS "[ScrollStall]" OR eventMessage CONTAINS "[ScrollDecel]" OR eventMessage CONTAINS "VANTA_LONG"' > evidence/scroll.log 2>&1 || true
+    xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "VANTA_NAVRIM"' > evidence/navrim.log 2>&1 || true
+    xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'process == "Minis"' 2>&1 | tail -n 4000 > evidence/app.log || true
+    xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "[ScrollStall]" OR eventMessage CONTAINS "[ScrollDecel]" OR eventMessage CONTAINS "VANTA_LONG"' > evidence/scroll.log 2>&1 || true
     n=$(grep -cE '\[Scroll(Stall|Decel)\] \[(DEBUG|INFO|WARN)\]' evidence/scroll.log || true)
     echo "scroll log lines: $n"
     if [[ "$n" == 0 ]]; then echo '::warning::VANTA scroll log is empty'; fi
