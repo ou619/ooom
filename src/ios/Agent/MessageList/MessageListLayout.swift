@@ -431,6 +431,9 @@ final class MessageListLayout: UICollectionViewLayout {
 
         result.append(contentsOf: vantaRims.filter { $0.frame.intersects(expandedRect) })
         result.append(contentsOf: vantaArms.filter { $0.frame.intersects(expandedRect) })
+        #if DEBUG
+        ScrollMetricsRecorder.shared.record(kind: "lafe", a: (CACurrentMediaTime() - t0) * 1000, b: Double(result.count))
+        #endif
         return result
     }
     private static var lafeCallCount = 0

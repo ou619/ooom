@@ -19,6 +19,8 @@ collect() {
         xcrun xcresulttool get test-results tests --path Vanta.xcresult > evidence/tests.json || touch evidence/export-failed
         xcrun xcresulttool export attachments --path Vanta.xcresult --output-path evidence/images || touch evidence/export-failed
     fi
+    c=$(xcrun simctl get_app_container "$id" com.openminis.app data 2>/dev/null || true)
+    [ -z "$c" ] || cp "$c"/Documents/scroll-*.json evidence/ 2>/dev/null || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "VANTA_NAVRIM"' > evidence/navrim.log 2>&1 || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'process == "Minis"' 2>&1 | tail -n 4000 > evidence/app.log || true
     xcrun simctl spawn "$id" log show --last 1h --style compact --info --debug --predicate 'eventMessage CONTAINS "[ScrollStall]" OR eventMessage CONTAINS "[ScrollDecel]" OR eventMessage CONTAINS "VANTA_LONG"' > evidence/scroll.log 2>&1 || true
@@ -69,3 +71,25 @@ collect
 trap - EXIT
 test ! -e evidence/export-failed
 python3 scripts/vanta/images.py evidence/images
+python3 - <<'PY'
+import json,sys
+for n in ('none','all','long'):
+    name=f'scroll-{n}.json'
+    try:
+        d=json.load(open('evidence/'+name))
+    except (OSError,ValueError) as e:
+        sys.exit(f'::error::VANTA {name} unreadable: {e}')
+    ev=d['events']
+    t=[x['t'] for x in ev if x['kind']=='scrollCost' and x['pos']=='drag']
+    if not t:
+        sys.exit(f'::error::VANTA {name} has no drag scrollCost')
+    kinds={x['kind'] for x in ev if min(t)<=x['t']<=max(t)}
+    if 'lafe' not in kinds:
+        sys.exit(f'::error::VANTA {name} has no lafe while scrolling')
+    if 'silkpaint' not in kinds:
+        if n!='all':
+            sys.exit(f'::error::VANTA {name} has no silkpaint while scrolling')
+        print(f'::warning::VANTA {name} has no silkpaint')
+    if d['total']>d['count']:
+        print(f'::warning::VANTA {name} ring overflow {d["total"]-d["count"]}')
+PY

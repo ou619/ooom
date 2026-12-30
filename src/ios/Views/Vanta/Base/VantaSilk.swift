@@ -1,3 +1,4 @@
+import QuartzCore
 import SwiftUI
 
 /// Text and icons the composer silk has to keep clear of.
@@ -106,6 +107,14 @@ struct VantaSilkLattice {
     }
 
     func paint(in context: GraphicsContext, time: Double, level: Double = 1) {
+        #if DEBUG
+        let vantaPaintStart = CACurrentMediaTime()
+        defer {
+            ScrollMetricsRecorder.shared.record(kind: "silkpaint",
+                a: (CACurrentMediaTime() - vantaPaintStart) * 1000,
+                b: Double(veins.count))
+        }
+        #endif
         let font = Font.system(size: 7.9, weight: .semibold, design: .monospaced)
         let ink = VantaPalette.rgb(242, 244, 246)
         let marks = Self.alphabet.map {

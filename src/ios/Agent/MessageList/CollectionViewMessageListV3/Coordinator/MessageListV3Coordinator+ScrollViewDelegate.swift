@@ -152,6 +152,10 @@ extension CollectionViewMessageListV3.Coordinator {
         }
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
+            #if DEBUG
+            let vantaScrollStart = CACurrentMediaTime()
+            defer { ScrollMetricsRecorder.shared.record(kind: "scrollCost", a: (CACurrentMediaTime() - vantaScrollStart) * 1000, pos: scrollView.isDecelerating ? "decel" : (scrollView.isTracking ? "drag" : "idle")) }
+            #endif
             // [T-scroll-sync-defer] Hold back sync refreshes while the user flings.
             if scrollView.isTracking || scrollView.isDecelerating {
                 ChatScrollActivity.noteMoving()

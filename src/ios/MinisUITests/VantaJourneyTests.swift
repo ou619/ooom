@@ -120,10 +120,10 @@ final class VantaJourneyTests: XCTestCase {
 
     /// Log only: scroll the card chat once per switched-off layer.
     @MainActor private func sampleChatScroll(_ app: XCUIApplication) {
-        let base = app.launchArguments
-        for name in ["none", "cards", "reply", "composer", "embrace", "material", "shadow", "shimmer", "mask", "all"] {
+        let base = app.launchArguments.filter { $0 != "--vanta-no-panel-layer" }
+        for name in ["none", "all"] {
             app.terminate()
-            app.launchArguments = base + ["--vanta-off-\(name)"]
+            app.launchArguments = base + ["--vanta-off-\(name)", "--vanta-scroll-dump=scroll-\(name).json"]
             app.launch()
             dismissSystemAlert()
             tap(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "V6 Cards")).firstMatch)
@@ -135,6 +135,7 @@ final class VantaJourneyTests: XCTestCase {
             let probe = app.staticTexts["fpsData"].firstMatch
             let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
             print("VANTA_FPS page=chat off=\(name) \(reading)")
+            Thread.sleep(forTimeInterval: 12)
         }
     }
 
@@ -142,8 +143,8 @@ final class VantaJourneyTests: XCTestCase {
     @MainActor private func sampleLongChatScroll(_ app: XCUIApplication) {
         app.terminate()
         app.launchArguments = app.launchArguments.filter {
-            !$0.hasPrefix("--vanta-off-") && $0 != "--vanta-no-panel-layer"
-        } + ["--vanta-long-fixture"]
+            !$0.hasPrefix("--vanta-off-") && $0 != "--vanta-no-panel-layer" && !$0.hasPrefix("--vanta-scroll-dump=")
+        } + ["--vanta-long-fixture", "--vanta-scroll-dump=scroll-long.json"]
         app.launch()
         dismissSystemAlert()
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "V6 Long")).firstMatch
@@ -166,6 +167,7 @@ final class VantaJourneyTests: XCTestCase {
         let probe = app.staticTexts["fpsData"].firstMatch
         let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
         print("VANTA_FPS page=long off=none \(reading)")
+        Thread.sleep(forTimeInterval: 12)
     }
 
     /// Log only: settings scroll with the panel layer on and off, two rounds each.

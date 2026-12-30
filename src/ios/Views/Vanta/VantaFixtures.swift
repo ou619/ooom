@@ -54,6 +54,11 @@ enum VantaFixtures {
         if ProcessInfo.processInfo.arguments.contains("--vanta-long-fixture") {
             await ChatStore.shared.insertVantaLongRows()
         }
+        if let arg = ProcessInfo.processInfo.arguments.first(where: { $0.hasPrefix("--vanta-scroll-dump=") }) {
+            let name = URL(fileURLWithPath: String(arg.dropFirst("--vanta-scroll-dump=".count))).lastPathComponent
+            ScrollMetricsRecorder.shared.setEnabled(true)
+            ScrollMetricsRecorder.shared.startAutoDump(named: name)
+        }
     }
 
     static let toolParts: [ContentPart] = [

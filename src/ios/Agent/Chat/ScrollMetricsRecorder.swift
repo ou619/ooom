@@ -32,6 +32,31 @@ final class ScrollMetricsRecorder {
         lock.unlock()
     }
 
+    // [VANTA-MEASURE] Diagnostics-only auto dump: enabled by a
+    // --vanta-scroll-dump=NAME launch argument; writes a JSON snapshot into
+    // Documents every 5 s so sim.sh can copy it out of the app container.
+    private var dumpTimer: DispatchSourceTimer?
+
+    func startAutoDump(named name: String) {
+        guard dumpTimer == nil else { return }
+        let dir = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        let url = dir.appendingPathComponent(name)
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .utility))
+        timer.schedule(deadline: .now() + 5, repeating: 5)
+        timer.setEventHandler { [weak self] in
+            guard let self, self.isEnabled else { return }
+            self.record(kind: "dumpBegin")
+            let events = self.snapshot(clear: false)
+            let written = self.snapshotTotal
+            if let data = try? JSONSerialization.data(withJSONObject: ["total": written, "count": events.count, "events": events]) {
+                try? data.write(to: url, options: .atomic)
+                self.record(kind: "dumpEnd")
+            }
+        }
+        timer.resume()
+        dumpTimer = timer
+    }
+
     struct Event {
         let t: Double        // CACurrentMediaTime
         let kind: String
@@ -52,7 +77,9 @@ final class ScrollMetricsRecorder {
     private var buf: [Event?]
     private var head = 0          // next write slot
     private var count = 0
-    private let capacity = 20000
+    private let capacity = 60000
+    private var total = 0
+    private var snapshotTotal = 0
     private let lock = NSLock()
 
     private init() {
@@ -69,6 +96,7 @@ final class ScrollMetricsRecorder {
         buf[head] = e
         head = (head + 1) % capacity
         if count < capacity { count += 1 }
+        total += 1
         lock.unlock()
     }
 
@@ -81,6 +109,7 @@ final class ScrollMetricsRecorder {
         for i in 0..<count {
             if let e = buf[(start + i) % capacity] { events.append(e) }
         }
+        snapshotTotal = total
         if clear {
             buf = Array(repeating: nil, count: capacity)
             head = 0
@@ -91,9 +120,9 @@ final class ScrollMetricsRecorder {
             [
                 "t": (e.t * 1000).rounded() / 1000,
                 "kind": e.kind, "idx": e.idx,
-                "a": (e.a * 10).rounded() / 10, "b": (e.b * 10).rounded() / 10,
+                "a": ((e.a.isFinite ? e.a : -1) * 1000).rounded() / 1000, "b": ((e.b.isFinite ? e.b : -1) * 10).rounded() / 10,
                 "key": e.key, "src": e.src, "pos": e.pos,
-                "offset": (e.offset * 10).rounded() / 10, "note": e.note,
+                "offset": ((e.offset.isFinite ? e.offset : -1) * 10).rounded() / 10, "note": e.note,
                 "tag": e.tag,
             ]
         }
