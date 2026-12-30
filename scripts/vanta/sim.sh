@@ -20,6 +20,17 @@ collect() {
         xcrun xcresulttool export attachments --path Vanta.xcresult --output-path evidence/images || touch evidence/export-failed
     fi
     xcrun simctl spawn "$id" log show --last 1h --style compact --predicate 'eventMessage CONTAINS "VANTA_NAVRIM"' > evidence/navrim.log 2>&1 || true
+    xcrun simctl spawn "$id" log show --last 1h --style compact --predicate 'eventMessage CONTAINS "[ScrollStall]" OR eventMessage CONTAINS "[ScrollDecel]" OR eventMessage CONTAINS "VANTA_LONG"' > evidence/scroll.log 2>&1 || true
+    n=$(grep -cE '\[Scroll(Stall|Decel)\] \[(DEBUG|INFO|WARN)\]' evidence/scroll.log || true)
+    echo "scroll log lines: $n"
+    if [[ "$n" == 0 ]]; then echo '::warning::VANTA scroll log is empty'; fi
+    stamp='[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9:]{8}\.[0-9]{3}'
+    b=$(grep -m1 -oE "VANTA_LONG begin $stamp" evidence/test.log 2>/dev/null | cut -d' ' -f3,4 || true)
+    e=$(grep -m1 -oE "VANTA_LONG end $stamp" evidence/test.log 2>/dev/null | cut -d' ' -f3,4 || true)
+    m=$(awk -v b="$b" -v e="$e" 'b != "" && e != "" && /\[Scroll(Stall|Decel)\] \[/ { t = $1 " " $2; if (t >= b && t <= e) c++ } END { print c + 0 }' evidence/scroll.log || true)
+    echo "long chat scroll log lines: $m"
+    if [[ "$m" == 0 ]]; then echo '::warning::VANTA long chat scroll log is empty'; fi
+    if ! grep -qE 'VANTA_FPS page=long off=none FPS:[1-9]' evidence/test.log 2>/dev/null; then echo '::warning::VANTA long chat FPS missing'; fi
     xcrun simctl io "$id" screenshot evidence/end.png || true
     xcrun simctl shutdown "$id" || true
     xcrun simctl delete "$id" || true
@@ -49,9 +60,9 @@ import sqlite3, sys
 p=Path(sys.argv[1])/'Library/MinisChat/minis.db'
 with sqlite3.connect(p.as_uri()+'?mode=ro',uri=True) as db:
     rows=db.execute('SELECT s.title,count(m.id) FROM sessions s LEFT JOIN messages m ON s.id=m.session_id GROUP BY s.id ORDER BY s.title').fetchall()
-    if rows != [('V6 Cards', 4), ('V6 Plain', 2)]:
-        raise RuntimeError('fixture missing, duplicated or follow-up sent')
-    print('PASS prefill only; 2 sessions, 4 and 2 stored messages')
+    if rows != [('V6 Cards', 4), ('V6 Long', 60), ('V6 Plain', 2)]:
+        raise RuntimeError(f'fixture missing, duplicated or follow-up sent: {rows}')
+    print('PASS prefill only; 3 sessions, 4, 60 and 2 stored messages')
 PY
 collect
 trap - EXIT

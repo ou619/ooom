@@ -3,6 +3,25 @@ import Foundation
 
 /// Only an explicitly opted-in, empty simulator. Never send a request or use a provider.
 extension ChatStore {
+    /// Long chat for scroll timing; added once, only when asked for.
+    fileprivate func insertVantaLongRows() {
+        let existing = listSessions()
+        if existing.contains(where: { $0.title == "V6 Long" }) { return }
+        guard existing.count == 2, Set(existing.map(\.title)) == ["V6 Cards", "V6 Plain"] else {
+            NSLog("VANTA_LONG fixture skipped, sessions=%d", existing.count)
+            return
+        }
+        let sid = createSession(modelId: "", title: "V6 Long").id
+        let start = Date().addingTimeInterval(-120)
+        appendMessages((0..<60).map { i -> RawMessage in
+            let isUser = i % 2 == 0
+            let text = isUser ? "Offline example \(i)" : (i % 6 == 1 ? VantaFixtures.cards : "Plain response marker \(i)")
+            return RawMessage(id: String(format: "1A000000-0000-4000-8000-%012d", i), sessionId: sid,
+                              role: isUser ? .user : .assistant, parts: [.text(text)],
+                              createdAt: start.addingTimeInterval(Double(i)))
+        })
+    }
+
     fileprivate func insertVantaFixtureRows() {
         guard listSessions().isEmpty else { return }
         for (title, reply) in [("V6 Plain", "Plain response marker"), ("V6 Cards", VantaFixtures.cards)] {
@@ -32,6 +51,9 @@ enum VantaFixtures {
     static func prepareIfRequested() async {
         guard ProcessInfo.processInfo.arguments.contains("--vanta-ui-fixture") else { return }
         await ChatStore.shared.insertVantaFixtureRows()
+        if ProcessInfo.processInfo.arguments.contains("--vanta-long-fixture") {
+            await ChatStore.shared.insertVantaLongRows()
+        }
     }
 
     static let toolParts: [ContentPart] = [

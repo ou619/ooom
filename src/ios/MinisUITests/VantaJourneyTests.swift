@@ -115,6 +115,7 @@ final class VantaJourneyTests: XCTestCase {
         capture("return")
         sampleSettingsScroll(app)
         sampleChatScroll(app)
+        sampleLongChatScroll(app)
     }
 
     /// Log only: scroll the card chat once per switched-off layer.
@@ -135,6 +136,36 @@ final class VantaJourneyTests: XCTestCase {
             let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
             print("VANTA_FPS page=chat off=\(name) \(reading)")
         }
+    }
+
+    /// Log only: scroll a 60-message chat with every layer on.
+    @MainActor private func sampleLongChatScroll(_ app: XCUIApplication) {
+        app.terminate()
+        app.launchArguments = app.launchArguments.filter {
+            !$0.hasPrefix("--vanta-off-") && $0 != "--vanta-no-panel-layer"
+        } + ["--vanta-long-fixture"]
+        app.launch()
+        dismissSystemAlert()
+        let row = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "V6 Long")).firstMatch
+        guard row.waitForExistence(timeout: 20), row.wait(for: \.isHittable, toEqual: true, timeout: 6) else {
+            print("VANTA_LONG skip: row not hittable")
+            return
+        }
+        row.tap()
+        guard app.textViews["composerTextView"].firstMatch.waitForExistence(timeout: 20) else {
+            print("VANTA_LONG skip: composer missing")
+            return
+        }
+        let clock = DateFormatter()
+        clock.locale = Locale(identifier: "en_US_POSIX")
+        clock.dateFormat = "yyyy-MM-dd HH:mm:ss.SSS Z"
+        print("VANTA_LONG begin \(clock.string(from: Date()))")
+        for _ in 0..<8 { app.swipeDown(velocity: .fast) }
+        for _ in 0..<8 { app.swipeUp(velocity: .fast) }
+        print("VANTA_LONG end \(clock.string(from: Date()))")
+        let probe = app.staticTexts["fpsData"].firstMatch
+        let reading = probe.waitForExistence(timeout: 3) ? probe.label : "unreadable"
+        print("VANTA_FPS page=long off=none \(reading)")
     }
 
     /// Log only: settings scroll with the panel layer on and off, two rounds each.
